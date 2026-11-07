@@ -119,6 +119,8 @@ things work; this file is the how.
     wire not soldered). OL at one pin only = its column wire misses the header pad.
 - Spotting bridges by eye: phone camera at 2–3× zoom, light from the side.
 - In use: col 1 → GND, col 14 → `3V3` on its own jumper. Key k = column 1 + k.
+  The `3V3` lead covers col 14's pin, so key 13 gets its own wire to any `3V3` point
+  (same node).
   The 100 kΩ pull-down stays off the module, at the stylus input.
 
 ## Panel-part leads

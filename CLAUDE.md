@@ -61,7 +61,12 @@ reused with zero desoldering. Dropped: soundpad, record/loop, presets.
   - Debug lessons: a DAC fed from 3V3 was back-powered through its I2S pins (LEARNING #25).
     A bare small speaker hardly radiates low notes (#26).
   - Headphones/IEMs not tried yet: measure the level before they go near ears.
-- **Next:** the de-clutter soldering under Build order, then v1d.
+- **De-clutter 1 ✅** ladder module on perfboard: neighbouring pins don't beep, 1–13 kΩ
+  steps. On the board all 13 keys decode.
+  - Top keys up to −111 counts (the 100 kΩ load explains ~1/3). Idle up to 152, only 5
+    under the C4 boundary: idle is read while the note still sounds. Fix before v1d raises
+    the volume: 100 nF at `P0_29`, or an idle threshold of ~220.
+- **Next:** de-clutter 2–4 (speaker leads, pot + button leads), then v1d.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -167,7 +172,7 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 ## Build order (each stage tested before the next)
 - v0 ✅ · v1a ✅ ladder → ADC → note · v1b ✅ OLED · v1c ✅ sound to speaker
 - **Next session: de-clutter by soldering only what is final.**
-  1. Ladder module on perfboard: 13 resistors, 14-pin header (WORKSHOP).
+  1. ✅ Ladder module on perfboard: 13 resistors, 14-pin header (WORKSHOP).
   2. Speaker leads (half-jumpers, hot glue).
   3. Half-M-M leads (male ends) on 2 pots + 2 buttons for v1d; the rest at v2. They plug straight
      onto the board, no breadboard.
