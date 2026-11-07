@@ -54,13 +54,14 @@ reused with zero desoldering. Dropped: soundpad, record/loop, presets.
   - The FIFO-request interrupt refills 2 frames, 16k times a second.
   - Sine table with a phase-accumulator oscillator and a 5 ms fade in/out.
   - Each key plays its equal-temperament pitch.
-  - Heard on the speaker (DAC Lout → PAM8403 → 8 Ω) at `LEVEL_MAX` 512 (1/64, ~6 mW).
+  - Heard on the speaker (DAC Lout → PAM8403 → 8 Ω); `LEVEL_MAX` 2048 (1/16, ~0.1 W).
+  - The screen redraws only on a note change: 4×/s redraws crackled (LEARNING #27).
   - Breadboard power: top rails `3V3` (OLED); bottom rails `P5V0` (DAC VIN, amp), each
     with its own `GND` jumper. DAC VIN reads 4.6 V.
   - Debug lessons: a DAC fed from 3V3 was back-powered through its I2S pins (LEARNING #25).
     A bare small speaker hardly radiates low notes (#26).
   - Headphones/IEMs not tried yet: measure the level before they go near ears.
-- **Next: v1d**: octave buttons, RGB LED per note, volume + tuning knobs.
+- **Next:** the de-clutter soldering under Build order, then v1d.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -168,7 +169,7 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - **Next session: de-clutter by soldering only what is final.**
   1. Ladder module on perfboard: 13 resistors, 14-pin header (WORKSHOP).
   2. Speaker leads (half-jumpers, hot glue).
-  3. Half-jumper leads on the 4 pots, 5 buttons, encoder and toggle. They plug straight
+  3. Half-M-M leads (male ends) on 2 pots + 2 buttons for v1d; the rest at v2. They plug straight
      onto the board, no breadboard.
   4. Colour code: red = 5 V, orange = 3V3, black = GND; short jumpers.
 

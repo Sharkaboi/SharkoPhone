@@ -90,10 +90,32 @@ things work; this file is the how.
    double-sided tape). Never lacquer the top surface.
 
 ## Ladder module
-- Stand the resistors upright (hairpin) on perfboard. Pick the 13 that measure closest.
-- A 14-pin header underneath carries GND, K1 … K12 and K13/3V3. The 100 kΩ pull-down
-  stays off the module, at the stylus input.
-- Before use: check for solder bridges with continuity, then confirm 0.25 V steps.
+- Pick the 13 resistors that measure closest to each other (Ω mode). Matching matters
+  more than the exact value.
+- Resistors stand upright (hairpin): body on one hole, top lead looped into the hole one
+  column to the right. Odd ones go in row 3, even ones in row 4, so no hole holds 2 leads.
+  ```
+  row 4        ·  R2 →  ·  R4 →  · … R12 →   ·
+  row 3      R1 →  ·  R3 →  ·  R5 → …   ·  R13 →
+  row 1       ●    ●    ●    ●    ●   …   ●    ●     ← 14-pin male header
+  column      1    2    3    4    5   …   13   14
+  node       GND   K1   K2   K3   K4  …  K12  K13 = 3V3
+  ```
+- Back side: in each column, run the leads flat down the column to that column's
+  header pin and solder them there. Each column = one node; no lead crosses columns.
+- Unpowered test: Ω from col 1 to each pin = 1, 2 … 13 kΩ. Neighbouring pins never beep.
+- In use: col 1 → GND, col 14 → `3V3` on its own jumper. Key k = column 1 + k.
+  The 100 kΩ pull-down stays off the module, at the stylus input.
+
+## Panel-part leads
+- Cut an M-M jumper in half: male ends plug into the board's female headers and the
+  breadboard. The final carrier will use female sockets for panel leads.
+- Strip 3 mm, twist, tin, solder. Slide heat-shrink on first and shrink it over the joint.
+- Pot (shaft towards you, lugs down): left = GND, middle = wiper, right = 3V3 →
+  clockwise raises the voltage.
+- 4-pin button: two diagonally opposite legs. Continuity beeps only while pressed.
+- Speaker: half of an F-F jumper (female ends onto the amp's pins); 1–2 s per pad, hot glue.
+- Colours: black = GND, orange = 3V3, red = 5 V.
 
 ## Stylus
 - Brass tip filed round and smooth, in a pen body or a printed handle.
