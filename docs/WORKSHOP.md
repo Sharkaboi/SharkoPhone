@@ -111,8 +111,13 @@ things work; this file is the how.
   4. Solder it at each pad. One separate offcut per column.
 - Resistor bodies may touch (the coating insulates). Bare leads may touch only within the
   same column.
-- Short check: neighbouring header pins never beep.
-- Unpowered test: Ω from col 1 to each pin = 1, 2 … 13 kΩ. Neighbouring pins never beep.
+- Check it unpowered, probing the long header pins (that tests the header joints too):
+  - Neighbouring pins never beep.
+  - Ω from col 1 to each pin (20 k range) = 1, 2 … 13 kΩ.
+  - Two neighbours reading the same = a solder bridge between those columns.
+  - OL from pin k onward = the chain is open between pins k−1 and k (a lead or column
+    wire not soldered). OL at one pin only = its column wire misses the header pad.
+- Spotting bridges by eye: phone camera at 2–3× zoom, light from the side.
 - In use: col 1 → GND, col 14 → `3V3` on its own jumper. Key k = column 1 + k.
   The 100 kΩ pull-down stays off the module, at the stylus input.
 
