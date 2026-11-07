@@ -103,6 +103,15 @@ things work; this file is the how.
   ```
 - Back side: in each column, run the leads flat down the column to that column's
   header pin and solder them there. Each column = one node; no lead crosses columns.
+- Easier than bending long leads ("trim and bridge"):
+  1. Tape the resistor tops so they stay upright.
+  2. Solder each lead at its own hole and trim it to 1 mm. Keep the offcuts.
+  3. Straighten an offcut (roll it under a ruler) and lay it flat across the column's
+     pads, header pad included.
+  4. Solder it at each pad. One separate offcut per column.
+- Resistor bodies may touch (the coating insulates). Bare leads may touch only within the
+  same column.
+- Short check: neighbouring header pins never beep.
 - Unpowered test: Ω from col 1 to each pin = 1, 2 … 13 kΩ. Neighbouring pins never beep.
 - In use: col 1 → GND, col 14 → `3V3` on its own jumper. Key k = column 1 + k.
   The 100 kΩ pull-down stays off the module, at the stylus input.
