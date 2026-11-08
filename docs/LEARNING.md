@@ -101,6 +101,9 @@ Both speaker terminals are driven in opposite directions (*bridge-tied load*), g
 the power from 5 V. Neither terminal is ground, so wiring one to GND shorts an output.
 The same reason rules it out for headphones: a headphone jack joins left and right at one
 shared sleeve. Each output also sits at 2.5 V DC, which would flow through the earpieces.
+The speaker wires carry that 5 V switching, so they radiate. Twist the pair: the two
+wires carry equal, opposite currents, so their fields cancel. Keep it away from the
+stylus input.
 
 ## 15. Grounding
 Wires have resistance. Current through a shared ground wire creates a small voltage

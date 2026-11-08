@@ -69,8 +69,6 @@ things work; this file is the how.
   so nothing is permanent.
 - Heat-shrink: slide it on *before* soldering; it shrinks to about half its diameter.
   Heat it with the iron barrel or hot air, never a flame up close.
-- Speaker tabs: tin the tab and the wire separately, join them, then hot-glue for strain
-  relief.
 
 ## Parts quirks
 - **4-pin tactile button**: use two diagonally opposite pins.
@@ -130,7 +128,18 @@ things work; this file is the how.
 - Pot (shaft towards you, lugs down): left = GND, middle = wiper, right = 3V3 →
   clockwise raises the voltage.
 - 4-pin button: two diagonally opposite legs. Continuity beeps only while pressed.
-- Speaker: half of an F-F jumper (female ends onto the amp's pins); 1–2 s per pad, hot glue.
+- Speaker: one F-F jumper cut in half; the female ends plug onto the amp's L+ and L−.
+  Polarity doesn't matter for a single speaker.
+  - Any colour but red, orange or black: a black lead invites plugging an amp output
+    into GND, which shorts it.
+  - Tin the wire. Flux and tin the tab's outer end, away from the thin cone wires.
+  - Lay the wire on the tab, iron on top for 1–2 s, hold it still for 3 s as it cools.
+  - Check: 6–8 Ω between the two female ends (the coil). Under 1 Ω = tabs bridged.
+  - Hot glue over both joints and the first cm of wire, onto the frame. No glue on the
+    cone or its rubber edge.
+  - Twist the pair (LEARNING #14).
+- Toggle (SPDT: middle lug + one end lug): a female lead onto the amp's L+, a male lead
+  into the speaker's L+ lead. It sits inline, so the speaker leads never change.
 - Colours: black = GND, orange = 3V3, red = 5 V.
 
 ## Stylus
