@@ -18,7 +18,9 @@ things work; this file is the how.
   and between neighbouring pins.
 - **Ω**: measure resistors instead of reading colour bands, out of circuit.
   1 kΩ 1 % reads 990–1010 Ω.
-  - Low values: touch the probes together first and subtract that reading.
+  - Low values: touch the probes together first and subtract that reading. It should be
+    under 0.5 Ω. More = flux or dirt on the tips (rosin insulates), loose plugs, or a
+    broken lead (wiggle it and watch).
   - A probe tip doesn't fit a female socket and touches only its edge. Push a male pin
     into the socket and probe the pin.
 - **Locating a fault**: measure the path in pieces. The piece that reads high (or OL)
