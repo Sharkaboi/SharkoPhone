@@ -78,7 +78,9 @@ things work; this file is the how.
   Heat it with the iron barrel or hot air, never a flame up close.
 
 ## Parts quirks
-- **4-pin tactile button**: use two diagonally opposite pins.
+- **4-pin tactile button**: use two diagonally opposite pins. Inside, the legs are joined
+  in pairs (4 legs hold it firm on a board); pressing joins the pairs. Diagonal legs are
+  always on different pairs. Legs that beep unpressed = the same pair.
 - **Pot**: middle lug = wiper; swap the outer lugs to reverse direction.
 - **3-pin PJ311 jack mapping**: insert a plug, then beep each pin to the plug's tip
   (left/signal), ring (right) and sleeve (GND).
