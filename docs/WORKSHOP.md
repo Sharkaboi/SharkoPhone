@@ -138,6 +138,8 @@ things work; this file is the how.
   clockwise raises the voltage.
   - Check before and after: outer lugs ≈ 10 kΩ; wiper to the GND lug rises as you turn
     clockwise.
+  - Heat-shrink won't pass over a lug joint. Strip only 3 mm so the insulation reaches the
+    lug, then one hot-glue blob over all three lugs: it insulates them and relieves strain.
 - Flag each lead set with tape (VOL, TUNE, OCT−, OCT+): bare leads all look alike.
 - 4-pin button: two diagonally opposite legs. Continuity beeps only while pressed.
 - Speaker: one F-F jumper cut in half; the female ends plug onto the amp's L+ and L−.
