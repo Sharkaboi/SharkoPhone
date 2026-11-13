@@ -66,7 +66,10 @@ reused with zero desoldering. Dropped: soundpad, record/loop, presets.
   - Top keys up to −111 counts (the 100 kΩ load explains ~1/3). Idle up to 152, only 5
     under the C4 boundary: idle is read while the note still sounds. Fix before v1d raises
     the volume: 100 nF at `P0_29`, or an idle threshold of ~220.
-- **Next:** de-clutter 2–4 (speaker leads, pot + button leads), then v1d.
+- **De-clutter 2 ✅** speaker leads (grey half F-F jumpers, hot-glued): coil 7.7 Ω, plays.
+  - The probes read 10.7 Ω touching each other after probing fluxed joints (rosin
+    insulates). Clean the tips and joints with IPA before low-Ω readings.
+- **Next:** de-clutter 3 (pot + button leads), then v1d.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -173,9 +176,10 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - v0 ✅ · v1a ✅ ladder → ADC → note · v1b ✅ OLED · v1c ✅ sound to speaker
 - **Next session: de-clutter by soldering only what is final.**
   1. ✅ Ladder module on perfboard: 13 resistors, 14-pin header (WORKSHOP).
-  2. Speaker leads (half-jumpers, hot glue).
-  3. Half-M-M leads (male ends) on 2 pots + 2 buttons for v1d; the rest at v2. They plug straight
-     onto the board, no breadboard.
+  2. ✅ Speaker leads (half-jumpers, hot glue).
+  3. Half-M-M leads (male ends) on 2 pots + 2 buttons for v1d; the rest at v2. Signal leads
+     plug straight onto the board; `3V3`/`GND` leads go into the breadboard rails (the board
+     has only 3 `3V3` and 4 `GND` pins).
   4. Colour code: red = 5 V, orange = 3V3, black = GND; short jumpers.
 
   Keep the breadboard only for the power rails and the stylus node. Solder the DAC + amp

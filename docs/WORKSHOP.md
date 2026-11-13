@@ -134,6 +134,9 @@ things work; this file is the how.
 - Strip 3 mm, twist, tin, solder. Slide heat-shrink on first and shrink it over the joint.
 - Pot (shaft towards you, lugs down): left = GND, middle = wiper, right = 3V3 →
   clockwise raises the voltage.
+  - Check before and after: outer lugs ≈ 10 kΩ; wiper to the GND lug rises as you turn
+    clockwise.
+- Flag each lead set with tape (VOL, TUNE, OCT−, OCT+): bare leads all look alike.
 - 4-pin button: two diagonally opposite legs. Continuity beeps only while pressed.
 - Speaker: one F-F jumper cut in half; the female ends plug onto the amp's L+ and L−.
   Polarity doesn't matter for a single speaker.
@@ -147,6 +150,8 @@ things work; this file is the how.
   - Twist the pair (LEARNING #14).
 - Toggle (SPDT: middle lug + one end lug): a female lead onto the amp's L+, a male lead
   into the speaker's L+ lead. It sits inline, so the speaker leads never change.
+  - Pick the end lug by meter, not by eye: it must beep to the middle lug with the lever
+    in your "on" position (the lever points away from the lug it connects).
 - Colours: black = GND, orange = 3V3, red = 5 V.
 
 ## Stylus
