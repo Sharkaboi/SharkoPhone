@@ -81,9 +81,10 @@ things work; this file is the how.
 - **4-pin tactile button**: use two diagonally opposite pins. Inside, the legs are joined
   in pairs (4 legs hold it firm on a board); pressing joins the pairs. Diagonal legs are
   always on different pairs. Legs that beep unpressed = the same pair.
-  - Too tight for perfboard (snap-in kink in the legs, ~1 mm holes): squeeze each kink
-    flat once with flat pliers, or open the holes with a 1.2 mm drill. Never rock a leg:
-    it work-hardens and snaps after a few bends.
+  - The 12×12 legs are wider than perfboard's ~1 mm holes (a flat leg needs a hole wider
+    than its diagonal). Open the holes with a 1.2–1.3 mm drill by hand (a torn pad doesn't
+    matter: solder the wire to the leg), or print a holder with leg slots. Never force or
+    rock a leg: it work-hardens and snaps after a few bends.
   - A broken leg is fine while its pair-mate survives: use two legs that beep only when
     pressed.
 - **Pot**: middle lug = wiper; swap the outer lugs to reverse direction.
