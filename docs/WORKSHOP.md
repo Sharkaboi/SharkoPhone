@@ -131,6 +131,8 @@ things work; this file is the how.
 ## Panel-part leads
 - Cut an M-M jumper in half: male ends plug into the board's female headers and the
   breadboard. The final carrier will use female sockets for panel leads.
+- Need it longer than a half jumper: stranded wire with one male header pin soldered on
+  the end, heat-shrink over the joint. Bare wire ends don't plug in reliably.
 - Strip 3 mm, twist, tin, solder. Slide heat-shrink on first and shrink it over the joint.
 - Pot (shaft towards you, lugs down): left = GND, middle = wiper, right = 3V3 →
   clockwise raises the voltage.
