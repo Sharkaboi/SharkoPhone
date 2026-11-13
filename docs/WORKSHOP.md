@@ -18,6 +18,11 @@ things work; this file is the how.
   and between neighbouring pins.
 - **Ω**: measure resistors instead of reading colour bands, out of circuit.
   1 kΩ 1 % reads 990–1010 Ω.
+  - Low values: touch the probes together first and subtract that reading.
+  - A probe tip doesn't fit a female socket and touches only its edge. Push a male pin
+    into the socket and probe the pin.
+- **Locating a fault**: measure the path in pieces. The piece that reads high (or OL)
+  holds the fault.
 
 ## Breadboard
 - The long edge rails (red +, blue −) run the full length.
