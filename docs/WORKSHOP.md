@@ -193,5 +193,9 @@ things work; this file is the how.
   carrier.
 - SD module: its slot edge against a wall cutout (microSD is 11 mm wide: cut ~13 × 2.5 mm)
   with a finger notch, so cards swap with the case closed. Screw the module to a printed
-  bracket: card pushes then load the bracket, not the header pins. Push-push slot (clicks
-  in, springs out): thin the wall to ~1 mm at the cutout so a fingernail reaches the card.
+  bracket: card pushes then load the bracket, not the header pins.
+  - Friction slot (ours; the card sticks out): set the module back from the wall by
+    stickout − wall thickness, so the card ends flush with the outside. A pinch notch
+    above and below the card lets fingers grip it.
+  - Push-push slot (clicks in, springs out): thin the wall to ~1 mm at the cutout so a
+    fingernail reaches the card.

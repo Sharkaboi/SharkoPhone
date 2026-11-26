@@ -6,7 +6,7 @@ Speaker,8 ohm 1 W,1,leads soldered - tested,v1c,40 mm diameter; coil 7.7 ohm; gr
 OLED 0.96in SSD1306 module,4-pin I2C (Quartz),1,have - pins soldered,v1b,3.3 V; pins 1-4 = GND VDD SCK SDA; address 0x3C (alt 0x3D)
 OLED bare panel,QG-2864KSWEG01 (Robu R179503),1,unusable,-,Needs its own PCB; return or keep for a first-PCB project
 MPR121 touch board,Robu 815857,1,spare - pins soldered,-,Soundpad dropped
-Mini micro-SD module,3.3 V version (Robu 699588),1,have - pins soldered,v3,Shares SPI pins with the MCU-Link bridge
+Mini micro-SD module,3.3 V version (Robu 699588),1,have - pins soldered,v3,Shares SPI pins with the MCU-Link bridge; 20 x 20 x 15 mm; friction slot; card sticks out 7.5 mm
 microSD cards,4 GB + 32 GB,2,have,v3,FAT32 (force FAT32 on the 32 GB)
 Tactile buttons,12x12x8 mm 4-pin,pack,have,v1d,Use two diagonal pins
 Rotary encoder,KY-040,1,have,v2,Run at 3.3 V
