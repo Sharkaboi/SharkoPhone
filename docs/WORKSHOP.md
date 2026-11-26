@@ -179,3 +179,15 @@ things work; this file is the how.
   than the insert. Press in with the iron at 220 °C (PLA) or 240 °C (PETG). Posts ≥ 9 mm.
 - Small modules: M2 screws into printed nut traps. Avoid nylon screws: they strip.
 - Mock the panel layout in cardboard before modelling it.
+- Perfboard modules: drill two opposite corner holes to 2.2 mm, M2 screws onto printed
+  posts. No drill: slide the board into printed grooves (board thickness + 0.2 mm) with a
+  snap latch at the open end. Sand cut edges smooth.
+- Pots and encoder: the threaded bushing goes through a lid hole, held by its own nut.
+  A notch takes the anti-rotation tab, if there is one.
+- Buttons: printed caps with a flange under the lid, 0.3 mm clearance in the hole,
+  resting on the plunger. Hides the bare plungers.
+- Polished outside: print the lid face-down on the textured plate; deboss the labels
+  (a filament swap at a layer gives two colours); screws only from below, under the
+  rubber feet.
+- Leads long enough to lay the open lid beside the base. Everything unplugs at the
+  carrier.
