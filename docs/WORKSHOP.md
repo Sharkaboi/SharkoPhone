@@ -191,3 +191,7 @@ things work; this file is the how.
   rubber feet.
 - Leads long enough to lay the open lid beside the base. Everything unplugs at the
   carrier.
+- SD module: its slot edge against a wall cutout (microSD is 11 mm wide: cut ~13 × 2.5 mm)
+  with a finger notch, so cards swap with the case closed. Screw the module to a printed
+  bracket: card pushes then load the bracket, not the header pins. Push-push slot (clicks
+  in, springs out): thin the wall to ~1 mm at the cutout so a fingernail reaches the card.
