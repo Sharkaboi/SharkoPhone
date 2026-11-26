@@ -29,7 +29,8 @@ filter, vibrato, echo), optional microSD samples (pitched, or one clip per key),
 with menu and GIF screensaver, 4 knobs, an encoder, 5 buttons, an RGB LED, and
 headphone + speaker out. Reference: the original Stylophone (square tone, tuning,
 vibrato) plus GEN X-1-style extras. Every module plugs into sockets, so the board can be
-reused with zero desoldering. Dropped: soundpad, record/loop, presets.
+reused with zero desoldering. A row of 5 touch backing pads (MPR121, v2b) loops a bass
+line or drone under the stylus. Dropped: record/loop, presets.
 
 ## Status
 - **v0 ✅** Toolchain works; hello_world builds, flashes, prints on **COM3 @ 115200**.
@@ -149,6 +150,7 @@ pins is the same signal, so either works. The Header column is for cross-checkin
 | Button mode | P2_7 | J1.12 | |
 | Button sound | P3_18 | J1.9 | |
 | Button screen | P1_7 | J1.13 | |
+| Touch pads (MPR121, 0x5A) | P1_16 / P1_17 | J2.18 / J2.20 | Shares the OLED bus; ADD → GND; IRQ unused |
 | Spare GPIO | P2_9 J1.15 · P4_6 J4.2 · P4_12 J4.10 · P4_13 J4.12 · P0_18 J4.5 · P4_21 J3.3 | | |
 | 5 V (label `P5V0`) | J3.10 | | DAC VIN, PAM8403. Power row: –, 3V3, RESET, 3V3, **P5V0**, GND, GND, VIN |
 | 3.3 V (label `3V3`) | J3.4, J3.8, J4.1 | | ladder, knobs, OLED, SD, encoder |
@@ -188,6 +190,7 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
   perfboard (sockets for the FRDM and modules) only after v2/v3, once every signal is known.
 - v1d instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
+- v2b backing pads: MPR121 touch row; hold a pad = a pattern loops under the stylus (D10)
 - v3 microSD samples (FatFs + SPI driver) and GIF screensaver
 - v4 build: nickel key plate, ladder module, carrier perfboard, speaker stage,
   OpenSCAD enclosure

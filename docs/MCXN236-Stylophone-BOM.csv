@@ -5,7 +5,7 @@ PAM8403 amp,Plain board without pot,~3,have - 1 suspect,v4,One may be heat-damag
 Speaker,8 ohm 1 W,1,leads soldered - tested,v1c,40 mm diameter; coil 7.7 ohm; grey half F-F leads onto the amp's L+ / L-
 OLED 0.96in SSD1306 module,4-pin I2C (Quartz),1,have - pins soldered,v1b,3.3 V; pins 1-4 = GND VDD SCK SDA; address 0x3C (alt 0x3D)
 OLED bare panel,QG-2864KSWEG01 (Robu R179503),1,unusable,-,Needs its own PCB; return or keep for a first-PCB project
-MPR121 touch board,Robu 815857,1,spare - pins soldered,-,Soundpad dropped
+MPR121 touch board,Robu 815857,1,have - pins soldered,v2b,Touch row of 5 backing pads (D10); ADD to GND = 0x5A; 35 x 20 x 15 mm
 Mini micro-SD module,3.3 V version (Robu 699588),1,have - pins soldered,v3,Shares SPI pins with the MCU-Link bridge; 20 x 20 x 15 mm; friction slot; card sticks out 7.5 mm
 microSD cards,4 GB + 32 GB,2,have,v3,FAT32 (force FAT32 on the 32 GB)
 Tactile buttons,12x12x8 mm 4-pin,pack,have,v1d,Use two diagonal pins
@@ -16,7 +16,7 @@ Resistor 1k 1% metal film,Yageo MFR-12 (Robu R203195),20,in use - breadboard lad
 Resistor 1k 5% carbon,,30,have,-,Not for the ladder
 Resistor 100k,5% carbon,several,have,v1a,Stylus pull-down
 Resistor 220 ohm,5% carbon,several,spare,-,Not needed: DAC jack has no room for series resistors
-Nickel strip,Pure Ni 8 x 0.15 mm (Quartz SLV-QC1013),1 m,have,v1a,Keys: cut 13 x 50 mm; salt-water test first (H2)
+Nickel strip,Pure Ni 8 x 0.15 mm (Quartz SLV-QC1013),1 m,have,v1a,Keys: cut 13 x 50 mm; salt-water test first (H2); offcuts = 5 touch pads
 FR4 copper clad,15 x 10 cm,2,spare,-,Superseded by nickel strip
 Silicone wire 26 AWG stranded,Robu 1825009,2 m,have,v1a,Stylus cable
 Silicone wire 24 AWG stranded,Black,1 m,have,v4,Flexing leads

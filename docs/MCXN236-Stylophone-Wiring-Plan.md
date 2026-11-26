@@ -57,6 +57,9 @@ SAI1 (I2S) ──► UDA1334A ──► onboard 3.5 mm jack ──► headphones
   4.7 kΩ pull-ups; the module adds its own, which is fine.
 - **SD module** (SPI): CS ← `P1_3`, MOSI ← `P1_0`, MISO → `P1_2`, SCK ← `P1_1`,
   `3V3`, GND.
+- **Touch row** (MPR121, v2b): `3V3`, GND, SDA ← `P1_16`, SCL ← `P1_17` (shared with the
+  OLED), ADD → GND (address 0x5A), IRQ unused (polled). Electrodes 0–4 = 5 nickel pads
+  under a ~1 mm printed skin, each on its own short wire. No other parts: the chip senses.
 - **RGB LED**: onboard, no wiring.
 
 ## 5. Low-noise checklist

@@ -5,8 +5,9 @@ Things that need your hands are at the bottom.
 
 ## Scope
 - **In:** 13-key stylus keyboard, synth tones, microSD samples (an extra), OLED with
-  menu + GIF screensaver, 4 knobs, encoder, 5 buttons, speaker + headphones.
-- **Out:** soundpad (MPR121), record/loop, presets. Aux-in stays optional hardware (v4).
+  menu + GIF screensaver, 4 knobs, encoder, 5 buttons, speaker + headphones, a touch
+  row of 5 backing pads (MPR121, after v2).
+- **Out:** record/loop, presets. Aux-in stays optional hardware (v4).
 - **Reference instrument:** the original Stylophone has a buzzy square-wave tone, a
   tuning knob, a vibrato switch and a power switch, nothing else. The modern GEN X-1 adds
   sub-oscillator, filter, envelope, LFO and delay. We sit between the two.
@@ -70,7 +71,12 @@ to match another instrument or a song. Centre = standard pitch (A4 = 440 Hz).
 **D9 Presets: dropped.** The original has none. Menu settings reset at power-on; saving
 them to the SD card can come later.
 
-**D10 Soundpad: dropped.** The MPR121 is spare for a future project.
+**D10 Touch row: 5 backing pads (MPR121), stage v2b.** Hold a pad and its pattern loops
+(bass line, drone, chord; drum loops from the SD card later) under the stylus melody;
+release stops it. Patterns are fixed, not recorded (D8 stands). Start in C at a menu
+tempo. The pads sit between the stylus tray and the keys, equal-width like function keys:
+nickel offcuts under a ~1 mm printed skin, so the stylus never touches them. Same I2C bus
+as the OLED at 0x5A (ADD → GND), polled 100×/s. The 5 push buttons stay.
 
 **D11 Controls:**
 
