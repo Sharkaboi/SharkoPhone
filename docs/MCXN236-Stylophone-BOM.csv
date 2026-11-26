@@ -1,8 +1,8 @@
 Item,Detail,Qty,Status,Stage,Notes
 FRDM-MCXN236 board + USB-C cable,Rev C,1,tested,all,Power + flash via J10
-UDA1334A I2S DAC,WCMCU-1334 (Robu R175135),1,have - pins soldered,v1c,VIN 5 V; onboard switched 3.5 mm jack = headphone out
-PAM8403 amp,Plain board without pot,~3,have - 1 suspect,v4,One may be heat-damaged (check H1). Speaker between L+ and L- only. Never for headphones
-Speaker,8 ohm 1 W,1,leads soldered - tested,v1c,Coil 7.7 ohm; grey half F-F leads onto the amp's L+ / L-
+UDA1334A I2S DAC,WCMCU-1334 (Robu R175135),1,have - pins soldered,v1c,VIN 5 V; onboard switched 3.5 mm jack = headphone out; ~50 x 30 mm; 17.5 mm tall with pins
+PAM8403 amp,Plain board without pot,~3,have - 1 suspect,v4,One may be heat-damaged (check H1). Speaker between L+ and L- only. Never for headphones; 20 x 25 x 5 mm; 17.5 mm tall with pins
+Speaker,8 ohm 1 W,1,leads soldered - tested,v1c,40 mm diameter; coil 7.7 ohm; grey half F-F leads onto the amp's L+ / L-
 OLED 0.96in SSD1306 module,4-pin I2C (Quartz),1,have - pins soldered,v1b,3.3 V; pins 1-4 = GND VDD SCK SDA; address 0x3C (alt 0x3D)
 OLED bare panel,QG-2864KSWEG01 (Robu R179503),1,unusable,-,Needs its own PCB; return or keep for a first-PCB project
 MPR121 touch board,Robu 815857,1,spare - pins soldered,-,Soundpad dropped

@@ -117,7 +117,7 @@ reused with zero desoldering. Dropped: soundpad, record/loop, presets.
 - No USB-PD chip: USB-C always delivers 5 V. Power only through USB-C, through an inline
   on/off switch on the 5 V wire.
 - Size 118 × 55 mm (UM12041). Mounting: 4 unplated 3.2 mm holes (BH1–BH4, M3) at the
-  corners (schematic note), probably under the rubber feet.
+  corners, 1–2 mm from the edges, probably under the rubber feet. 15 mm tall with feet.
 - Source of truth: the FRDM-MCXN236 design files (netlist + BOM) and UM12041 from
   nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN236.
   Per-pin detail: `docs/FRDM-MCXN236-Header-Pinout.md`.
