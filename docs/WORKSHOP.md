@@ -71,9 +71,17 @@ things work; this file is the how.
 ## Wires, leads, heat-shrink
 - **Solid** wire for anything that never moves; **stranded** for anything that flexes
   (solid work-hardens and snaps).
-- **Half-jumper trick**: cut an F-F jumper in half, strip the cut end and solder it to the
-  panel part (pot, button, speaker). The female end plugs onto the carrier's male pins,
-  so nothing is permanent.
+- **Lead** = a wire leaving a part, ending in a plug. Its end is the opposite of what it
+  plugs into, so nothing is soldered to the board and every part comes out again.
+
+| Job | Wire |
+|---|---|
+| Panel part (pot, button, encoder) → board / breadboard (female) | half M-M jumper, stranded |
+| Onto a module's male pins (amp L+ / L−) | half F-F jumper |
+| Longer than a half jumper | stranded 24 AWG + soldered male pin + heat-shrink |
+| Short fixed link on a board or holder (GND hop between buttons) | solid wire or a resistor offcut |
+| Stylus cable | 26 AWG silicone |
+
 - Heat-shrink: slide it on *before* soldering; it shrinks to about half its diameter.
   Heat it with the iron barrel or hot air, never a flame up close.
 
