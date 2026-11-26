@@ -182,6 +182,12 @@ about 1.5 octaves, played by touching a brass-tipped stylus to it. One square-wa
 a vibrato switch (~7 Hz wobble), a tuning knob underneath, a power switch, and a tiny
 speaker. The modern GEN X-1 adds a sub-oscillator, low-pass filter, envelope, LFO and
 delay; that's the feature set this build borrows.
+GEN X-1 controls (its guide): side buttons −1 / −2 *add* a tone one or two octaves below
+(sub-octave layers, not an octave shift) and X adds pulse-width modulation (a chorus-like
+shimmer, speed set by the LFO). Knobs: envelope attack / pitch / decay (sweeps the filter,
+and the pitch if Pitch is up), LFO rate / depth with a square/triangle switch, delay time /
+feedback / level with an on switch, filter cutoff / resonance. Also a finger "sound strip"
+for slides, line-in through the effects, line-out for headphones, and a tuning dial.
 
 ## 24. Shared wires break "ratiometric"
 Ratiometric (entry 6) only works if the ladder's top really sits at the ADC reference
