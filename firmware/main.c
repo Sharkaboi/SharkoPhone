@@ -24,7 +24,7 @@ static float key_hz(int key, float tune)
  * each skip read raw would be a jump (a click in loudness, a blip in pitch). */
 static float knob(uint32_t channel, float *smoothed)
 {
-    *smoothed += (adc_read(channel) / 4095.0f - *smoothed) / 8.0f;
+    *smoothed += (adc_read(channel) / 4095.0f - *smoothed) / 80.0f; /* 80 passes of 1 ms */
     return *smoothed;
 }
 
@@ -83,6 +83,7 @@ int main(void)
             PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\r\n", NOTE[key], (int)hz, adc,
                    (int)(vol * 4095.0f), (int)(st * 100.0f));
         }
-        SDK_DelayAtLeastUs(10000U, SystemCoreClock); /* read 100 times a second */
+        oled_poll();                                /* the screen, a piece at a time */
+        SDK_DelayAtLeastUs(1000U, SystemCoreClock); /* read 1000 times a second */
     }
 }

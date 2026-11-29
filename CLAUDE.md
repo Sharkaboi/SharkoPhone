@@ -87,10 +87,12 @@ line or drone under the stylus. Dropped: record/loop, presets.
   - Sine table now blended between entries: a faint second note under A4 is gone
     (LEARNING #31).
   - Seen: the OLED froze on its first frame (fixed by a power cycle, not by SW1): I2C
-    bus lock-up. Fast back-and-forth on adjacent keys drops notes: ~50 ms per change
-    (3 reads × 10 ms + a ~23 ms screen send) and stylus bounces over 30 ms read as lifts.
-- **Next:** v1d: I2C bus recovery, fast key reading with a non-blocking screen, octave
-  buttons, RGB LED.
+    bus lock-up (LEARNING #32). Fast back-and-forth on adjacent keys dropped notes: ~50 ms
+    per change (3 reads × 10 ms + a ~23 ms screen send), and bounces read as lifts.
+  - Fixes: loop every 1 ms; a key counts after 3 ms, a lift after 30 ms (rides over
+    bounce). The screen goes out in 32-byte pieces (~0.8 ms) from the loop. A failed write
+    pulses SCL to free the bus, re-inits the panel and resends. Boot-checked only.
+- **Next:** v1d octave buttons, RGB LED.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 

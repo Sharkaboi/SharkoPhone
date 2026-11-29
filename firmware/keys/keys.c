@@ -7,7 +7,11 @@
  * "no key" read ~0. */
 #define STEP         315
 #define IDLE_MAX     260 /* below = no key: idle reads up to ~212 at full volume, C4 >= 320 */
-#define STABLE_READS 3   /* same answer this many reads in a row = real, not a scrape */
+/* Read every 1 ms. A key counts after 3 ms of the same reading (filters the scrape between
+ * keys); a lift only after 30 ms of no key, so the stylus bouncing while it rubs a key
+ * doesn't cut the note. */
+#define STABLE_READS  3
+#define RELEASE_READS 30
 
 int keys_read(uint16_t *adc)
 {
@@ -21,9 +25,9 @@ int keys_read(uint16_t *adc)
     *adc    = adc_read(ADC_STYLUS);
     int now = *adc < IDLE_MAX ? KEY_NONE : (*adc + STEP / 2) / STEP; /* nearest step: 1..13 */
 
-    same = (now == last) ? same + 1 : 0;
+    same = (now == last) ? MIN(same + 1, RELEASE_READS) : 0;
     last = now;
-    if (same >= STABLE_READS)
+    if (same >= (now == KEY_NONE ? RELEASE_READS : STABLE_READS))
     {
         shown = now;
     }

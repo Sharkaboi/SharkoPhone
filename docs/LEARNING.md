@@ -271,3 +271,14 @@ The tone comes from a 256-entry table of one sine cycle. At 440 Hz each sample a
 repeats in a pattern of its own: faint extra tones (~1/250 of the note) at unrelated
 frequencies, heard as a thin second note under A4. Blending linearly between the two
 entries around the exact position makes the error ~30 dB smaller: inaudible.
+
+## 32. A stuck I2C bus
+I2C has a clock wire (SCL, driven by the board) and a data wire (SDA, which either side
+may pull low); pull-ups hold both high when idle. A device takes one bit per clock pulse.
+A spike on SCL (the amp switching nearby) can look like an extra pulse: the device's count
+slips, and if it was pulling SDA low (an acknowledge or a 0 bit) when the board stopped
+clocking, it waits for a clock that never comes and holds SDA low. Every later transfer
+fails. SW1 resets only the microcontroller; the OLED stays powered and stuck, which is why
+only a power cycle cured it. Recovery: drive SCL as a plain pin and pulse it (at most 9: a
+byte plus acknowledge) until the device lets SDA go, then restart the I2C hardware. The
+firmware does this whenever a screen write fails.

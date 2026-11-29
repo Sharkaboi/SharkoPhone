@@ -1,6 +1,7 @@
 #include "oled.h"
 #include "font8x8.h"
 #include "i2c/i2c.h"
+#include "fsl_debug_console.h"
 #include <string.h>
 
 #define ADDR 0x3CU
@@ -83,9 +84,34 @@ void oled_text(int x, int y, int scale, const char *s)
     }
 }
 
+#define CHUNK 32 /* bytes per piece: ~0.8 ms at 400 kHz */
+static int sent = -1; /* bytes of the queued frame sent so far; -1 = nothing queued */
+
 void oled_show(void)
 {
+    sent = 0;
+}
+
+/* The whole frame takes ~23 ms to send; in pieces, the main loop never waits that long.
+ * A failed write means the bus or the panel got upset: free the bus, set the panel up
+ * again and resend the frame. */
+void oled_poll(void)
+{
     static const uint8_t whole_screen[] = {0x21, 0, OLED_W - 1, 0x22, 0, OLED_H / 8 - 1};
-    i2c_write(ADDR, CMD, whole_screen, sizeof whole_screen);
-    i2c_write(ADDR, DATA, &frame[0][0], sizeof frame);
+
+    if (sent < 0)
+    {
+        return;
+    }
+    bool ok = (sent > 0 || i2c_write(ADDR, CMD, whole_screen, sizeof whole_screen)) &&
+              i2c_write(ADDR, DATA, &frame[0][0] + sent, CHUNK);
+    if (!ok)
+    {
+        PRINTF("I2C stuck: recovering\r\n");
+        i2c_recover();
+        oled_init();
+        sent = 0;
+        return;
+    }
+    sent = sent + CHUNK < (int)sizeof frame ? sent + CHUNK : -1;
 }

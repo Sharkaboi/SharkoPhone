@@ -11,3 +11,6 @@ bool i2c_write(uint8_t addr, uint8_t prefix, const uint8_t *data, size_t len);
 
 /* Print every address that answers (a wiring check). */
 void i2c_scan(void);
+
+/* Free a bus that a device holds stuck, then set the bus up again. */
+void i2c_recover(void);

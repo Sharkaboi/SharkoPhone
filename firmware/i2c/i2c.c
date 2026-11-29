@@ -1,6 +1,7 @@
 #include "i2c.h"
 #include "fsl_lpi2c.h"
 #include "fsl_port.h"
+#include "fsl_gpio.h"
 #include "fsl_debug_console.h"
 
 void i2c_init(void)
@@ -47,4 +48,28 @@ void i2c_scan(void)
         }
     }
     PRINTF("\r\n");
+}
+
+/* A glitch on SCL can make a device lose count mid-byte and keep holding SDA low, waiting
+ * for clocks that never come: every later transfer fails. Take the pins back as plain GPIO,
+ * clock SCL by hand until SDA is released (a byte + ack needs at most 9), then hand the
+ * pins back to the I2C hardware (LEARNING #32). */
+void i2c_recover(void)
+{
+    gpio_pin_config_t in = {kGPIO_DigitalInput, 0U}, out = {kGPIO_DigitalOutput, 1U};
+
+    LPI2C_MasterDeinit(LPI2C5);
+    CLOCK_EnableClock(kCLOCK_Gpio1);
+    PORT_SetPinMux(PORT1, 16U, kPORT_MuxAlt0); /* SDA: watch it */
+    PORT_SetPinMux(PORT1, 17U, kPORT_MuxAlt0); /* SCL: drive it */
+    GPIO_PinInit(GPIO1, 16U, &in);
+    GPIO_PinInit(GPIO1, 17U, &out);
+    for (int i = 0; i < 9 && !GPIO_PinRead(GPIO1, 16U); i++)
+    {
+        GPIO_PinWrite(GPIO1, 17U, 0U);
+        SDK_DelayAtLeastUs(5U, SystemCoreClock);
+        GPIO_PinWrite(GPIO1, 17U, 1U);
+        SDK_DelayAtLeastUs(5U, SystemCoreClock);
+    }
+    i2c_init();
 }
