@@ -6,8 +6,9 @@
 
 void audio_init(void);
 
-/* Play a tone at hz (fades in over 5 ms). 0 = fade out. */
-void audio_note(float hz);
+/* Call every pass. note identifies the key (0 = none): a new note swells in on a fresh
+ * voice while the last one fades out. hz may change during a note (tune knob). */
+void audio_play(int note, float hz);
 
 /* Loudness from the volume knob's position: 0 = silent ... 1 = the capped maximum. */
 void audio_volume(float knob);

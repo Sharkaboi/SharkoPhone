@@ -109,7 +109,9 @@ int main(void)
         float st = semitones(knob(ADC_TUNE, &tune));
         float hz = key_hz(key, st + 12.0f * octave);
         audio_volume(knob(ADC_VOLUME, &vol));
-        audio_note(hz); /* every pass, so the tune knob and octave buttons move a held note */
+        /* Each key in each octave is its own note: changing either starts a new one, while
+         * the tune knob only bends the held note. */
+        audio_play(key ? key + 13 * (octave + 2) : 0, hz);
 
         /* Only on a change: every screen update is a 1 KB I2C burst, whose current pulses
          * leak into the audio through the shared ground (heard as crackle). */

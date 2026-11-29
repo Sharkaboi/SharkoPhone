@@ -110,7 +110,11 @@ line or drone under the stylus. Dropped: record/loop, presets.
   - Boot: the I2C scan and OLED set-up now run before `audio_init()`. After it, the
     scan failed on every boot (audio interrupt cutting into its empty transfers) and
     the screen only woke after the loop's recovery. Plus one recovery at boot.
-- **Next:** v2 two voices, then envelope + sub-oscillator.
+  - Two voices with an attack/release envelope (~2 ms / ~40 ms time constants): a new
+    key or octave starts on the free voice while the last fades; the sum is capped at
+    `LEVEL_MAX` (LEARNING #35). Tested by ear: no clicks on fast changes.
+- **Next:** v2 filter on the cutoff knob (`P0_26`), vibrato on `P0_24`, then the
+  encoder menu with sub-oscillator, resonance, vibrato speed, envelope times, echo.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 

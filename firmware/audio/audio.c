@@ -11,13 +11,27 @@
  *                                         speaker hardly radiates low notes)
  * The volume knob scales below this cap. 2048 is too loud for IEMs on the DAC jack. */
 #define LEVEL_MAX 2048
-#define RAMP      MAX(LEVEL_MAX / (AUDIO_RATE / 200), 1) /* full level in ~5 ms: no click */
+
+/* Envelope: each sample the level closes a fixed fraction of its gap to the target, so it
+ * swells and fades along smooth curves (LEARNING #35). Fraction = 1 / (time constant in
+ * samples). */
+#define ATTACK  (1.0f / (0.002f * AUDIO_RATE)) /* ~2 ms: instant to the ear, but no click */
+#define RELEASE (1.0f / (0.040f * AUDIO_RATE)) /* ~40 ms: a short ring-out, gone in ~0.2 s */
 
 static int16_t sine[256];                   /* one cycle of a sine wave */
-static volatile uint32_t step;              /* how far through the cycle each sample moves */
-static volatile int gate;                   /* 1 = note on, 0 = fading out */
-static volatile int32_t volume = LEVEL_MAX; /* level a held note ramps to */
+static volatile int32_t volume = LEVEL_MAX; /* level a held note swells to */
 static volatile int wave;                   /* WAVE_SQUARE = 0: the classic Stylophone buzz */
+
+/* D5: two voices. A new note starts on the other voice while the last one fades out, so
+ * its tail overlaps instead of being cut off. */
+static struct
+{
+    volatile uint32_t step; /* cycle fraction per sample, in 2^32ths: the pitch */
+    volatile int note;      /* which note it plays; 0 = none (fading or silent) */
+    uint32_t phase;
+    float level;
+} voice[2];
+static int current; /* the voice playing the held note */
 
 void audio_init(void)
 {
@@ -67,13 +81,21 @@ void audio_init(void)
     SAI_TxEnable(SAI1, true);
 }
 
-void audio_note(float hz)
+void audio_play(int note, float hz)
 {
-    if (hz > 0.0f)
+    if (note != voice[current].note) /* a new note, or the stylus lifted */
     {
-        step = (uint32_t)(hz / AUDIO_RATE * 4294967296.0f); /* fraction of a cycle, in 2^32ths */
+        voice[current].note = 0; /* let it fade */
+        if (note)
+        {
+            current ^= 1; /* the other voice: rises from wherever its own tail has got to */
+            voice[current].note = note;
+        }
     }
-    gate = hz > 0.0f;
+    if (note)
+    {
+        voice[current].step = (uint32_t)(hz / AUDIO_RATE * 4294967296.0f); /* bends follow */
+    }
 }
 
 /* Squared: ears judge loudness by ratios, so a straight line crams the audible range into
@@ -130,16 +152,19 @@ static float osc(uint32_t phase, uint32_t inc)
     }
 }
 
-/* One sample: the wave, scaled by a level that ramps up or down. */
+/* One sample: both voices, each its wave times its envelope level. */
 static int16_t next_sample(void)
 {
-    static uint32_t phase;
-    static int32_t level;
+    float s = 0.0f;
 
-    int32_t target = gate ? volume : 0;
-    level = (level < target) ? MIN(level + RAMP, target) : MAX(level - RAMP, target);
-    phase += step;
-    return (int16_t)(osc(phase, step) * level);
+    for (int i = 0; i < 2; i++)
+    {
+        float target = voice[i].note ? (float)volume : 0.0f;
+        voice[i].level += (target - voice[i].level) * (target > voice[i].level ? ATTACK : RELEASE);
+        voice[i].phase += voice[i].step;
+        s += osc(voice[i].phase, voice[i].step) * voice[i].level;
+    }
+    return (int16_t)MAX(MIN(s, LEVEL_MAX), -LEVEL_MAX); /* two overlapping notes stay under the cap */
 }
 
 /* Runs 16,000 times a second: refill 2 frames (left + right words) into the FIFO. */

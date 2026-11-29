@@ -300,3 +300,11 @@ Every repeating wave is its note plus quieter copies at 2×, 3×, 4× … the fr
 in zero time, and that jump holds harmonics far above 16 kHz; they don't vanish but fold
 back down as out-of-tune whistles (aliasing), worst on high notes. PolyBLEP rounds each
 jump off over one sample either side, removing most of them for a few multiplies.
+
+## 35. Envelope and voices
+A note's loudness over time is its envelope. Ours moves the level a fixed fraction of the
+way to its target each sample (1/64 up, 1/1,280 down at 32 kHz): the same curve as a
+capacitor charging or discharging through a resistor, with time constants ~2 ms (attack)
+and ~40 ms (release; −40 dB after ~0.2 s). Fast attack = no click but instant; slower
+release = a ring-out after lifting. With one voice, a new key would have to cut the old
+tail; with two, the new note swells in on the free voice while the old one fades.
