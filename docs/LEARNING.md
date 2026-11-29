@@ -236,3 +236,31 @@ millivolts, the amp boosts that ~16×, and you hear a crackle at the screen's up
     current comes from the capacitor instead of the long wires
   - short wires on perfboard
 Rule: when noise has a rhythm, find what in the system has the same rhythm.
+
+## 28. Volume knob: squared, and smoothed
+Ears judge loudness by ratios (decibels), not differences. Halving a sound's amplitude
+(−6 dB) only sounds a bit quieter, so a knob mapped straight to amplitude crams almost all
+the audible change into the last tenth of its turn. Squaring the knob position makes
+halfway a quarter of the amplitude (−12 dB) and spreads loudness evenly. An "audio taper"
+(A) pot does this in its track; ours are linear (B10K), so the firmware squares.
+A turning wiper also skips along its track: for an instant the reading jumps anywhere.
+Read raw, each skip is a 10 ms dip in loudness, a click; a run of them sounds like a
+rattle. Averaging the reading over ~80 ms turns a skip into a small nudge.
+
+## 29. Sound feeding back into the stylus
+With the volume up, lifting the stylus left C4 playing by itself. The amp switches large
+currents ~250,000 times a second and its wires radiate; the stylus pin, held only by
+100 kΩ, picked that up as ~0.2 V: enough to read as C4. C4 then played, the amp kept
+radiating, and the note held itself on (positive feedback, like a microphone howling next
+to its speaker). At half volume the pickup sat right at the cut-off and flickered.
+Rerouting the stylus lead away from the amp and speaker wires was half the fix; #30 is
+the other half. The 100 nF capacitor at `P0_29` will fix both.
+
+## 30. The ADC remembers the last pin
+One converter measures every pin in turn. It first charges a tiny sampling capacitor (a
+few pF) to the pin's voltage, and that charge stays until the next reading. After the
+volume knob (up to 3.3 V), the stylus pin got that charge dumped onto it. With no key,
+only 100 kΩ drains it, so the reading rose with the knob: lifts at volume 2800–4060 read
+as C4 (231–286). Fix: read the stylus twice, 50 µs apart. The first read takes the dump,
+100 kΩ drains it within microseconds, and the second read is real: 43 lifts, idle ≤ 178.
+A key (≤ 3.25 kΩ) or a 100 nF capacitor holds the pin too firmly to care.

@@ -36,6 +36,8 @@ things work; this file is the how.
   - Key k = column 1 + 3k, touched at row e.
 - Stylus node (top half, col 45): `P0_29` jumper in row c; 100 kΩ from row a straight
   into the − rail; the "stylus" jumper in row e.
+- Keep the stylus lead ≥ 10 cm from the amp and speaker wires, never alongside them: it
+  picks up the amp's switching and plays notes by itself (LEARNING #29).
 - Every ground must be one connected node. A part wired to an unconnected rail does
   nothing.
 - Give the ladder its **own** jumpers to the board's `3V3` and `GND` pins. Other modules

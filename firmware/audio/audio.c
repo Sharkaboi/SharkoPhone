@@ -9,13 +9,14 @@
  *   512  (1/64)  → 0.22 V rms → ~6 mW    (soft)
  *   128  (1/256) → 0.06 V rms → ~0.4 mW  (cone moves, barely audible: a bare small
  *                                         speaker hardly radiates low notes)
- * The volume knob (v1d) will scale this. 2048 is too loud for IEMs on the DAC jack. */
+ * The volume knob scales below this cap. 2048 is too loud for IEMs on the DAC jack. */
 #define LEVEL_MAX 2048
 #define RAMP      MAX(LEVEL_MAX / (AUDIO_RATE / 200), 1) /* full level in ~5 ms: no click */
 
-static int16_t sine[256];        /* one cycle of a sine wave */
-static volatile uint32_t step;   /* how far through the cycle each sample moves */
-static volatile int gate;        /* 1 = note on, 0 = fading out */
+static int16_t sine[256];                   /* one cycle of a sine wave */
+static volatile uint32_t step;              /* how far through the cycle each sample moves */
+static volatile int gate;                   /* 1 = note on, 0 = fading out */
+static volatile int32_t volume = LEVEL_MAX; /* level a held note ramps to */
 
 void audio_init(void)
 {
@@ -74,13 +75,20 @@ void audio_note(float hz)
     gate = hz > 0.0f;
 }
 
+/* Squared: ears judge loudness by ratios, so a straight line crams the audible range into
+ * the bottom of the turn (LEARNING #28). */
+void audio_volume(float knob)
+{
+    volume = (int32_t)(LEVEL_MAX * knob * knob);
+}
+
 /* One sample: walk through the sine table, scaled by a level that ramps up or down. */
 static int16_t next_sample(void)
 {
     static uint32_t phase;
     static int32_t level;
 
-    int32_t target = gate ? LEVEL_MAX : 0;
+    int32_t target = gate ? volume : 0;
     level = (level < target) ? MIN(level + RAMP, target) : MAX(level - RAMP, target);
     phase += step;
     return (int16_t)(sine[phase >> 24] * level / 32768);

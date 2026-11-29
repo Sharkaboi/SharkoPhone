@@ -25,12 +25,10 @@ static void draw(int key, uint16_t adc)
     snprintf(line, sizeof line, "%dHz adc %u", (int)key_hz(key), adc);
 
     oled_clear();
-    oled_text(0, 0, 1, "Stylophone v1c");
+    oled_text(0, 0, 1, "Stylophone v1d");
     oled_text((OLED_W - 24 * (int)strlen(NOTE[key])) / 2, 20, 3, NOTE[key]); /* centred, 24 px/char */
     oled_text(0, 56, 1, line);
     oled_show();
-
-    PRINTF("%s\tadc %u\r\n", NOTE[key], adc);
 }
 
 int main(void)
@@ -39,18 +37,25 @@ int main(void)
     adc_init();
     i2c_init();
     audio_init();
-    PRINTF("v1c\r\n");
+    PRINTF("v1d\r\n");
     i2c_scan();
     if (!oled_init())
     {
         PRINTF("No OLED at 0x3C: check GND, VDD, SCK, SDA\r\n");
     }
 
-    int shown = -1;
+    int shown  = -1;
+    float knob = 0.0f;
     while (1)
     {
         uint16_t adc;
         int key = keys_read(&adc);
+
+        /* Smoothed over ~80 ms: a turning wiper skips along its track, and each skip read
+         * raw would be a dip in loudness, heard as a click. */
+        knob += (adc_read(ADC_VOLUME) / 4095.0f - knob) / 8.0f;
+        audio_volume(knob);
+        uint16_t vol = (uint16_t)(knob * 4095.0f);
 
         /* Only on a change: every screen update is a 1 KB I2C burst, whose current pulses
          * leak into the audio through the shared ground (heard as crackle). */
@@ -59,6 +64,7 @@ int main(void)
             shown = key;
             audio_note(key_hz(key));
             draw(key, adc);
+            PRINTF("%s\tadc %u\tvol %u\r\n", NOTE[key], adc, vol);
         }
         SDK_DelayAtLeastUs(10000U, SystemCoreClock); /* read 100 times a second */
     }

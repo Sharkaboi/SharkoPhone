@@ -1,5 +1,6 @@
 #include "keys.h"
 #include "adc/adc.h"
+#include "fsl_common.h"
 
 /* 13 x 1 kOhm ladder across 3.3 V: key k sits at k/13 of full scale,
  * so the steps are 4095 / 13 = 315 counts apart. The 100 kOhm pull-down makes
@@ -12,6 +13,11 @@ int keys_read(uint16_t *adc)
 {
     static int last, same, shown;
 
+    /* Throwaway read first: the ADC's sampling capacitor still holds the last channel's
+     * voltage (the volume knob, up to 3.3 V) and dumps it onto the 100 kOhm stylus node.
+     * Wait for the pull-down to drain that, then read for real (LEARNING #30). */
+    adc_read(ADC_STYLUS);
+    SDK_DelayAtLeastUs(50U, SystemCoreClock);
     *adc    = adc_read(ADC_STYLUS);
     int now = *adc < IDLE_MAX ? KEY_NONE : (*adc + STEP / 2) / STEP; /* nearest step: 1..13 */
 

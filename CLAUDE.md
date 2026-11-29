@@ -75,7 +75,13 @@ line or drone under the stylus. Dropped: record/loop, presets.
 - **v1d** (in progress):
   - Idle guard in `keys/`: under 220 = no key. Measured: idle up to 177 on release (over
     the old 157 boundary), C4 from 320. C5 untested: its `3V3` pin is under a jumper.
-- **Next:** v1d volume knob on `P0_28`.
+  - Volume knob on `P0_28`: reads 0–4095, squared, smoothed over ~80 ms (raw wiper skips
+    clanked), capped at `LEVEL_MAX`.
+  - Lifts at high volume played a phantom C4: amp pickup on the stylus lead (LEARNING #29)
+    plus the ADC's leftover knob charge (#30). Fixes: lead rerouted; stylus read twice,
+    50 µs apart. 43 lifts clean up to volume 3064/4095; full volume not retested. The
+    100 nF at `P0_29` is the real fix.
+- **Next:** v1d tuning knob on `P0_27`.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
