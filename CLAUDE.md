@@ -70,7 +70,12 @@ line or drone under the stylus. Dropped: record/loop, presets.
 - **De-clutter 2 ✅** speaker leads (grey half F-F jumpers, hot-glued): coil 7.7 Ω, plays.
   - The probes read 10.7 Ω touching each other after probing fluxed joints (rosin
     insulates). Clean the tips and joints with IPA before low-Ω readings.
-- **Next:** de-clutter 3 (pot + button leads), then v1d.
+- **De-clutter 3 ✅** half M-M leads on 4 pots and the 2 octave buttons (hot glue and
+  colour fixes later).
+- **v1d** (in progress):
+  - Idle guard in `keys/`: under 220 = no key. Measured: idle up to 177 on release (over
+    the old 157 boundary), C4 from 320. C5 untested: its `3V3` pin is under a jumper.
+- **Next:** v1d volume knob on `P0_28`.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
