@@ -127,6 +127,29 @@ auto-mute later.
 nickel strip already comes at key width (8 mm), so no paper template is needed: cut
 13 × 50 mm pieces and drop them into printed pockets.
 
+**D23 Consolidate the bench into two modules before the rest of v2.** Every pin is
+assigned, and the remaining features are firmware. Reviewed independently by four
+models; claims checked against the netlist.
+- **Power + stylus board**: female sockets throughout.
+  - Quiet bus (pots, stylus): `3V3` ×6, `GND` ×6, on its own `3V3`/`GND` jumper pair.
+  - Digital bus (OLED, SD, MPR121, encoder, buttons): `3V3` ×6, `GND` ×14, own pair. SD
+    and OLED current bursts then can't shift knob or key readings.
+  - I2C fan-out: `SDA` ×4, `SCL` ×4 from `P1_16`/`P1_17` (OLED + MPR121 share them).
+  - Stylus node: stylus in, lead to `P0_29`, 100 kΩ to the quiet GND, 100 nF footprint.
+  - No 5 V on this board, so a misplugged lead can't reach a 3.3 V module.
+  - Footprints for 100 nF + 47–100 µF where the digital 3V3 enters.
+- **Audio board**: DAC and amp in sockets.
+  - One 5-pin input header: 5V, GND, BCLK, WSEL, DIN, so the DAC never gets I2S
+    without power (LEARNING #25). BCLK and WSEL also sit next to `P5V0`/`GND`.
+  - Amp input: DAC Lout through a series resistor, a pull-down, the unused right input
+    to GND; aux-in spot (each source through its own 10 kΩ, or aux is drowned out).
+  - Star ground at the input header; capacitor footprints at DAC VIN and amp VCC;
+    L+/L− pins away from GND pins; DAC jack on a board edge; 1 spare 5 V point.
+- **Ladder**: unchanged, its own `3V3`/`GND` pair. Board pins: one `3V3` each for ladder,
+  quiet and digital buses; one `GND` each for those three plus audio.
+- Unknown until built: 5 V current at playing volume, SD current spikes, whether 100 nF
+  fixes the stylus margin, GIF-screensaver noise.
+
 ## Repo
 
 **D19** Purge `nxp-docs/` from history, force-push, ignore it, and link NXP's pages.
@@ -137,7 +160,8 @@ nickel strip already comes at key width (8 mm), so no paper template is needed: 
 **D22 Power switch: add one.** Without it, the gadget turns on whenever the power bank is
 plugged in. It switches only the USB 5 V wire, never GND or data. Easiest: a USB cable
 with an inline on/off switch (no soldering). Otherwise a small slide switch on a USB
-breakout. Anything rated ≥ 0.5 A works; the build draws ~0.2 A.
+breakout. Rate it ≥ 1 A: the build draws ~0.2 A at today's volume cap, but the amp alone
+takes ~0.3 A at the speaker's full 1 W.
 
 ## Hardware checks (answered)
 

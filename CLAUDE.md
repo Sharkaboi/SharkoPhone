@@ -198,7 +198,7 @@ pins is the same signal, so either works. The Header column is for cross-checkin
 | Spare GPIO | P2_9 J1.15 · P4_6 J4.2 · P4_12 J4.10 · P4_13 J4.12 · P0_18 J4.5 · P4_21 J3.3 | | |
 | 5 V (label `P5V0`) | J3.10 | | DAC VIN, PAM8403. Power row: –, 3V3, RESET, 3V3, **P5V0**, GND, GND, VIN |
 | 3.3 V (label `3V3`) | J3.4, J3.8, J4.1 | | ladder, knobs, OLED, SD, encoder |
-| GND | J2.14, J3.12, J3.14, J4.3 | | |
+| GND | J2.14, J3.12, J3.14, J4.3 | | Spare `3V3`/`GND` also on the J8 and J9 connectors (netlist) |
 
 Buttons and encoder: switch to GND, internal pull-up, no resistors.
 
@@ -229,9 +229,9 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
      has only 3 `3V3` and 4 `GND` pins).
   4. Colour code: red = 5 V, orange = 3V3, black = GND; short jumpers.
 
-  Keep the breadboard only for the power rails and the stylus node. Solder the DAC + amp
-  audio board after the 100 nF + 47–100 µF capacitors arrive. Build the main carrier
-  perfboard (sockets for the FRDM and modules) only after v2/v3, once every signal is known.
+  5. Consolidate (D23): power + stylus board (quiet and digital buses, I2C fan-out) and
+     audio board; capacitors go into reserved footprints when they arrive. The breadboard
+     then goes. The main carrier perfboard follows after v3.
 - v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
 - v2b backing pads: MPR121 touch row; hold a pad = a pattern loops under the stylus (D10)

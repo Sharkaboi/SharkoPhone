@@ -8,8 +8,9 @@ What connects to what, and why. Pins are named by their silkscreen labels (`P0_2
 - Power bank → the **MCU-Link USB-C** port (powers + flashes). Never feed power into
   header pins.
 - **`5V`**: DAC VIN, PAM8403.
-- **`3V3`**: ladder top, pots, OLED, SD, encoder. This is also the ADC's reference rail,
-  which keeps readings ratiometric.
+- **`3V3`**: ladder top, pots, OLED, SD, encoder. The ADC reference (VREFH, net
+  VDDA_MCU) comes from the same regulator through 0 Ω links and a ferrite, so readings
+  stay ratiometric to within millivolts. Split into a quiet and a digital bus (D23).
 - **`GND`**: any pin labelled GND.
 - **Star ground**: digital, DAC analog (AGND) and amp grounds each run their own wire to
   one point. The amp's pulsing current then can't put noise on the DAC's ground.
@@ -43,7 +44,9 @@ SAI1 (I2S) ──► UDA1334A ──► onboard 3.5 mm jack ──► headphones
   neither may touch GND. The toggle sits in series with the speaker; the amp stays
   powered. An unpowered amp with signal on its input can half-power itself through its
   input protection diodes and distort the headphone signal.
-- **Aux-in** (optional, v4): PJ311 tip/ring → 10 kΩ each into the amp input node.
+- **Aux-in** (optional, v4): PJ311 tip/ring → 10 kΩ each into the amp input node; DAC
+  Lout also through its own resistor, or the aux signal is drowned out. Unused amp
+  input → GND.
 - **Volume** is software: volume pot → ADC → sample scaling.
 
 ## 4. Controls and display
