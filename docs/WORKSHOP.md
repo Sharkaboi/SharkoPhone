@@ -173,6 +173,8 @@ things work; this file is the how.
   - Hot glue over both joints and the first cm of wire, onto the frame. No glue on the
     cone or its rubber edge.
   - Twist the pair (LEARNING #14).
+  - A rattle that comes and goes with loudness: check the speaker isn't touching anything.
+    A loud cone moves enough to buzz against nearby metal.
 - Toggle (SPDT: middle lug + one end lug): a female lead onto the amp's L+, a male lead
   into the speaker's L+ lead. It sits inline, so the speaker leads never change.
   - Pick the end lug by meter, not by eye: it must beep to the middle lug with the lever

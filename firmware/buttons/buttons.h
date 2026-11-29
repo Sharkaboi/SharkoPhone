@@ -1,0 +1,12 @@
+#pragma once
+
+/* Push buttons: each switches its pin to GND; the pin's internal pull-up holds it high
+ * while released. */
+#define BTN_OCT_DOWN (1U << 0) /* P2_0 */
+#define BTN_OCT_UP   (1U << 1) /* P0_21 */
+
+void buttons_init(void);
+
+/* Call every pass (1 ms). Returns the buttons pressed since the last call, once each
+ * press has held steady for 20 ms. */
+unsigned buttons_pressed(void);

@@ -75,8 +75,9 @@ line or drone under the stylus. Dropped: record/loop, presets.
 - **v1d** (in progress):
   - Idle guard in `keys/`: under 260 = no key. Measured: idle up to 212 at full volume,
     C4 from 320. C5 untested: its `3V3` pin is under a jumper.
-  - Volume knob on `P0_28`: reads 0–4095, squared, smoothed over ~80 ms (raw wiper skips
-    clanked), capped at `LEVEL_MAX`.
+  - Volume knob on `P0_28`: reads 0–4095, squared, smoothed over ~80 ms (wiper skips
+    would click), capped at `LEVEL_MAX`. The "rattle" heard then was the speaker touching
+    a metal object.
   - Lifts at high volume played a phantom C4: amp pickup on the stylus lead (LEARNING #29)
     plus the ADC's leftover knob charge (#30). Fixes: lead rerouted; stylus read twice,
     50 µs apart. Lifts at full volume clean (idle ≤ 212). The 100 nF at `P0_29` is the
@@ -91,8 +92,12 @@ line or drone under the stylus. Dropped: record/loop, presets.
     per change (3 reads × 10 ms + a ~23 ms screen send), and bounces read as lifts.
   - Fixes: loop every 1 ms; a key counts after 3 ms, a lift after 30 ms (rides over
     bounce). The screen goes out in 32-byte pieces (~0.8 ms) from the loop. A failed write
-    pulses SCL to free the bus, re-inits the panel and resends. Boot-checked only.
-- **Next:** v1d octave buttons, RGB LED.
+    pulses SCL to free the bus, re-inits the panel and resends. Tested: fast rubbing on
+    adjacent keys keeps up; 5 min, no freeze, no bus errors.
+  - Octave buttons in `buttons/` (`P2_0` −, `P0_21` +; pull-ups, 20 ms debounce): ±2
+    octaves, note names follow (C2…C7), a held note jumps at once. Tested B3…B6.
+    Low notes sound much quieter on the bare speaker (LEARNING #26).
+- **Next:** v1d RGB LED.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
