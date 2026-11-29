@@ -264,3 +264,10 @@ only 100 kΩ drains it, so the reading rose with the knob: lifts at volume 2800�
 as C4 (231–286). Fix: read the stylus twice, 50 µs apart. The first read takes the dump,
 100 kΩ drains it within microseconds, and the second read is real: 43 lifts, idle ≤ 178.
 A key (≤ 3.25 kΩ) or a 100 nF capacitor holds the pin too firmly to care.
+
+## 31. A lookup table needs blending
+The tone comes from a 256-entry table of one sine cycle. At 440 Hz each sample advances
+3.52 entries; taking the nearest entry rounds every sample a little, and that rounding
+repeats in a pattern of its own: faint extra tones (~1/250 of the note) at unrelated
+frequencies, heard as a thin second note under A4. Blending linearly between the two
+entries around the exact position makes the error ~30 dB smaller: inaudible.

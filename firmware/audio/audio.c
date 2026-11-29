@@ -82,7 +82,9 @@ void audio_volume(float knob)
     volume = (int32_t)(LEVEL_MAX * knob * knob);
 }
 
-/* One sample: walk through the sine table, scaled by a level that ramps up or down. */
+/* One sample: walk through the sine table, scaled by a level that ramps up or down.
+ * Blend the two table entries around the phase: snapping to the nearest one adds faint
+ * extra tones (~1/250 of the note), heard as a whine under it. */
 static int16_t next_sample(void)
 {
     static uint32_t phase;
@@ -91,7 +93,12 @@ static int16_t next_sample(void)
     int32_t target = gate ? volume : 0;
     level = (level < target) ? MIN(level + RAMP, target) : MAX(level - RAMP, target);
     phase += step;
-    return (int16_t)(sine[phase >> 24] * level / 32768);
+
+    uint32_t i = phase >> 24;           /* table entry: top 8 bits */
+    int32_t frac = (phase >> 8) & 0xFFFF; /* how far to the next one, in 65536ths */
+    int32_t a = sine[i], b = sine[(i + 1) & 255];
+    int32_t s = a + (((b - a) * frac) >> 16);
+    return (int16_t)(s * level / 32768);
 }
 
 /* Runs 16,000 times a second: refill 2 frames (left + right words) into the FIFO. */

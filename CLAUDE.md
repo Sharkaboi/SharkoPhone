@@ -73,15 +73,24 @@ line or drone under the stylus. Dropped: record/loop, presets.
 - **De-clutter 3 ✅** half M-M leads on 4 pots and the 2 octave buttons (hot glue and
   colour fixes later).
 - **v1d** (in progress):
-  - Idle guard in `keys/`: under 220 = no key. Measured: idle up to 177 on release (over
-    the old 157 boundary), C4 from 320. C5 untested: its `3V3` pin is under a jumper.
+  - Idle guard in `keys/`: under 260 = no key. Measured: idle up to 212 at full volume,
+    C4 from 320. C5 untested: its `3V3` pin is under a jumper.
   - Volume knob on `P0_28`: reads 0–4095, squared, smoothed over ~80 ms (raw wiper skips
     clanked), capped at `LEVEL_MAX`.
   - Lifts at high volume played a phantom C4: amp pickup on the stylus lead (LEARNING #29)
     plus the ADC's leftover knob charge (#30). Fixes: lead rerouted; stylus read twice,
-    50 µs apart. 43 lifts clean up to volume 3064/4095; full volume not retested. The
-    100 nF at `P0_29` is the real fix.
-- **Next:** v1d tuning knob on `P0_27`.
+    50 µs apart. Lifts at full volume clean (idle ≤ 212). The 100 nF at `P0_29` is the
+    real fix.
+  - Tuning knob on `P0_27`: ±1 semitone, smoothed, middle 5 % = standard pitch, applied
+    every pass so it bends a held note. At +96 cents A4 = 465 Hz. Centre (440 Hz) not yet
+    checked by ear or tuner.
+  - Sine table now blended between entries: a faint second note under A4 is gone
+    (LEARNING #31).
+  - Seen: the OLED froze on its first frame (fixed by a power cycle, not by SW1): I2C
+    bus lock-up. Fast back-and-forth on adjacent keys drops notes: ~50 ms per change
+    (3 reads × 10 ms + a ~23 ms screen send) and stylus bounces over 30 ms read as lifts.
+- **Next:** v1d: I2C bus recovery, fast key reading with a non-blocking screen, octave
+  buttons, RGB LED.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 

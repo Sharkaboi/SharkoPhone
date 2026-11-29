@@ -6,7 +6,7 @@
  * so the steps are 4095 / 13 = 315 counts apart. The 100 kOhm pull-down makes
  * "no key" read ~0. */
 #define STEP         315
-#define IDLE_MAX     220 /* below = no key: idle reads up to ~152, C4 ~310 */
+#define IDLE_MAX     260 /* below = no key: idle reads up to ~212 at full volume, C4 >= 320 */
 #define STABLE_READS 3   /* same answer this many reads in a row = real, not a scrape */
 
 int keys_read(uint16_t *adc)
@@ -14,7 +14,7 @@ int keys_read(uint16_t *adc)
     static int last, same, shown;
 
     /* Throwaway read first: the ADC's sampling capacitor still holds the last channel's
-     * voltage (the volume knob, up to 3.3 V) and dumps it onto the 100 kOhm stylus node.
+     * voltage (a knob, up to 3.3 V) and dumps it onto the 100 kOhm stylus node.
      * Wait for the pull-down to drain that, then read for real (LEARNING #30). */
     adc_read(ADC_STYLUS);
     SDK_DelayAtLeastUs(50U, SystemCoreClock);
