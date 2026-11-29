@@ -7,6 +7,7 @@
 #include "oled/oled.h"
 #include "audio/audio.h"
 #include "buttons/buttons.h"
+#include "led/led.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -68,6 +69,7 @@ int main(void)
     BOARD_InitHardware();
     adc_init();
     buttons_init();
+    led_init();
     i2c_init();
     audio_init();
     PRINTF("v1d\r\n");
@@ -107,6 +109,7 @@ int main(void)
             shown_octave = octave;
             note_name(name, key, octave);
             draw(name, adc, hz);
+            led_note(key);
             PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\r\n", name, (int)hz, adc,
                    (int)(vol * 4095.0f), (int)(st * 100.0f));
         }

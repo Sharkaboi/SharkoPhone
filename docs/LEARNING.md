@@ -282,3 +282,11 @@ fails. SW1 resets only the microcontroller; the OLED stays powered and stuck, wh
 only a power cycle cured it. Recovery: drive SCL as a plain pin and pulse it (at most 9: a
 byte plus acknowledge) until the device lets SDA go, then restart the I2C hardware. The
 firmware does this whenever a screen write fails.
+
+## 33. Mixing light: why yellow looks green
+The RGB LED is three tiny LEDs in one package. Red + green light mixes to yellow,
+green + blue to cyan, red + blue to magenta, all three to white. Eyes are most sensitive
+to green (~555 nm), so at equal drive the green chip looks far brighter than the red one:
+the "yellow" reads green and the white reads cold. Fix: dim each colour separately by
+switching it on and off faster than the eye sees (PWM) and give green the shortest
+on-time. The same trick sets overall brightness.

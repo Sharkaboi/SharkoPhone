@@ -72,7 +72,7 @@ line or drone under the stylus. Dropped: record/loop, presets.
     insulates). Clean the tips and joints with IPA before low-Ω readings.
 - **De-clutter 3 ✅** half M-M leads on 4 pots and the 2 octave buttons (hot glue and
   colour fixes later).
-- **v1d** (in progress):
+- **v1d ✅** playable instrument:
   - Idle guard in `keys/`: under 260 = no key. Measured: idle up to 212 at full volume,
     C4 from 320. C5 untested: its `3V3` pin is under a jumper.
   - Volume knob on `P0_28`: reads 0–4095, squared, smoothed over ~80 ms (wiper skips
@@ -97,7 +97,11 @@ line or drone under the stylus. Dropped: record/loop, presets.
   - Octave buttons in `buttons/` (`P2_0` −, `P0_21` +; pull-ups, 20 ms debounce): ±2
     octaves, note names follow (C2…C7), a held note jumps at once. Tested B3…B6.
     Low notes sound much quieter on the bare speaker (LEARNING #26).
-- **Next:** v1d RGB LED.
+  - RGB LED in `led/` (D13: red `P4_18`, green `P4_19`, blue `P4_17`, on = pin low): one
+    colour per note letter, off with no key. Full brightness; green outshines red (D
+    looks green, not yellow) and white looks bluish (LEARNING #33). Dim + balance with
+    PWM at v4, sized to the light pipe.
+- **Next:** v2 synth.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -215,12 +219,12 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
   Keep the breadboard only for the power rails and the stylus node. Solder the DAC + amp
   audio board after the 100 nF + 47–100 µF capacitors arrive. Build the main carrier
   perfboard (sockets for the FRDM and modules) only after v2/v3, once every signal is known.
-- v1d instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
+- v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
 - v2b backing pads: MPR121 touch row; hold a pad = a pattern loops under the stylus (D10)
 - v3 microSD samples (FatFs + SPI driver) and GIF screensaver
 - v4 build: nickel key plate, ladder module, carrier perfboard, speaker stage,
-  OpenSCAD enclosure
+  OpenSCAD enclosure, LED light pipe with PWM dimming
 
 ## Firmware shape
 - Setup once, then `while (1) { read inputs → decide → update outputs }`.

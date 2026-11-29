@@ -24,6 +24,7 @@ mcux_add_source(
             oled/oled.c
             audio/audio.c
             buttons/buttons.c
+            led/led.c
 )
 # Give up on a stuck I2C bus (bad wiring) instead of waiting forever.
 mcux_add_configuration(CC "-DI2C_RETRY_TIMES=10000U")
