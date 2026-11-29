@@ -10,6 +10,7 @@ static const struct
 } BTN[] = {
     {PORT2, GPIO2, 0U},  /* octave − */
     {PORT0, GPIO0, 21U}, /* octave + */
+    {PORT3, GPIO3, 18U}, /* sound */
 };
 #define COUNT     (sizeof BTN / sizeof BTN[0])
 #define STEADY_MS 20 /* the metal contacts bounce for a few ms when pressed or released */
@@ -24,8 +25,10 @@ void buttons_init(void)
 
     CLOCK_EnableClock(kCLOCK_Port0);
     CLOCK_EnableClock(kCLOCK_Port2);
+    CLOCK_EnableClock(kCLOCK_Port3);
     CLOCK_EnableClock(kCLOCK_Gpio0);
     CLOCK_EnableClock(kCLOCK_Gpio2);
+    CLOCK_EnableClock(kCLOCK_Gpio3);
     for (unsigned i = 0; i < COUNT; i++)
     {
         PORT_SetPinConfig(BTN[i].port, BTN[i].pin, &pull_up);

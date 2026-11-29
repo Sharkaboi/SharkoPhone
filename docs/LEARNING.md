@@ -290,3 +290,12 @@ to green (~555 nm), so at equal drive the green chip looks far brighter than the
 the "yellow" reads green and the white reads cold. Fix: dim each colour separately by
 switching it on and off faster than the eye sees (PWM) and give green the shortest
 on-time. The same trick sets overall brightness.
+
+## 34. Waveforms, harmonics and aliasing
+Every repeating wave is its note plus quieter copies at 2×, 3×, 4× … the frequency
+(harmonics); their mix is the tone. Sine: none (pure). Triangle: odd ones, fading fast
+(mellow). Square: odd ones, fading slowly (hollow, buzzy: the Stylophone). Saw: all of them
+(bright). A sample rate of 32 kHz can only hold tones up to 16 kHz. A square or saw jumps
+in zero time, and that jump holds harmonics far above 16 kHz; they don't vanish but fold
+back down as out-of-tune whistles (aliasing), worst on high notes. PolyBLEP rounds each
+jump off over one sample either side, removing most of them for a few multiplies.

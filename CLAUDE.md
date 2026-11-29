@@ -101,7 +101,11 @@ line or drone under the stylus. Dropped: record/loop, presets.
     colour per note letter, off with no key. Full brightness; green outshines red (D
     looks green, not yellow) and white looks bluish (LEARNING #33). Dim + balance with
     PWM at v4, sized to the light pipe.
-- **Next:** v2 synth.
+- **v2** (in progress):
+  - Waveforms on SOUND (`P3_18`): square (default) → saw → triangle → sine; square and
+    saw edges rounded with PolyBLEP against aliasing (LEARNING #34); square/saw scaled
+    to ~sine loudness. The OLED top line shows the wave. Tested by ear.
+- **Next:** v2 two voices, then envelope + sub-oscillator.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 

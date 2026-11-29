@@ -11,3 +11,6 @@ void audio_note(float hz);
 
 /* Loudness from the volume knob's position: 0 = silent ... 1 = the capped maximum. */
 void audio_volume(float knob);
+
+enum { WAVE_SQUARE, WAVE_SAW, WAVE_TRIANGLE, WAVE_SINE, WAVES };
+void audio_wave(int w);

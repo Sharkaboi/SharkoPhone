@@ -52,13 +52,16 @@ static float semitones(float pos)
     return d > 0.0f ? copysignf(d / 0.95f, s) : 0.0f;
 }
 
-static void draw(const char *name, uint16_t adc, float hz)
+static const char *const WAVE[] = {"square", "saw", "triangle", "sine"};
+
+static void draw(const char *name, int wave, uint16_t adc, float hz)
 {
-    char line[17];
+    char title[17], line[17];
+    snprintf(title, sizeof title, "v2  %s", WAVE[wave]);
     snprintf(line, sizeof line, "%dHz adc %u", (int)hz, adc);
 
     oled_clear();
-    oled_text(0, 0, 1, "Stylophone v1d");
+    oled_text(0, 0, 1, title);
     oled_text((OLED_W - 24 * (int)strlen(name)) / 2, 20, 3, name); /* centred, 24 px/char */
     oled_text(0, 56, 1, line);
     oled_show();
@@ -72,14 +75,14 @@ int main(void)
     led_init();
     i2c_init();
     audio_init();
-    PRINTF("v1d\r\n");
+    PRINTF("v2\r\n");
     i2c_scan();
     if (!oled_init())
     {
         PRINTF("No OLED at 0x3C: check GND, VDD, SCK, SDA\r\n");
     }
 
-    int shown = -1, shown_octave = 0, octave = 0;
+    int shown = -1, shown_octave = 0, octave = 0, shown_wave = 0, wave = WAVE_SQUARE;
     float vol = 0.0f, tune = 0.5f;
     while (1)
     {
@@ -94,6 +97,11 @@ int main(void)
         {
             octave = MIN(octave + 1, 2);
         }
+        if (pressed & BTN_SOUND)
+        {
+            wave = (wave + 1) % WAVES;
+            audio_wave(wave);
+        }
 
         float st = semitones(knob(ADC_TUNE, &tune));
         float hz = key_hz(key, st + 12.0f * octave);
@@ -102,13 +110,14 @@ int main(void)
 
         /* Only on a change: every screen update is a 1 KB I2C burst, whose current pulses
          * leak into the audio through the shared ground (heard as crackle). */
-        if (key != shown || octave != shown_octave)
+        if (key != shown || octave != shown_octave || wave != shown_wave)
         {
             char name[5];
             shown        = key;
             shown_octave = octave;
+            shown_wave   = wave;
             note_name(name, key, octave);
-            draw(name, adc, hz);
+            draw(name, wave, adc, hz);
             led_note(key);
             PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\r\n", name, (int)hz, adc,
                    (int)(vol * 4095.0f), (int)(st * 100.0f));

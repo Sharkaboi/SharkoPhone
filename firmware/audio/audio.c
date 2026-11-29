@@ -17,6 +17,7 @@ static int16_t sine[256];                   /* one cycle of a sine wave */
 static volatile uint32_t step;              /* how far through the cycle each sample moves */
 static volatile int gate;                   /* 1 = note on, 0 = fading out */
 static volatile int32_t volume = LEVEL_MAX; /* level a held note ramps to */
+static volatile int wave;                   /* WAVE_SQUARE = 0: the classic Stylophone buzz */
 
 void audio_init(void)
 {
@@ -82,9 +83,54 @@ void audio_volume(float knob)
     volume = (int32_t)(LEVEL_MAX * knob * knob);
 }
 
-/* One sample: walk through the sine table, scaled by a level that ramps up or down.
- * Blend the two table entries around the phase: snapping to the nearest one adds faint
- * extra tones (~1/250 of the note), heard as a whine under it. */
+void audio_wave(int w)
+{
+    wave = w;
+}
+
+/* PolyBLEP: a square or saw jumps from top to bottom in no time, and that sharp edge holds
+ * tones far above half the sample rate (16 kHz). Those fold back down as false, out-of-tune
+ * tones. Rounding the jump off over the sample on each side removes most of them
+ * (LEARNING #34). t = position in the cycle 0..1, dt = cycle fraction per sample. */
+static float blep(float t, float dt)
+{
+    if (t < dt) /* just after the jump */
+    {
+        t /= dt;
+        return t + t - t * t - 1.0f;
+    }
+    if (t > 1.0f - dt) /* just before it */
+    {
+        t = (t - 1.0f) / dt;
+        return t * t + t + t + 1.0f;
+    }
+    return 0.0f;
+}
+
+/* One cycle of the chosen wave, -1..1. Square and saw are scaled down to sound about as
+ * loud as the sine: their extra harmonics add loudness. */
+static float osc(uint32_t phase, uint32_t inc)
+{
+    float t = phase / 4294967296.0f, dt = inc / 4294967296.0f;
+
+    switch (wave)
+    {
+    case WAVE_SQUARE:
+        return 0.5f * ((t < 0.5f ? 1.0f : -1.0f) + blep(t, dt) - blep(fmodf(t + 0.5f, 1.0f), dt));
+    case WAVE_SAW:
+        return 0.6f * (2.0f * t - 1.0f - blep(t, dt));
+    case WAVE_TRIANGLE: /* no jumps, harmonics fade fast: needs no rounding */
+        return 4.0f * fabsf(t - 0.5f) - 1.0f;
+    default: /* sine: blend the two table entries around the phase (LEARNING #31) */
+    {
+        uint32_t i = phase >> 24;
+        float a = sine[i], b = sine[(i + 1) & 255];
+        return (a + (b - a) * ((phase & 0xFFFFFF) / 16777216.0f)) / 32768.0f;
+    }
+    }
+}
+
+/* One sample: the wave, scaled by a level that ramps up or down. */
 static int16_t next_sample(void)
 {
     static uint32_t phase;
@@ -93,12 +139,7 @@ static int16_t next_sample(void)
     int32_t target = gate ? volume : 0;
     level = (level < target) ? MIN(level + RAMP, target) : MAX(level - RAMP, target);
     phase += step;
-
-    uint32_t i = phase >> 24;           /* table entry: top 8 bits */
-    int32_t frac = (phase >> 8) & 0xFFFF; /* how far to the next one, in 65536ths */
-    int32_t a = sine[i], b = sine[(i + 1) & 255];
-    int32_t s = a + (((b - a) * frac) >> 16);
-    return (int16_t)(s * level / 32768);
+    return (int16_t)(osc(phase, step) * level);
 }
 
 /* Runs 16,000 times a second: refill 2 frames (left + right words) into the FIFO. */

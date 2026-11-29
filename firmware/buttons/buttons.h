@@ -4,6 +4,7 @@
  * while released. */
 #define BTN_OCT_DOWN (1U << 0) /* P2_0 */
 #define BTN_OCT_UP   (1U << 1) /* P0_21 */
+#define BTN_SOUND    (1U << 2) /* P3_18 */
 
 void buttons_init(void);
 
