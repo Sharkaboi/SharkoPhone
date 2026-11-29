@@ -8,10 +8,10 @@ OLED bare panel,QG-2864KSWEG01 (Robu R179503),1,unusable,-,Needs its own PCB; re
 MPR121 touch board,Robu 815857,1,have - pins soldered,v2b,Touch row of 5 backing pads (D10); ADD to GND = 0x5A; 35 x 20 x 15 mm
 Mini micro-SD module,3.3 V version (Robu 699588),1,have - pins soldered,v3,Shares SPI pins with the MCU-Link bridge; 20 x 20 x 15 mm; friction slot; card sticks out 7.5 mm
 microSD cards,4 GB + 32 GB,2,have,v3,FAT32 (force FAT32 on the 32 GB)
-Tactile buttons,12x12x8 mm 4-pin,pack,have,v1d,Use two diagonal pins
+Tactile buttons,12x12x8 mm 4-pin,pack,5 wired - octave tested,v1d,Use two diagonal pins; half M-M leads on OCT- OCT+ MODE SOUND SCREEN
 Rotary encoder,KY-040,1,have,v2,Run at 3.3 V
 Pots,WH148 B10K linear + knobs,4,1 tested,v1d,Middle lug = wiper; swap outer lugs to reverse direction
-Toggle switch,SPDT,1,have,v4,Speaker on/off (in series with the speaker)
+Toggle switch,SPDT,1,leads soldered - tested,v4,Speaker on/off (in series with the speaker): half F-F on the middle lug onto amp L+; half M-M on the end lug into the speaker's L+ lead
 Resistor 1k 1% metal film,Yageo MFR-12 (Robu R203195),20,in use - breadboard ladder,v1a,Ladder only; pick 13 that measure closest
 Resistor 1k 5% carbon,,30,have,-,Not for the ladder
 Resistor 100k,5% carbon,several,have,v1a,Stylus pull-down
