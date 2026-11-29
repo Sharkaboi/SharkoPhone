@@ -74,13 +74,16 @@ int main(void)
     buttons_init();
     led_init();
     i2c_init();
-    audio_init();
+    i2c_recover(); /* a reset mid-transfer (SW1, flashing) leaves the OLED holding SDA */
     PRINTF("v2\r\n");
+    /* Before the audio starts: with the audio interrupt cutting in, the scan's empty test
+     * transfers failed on every boot and left the bus unusable until the next recovery. */
     i2c_scan();
     if (!oled_init())
     {
         PRINTF("No OLED at 0x3C: check GND, VDD, SCK, SDA\r\n");
     }
+    audio_init();
 
     int shown = -1, shown_octave = 0, octave = 0, shown_wave = 0, wave = WAVE_SQUARE;
     float vol = 0.0f, tune = 0.5f;

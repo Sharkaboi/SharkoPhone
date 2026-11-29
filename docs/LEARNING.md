@@ -281,7 +281,8 @@ clocking, it waits for a clock that never comes and holds SDA low. Every later t
 fails. SW1 resets only the microcontroller; the OLED stays powered and stuck, which is why
 only a power cycle cured it. Recovery: drive SCL as a plain pin and pulse it (at most 9: a
 byte plus acknowledge) until the device lets SDA go, then restart the I2C hardware. The
-firmware does this whenever a screen write fails.
+firmware does this whenever a screen write fails, and once at boot: resetting the board in
+the middle of a screen transfer (SW1, flashing) strands the OLED the same way.
 
 ## 33. Mixing light: why yellow looks green
 The RGB LED is three tiny LEDs in one package. Red + green light mixes to yellow,

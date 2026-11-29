@@ -105,6 +105,11 @@ line or drone under the stylus. Dropped: record/loop, presets.
   - Waveforms on SOUND (`P3_18`): square (default) → saw → triangle → sine; square and
     saw edges rounded with PolyBLEP against aliasing (LEARNING #34); square/saw scaled
     to ~sine loudness. The OLED top line shows the wave. Tested by ear.
+  - Audio interrupt measured at ≤ ~1,000 cycles (2 samples, square + PolyBLEP) of 9,375
+    available at 150 MHz: ~11 % of the CPU.
+  - Boot: the I2C scan and OLED set-up now run before `audio_init()`. After it, the
+    scan failed on every boot (audio interrupt cutting into its empty transfers) and
+    the screen only woke after the loop's recovery. Plus one recovery at boot.
 - **Next:** v2 two voices, then envelope + sub-oscillator.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
