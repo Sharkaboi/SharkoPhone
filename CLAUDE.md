@@ -213,7 +213,8 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - SAI1 as I2S master, **32 kHz 16-bit stereo**, no MCLK, feeding the UDA1334A
   (VIN 5 V; config pins open).
 - Samples are rendered in the SAI interrupt (budget in DECISIONS D4).
-- Headphones: the DAC's own jack, with a firmware volume cap protecting IEMs.
+- Headphones: deferred (D16): a panel-jack hole in the case and a line-out header on the
+  audio board; decided after everything else is built.
   **Never PAM8403 → headphones.**
 - Speaker: DAC Lout → 10 kΩ pull-down → PAM8403 (5 V) → L+ / toggle / speaker / L−.
   **Bridge-tied: speaker never to GND.**

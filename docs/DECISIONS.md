@@ -111,9 +111,14 @@ oscillator) is a slow wave, about 5–7 times a second, that wobbles the pitch: 
 vibrato. The vibrato knob sets how much wobble, and fully down is off. It applies to
 tones and samples alike, so no switch is needed.
 
-**D16 Headphones: the DAC's own jack.** It is wired straight to the DAC outputs, so
-there's no place for the 220 Ω; IEMs are protected by the firmware volume cap. Test
-loudness at v1c. If too quiet, add a real headphone amp module later.
+**D16 Headphones: deferred until everything else is built.** The UDA1334A's output may
+suit line-level loads (~3 kΩ) rather than headphones (Adafruit's guide, via the design
+review; not yet checked here). Keep the options open:
+- The case gets a round hole for a panel-mount 3.5 mm jack, wired by leads to whatever
+  source wins: the DAC line out through a resistor pad, a headphone driver (e.g. TS922),
+  or a TLV320DAC3100 board. Not worth it: a printed blanking plug fills the hole.
+- The audio board exposes a line-out header (L, R, GND) for that future module.
+- Any option: a resistor pad and the firmware cap protect IEMs; measure before ears.
 **Never drive headphones from a PAM8403.**
 - Its two outputs per channel are both driven (bridge-tied), and a headphone jack joins
   L and R at one shared sleeve, which shorts them.
@@ -144,7 +149,8 @@ models; claims checked against the netlist.
   - Amp input: DAC Lout through a series resistor, a pull-down, the unused right input
     to GND; aux-in spot (each source through its own 10 kΩ, or aux is drowned out).
   - Star ground at the input header; capacitor footprints at DAC VIN and amp VCC;
-    L+/L− pins away from GND pins; DAC jack on a board edge; 1 spare 5 V point.
+    L+/L− pins away from GND pins; 1 spare 5 V point; line-out header L, R, GND for a
+    later headphone module (D16).
 - **Ladder**: unchanged, its own `3V3`/`GND` pair. Board pins: one `3V3` each for ladder,
   quiet and digital buses; one `GND` each for those three plus audio.
 - Unknown until built: 5 V current at playing volume, SD current spikes, whether 100 nF
