@@ -28,7 +28,8 @@ Brass stylus tip,Screw or rod,1,unknown (H7),v1a,File round and smooth
 Breadboard,MB-102 830 points,1,in use,v1,
 Dupont jumpers,20 cm M-M / M-F / F-F x40 each (Robu),120,in use,v1,Board headers are female: use M-M or M-F
 Alligator clips,,pack,in use,v1,
-Perfboard,7 x 9 cm + 2 x KS-44 dot board,3,have,v4,Ladder module + power and audio boards (D23)
+Perfboard,2 x brown 38 x 37 holes + 2 x green FR4 PTH 31 x 26 holes,4,have,v4,Brown pads lift with heat: practice only. Green: spare / audio board
+Perfboard (modules),double-sided PTH 5 x 7 cm (24 x 18 holes) x2 + 6 x 8 cm x2 + 4 x 6 cm x2,6,missing,v4,Power + stylus board fits 5 x 7 exactly (D23); FR4; not brown phenolic
 Perfboard (carrier),>= 12 x 8 cm,1,missing,v4,Carrier for the FRDM (118 x 55 mm) and modules
 Spare pots,WH148 B10K linear,2-3,missing,v2,Pot lugs can be damaged by soldering heat
 Header pins,2.54 mm straight male + female,several,have,v4,
