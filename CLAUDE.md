@@ -214,7 +214,8 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
   (VIN 5 V; config pins open).
 - Samples are rendered in the SAI interrupt (budget in DECISIONS D4).
 - Headphones: deferred (D16): a panel-jack hole in the case and a line-out header on the
-  audio board; decided after everything else is built.
+  audio board; decided after everything else is built. The v5 USB sound card (D24) may
+  replace it.
   **Never PAM8403 → headphones.**
 - Speaker: DAC Lout → 10 kΩ pull-down → PAM8403 (5 V) → L+ / toggle / speaker / L−.
   **Bridge-tied: speaker never to GND.**
@@ -238,7 +239,9 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - v2b backing pads: MPR121 touch row; hold a pad = a pattern loops under the stylus (D10)
 - v3 microSD samples (FatFs + SPI driver) and GIF screensaver
 - v4 build: nickel key plate, ladder module, carrier perfboard, speaker stage,
-  OpenSCAD enclosure, LED light pipe with PWM dimming
+  OpenSCAD enclosure, LED light pipe with PWM dimming, openings for both USB-C ports
+- v5 USB on `J11` (D24): sound card (listen and record on a computer), then the SD card
+  as a USB drive; MIDI later
 
 ## Firmware shape
 - Setup once, then `while (1) { read inputs → decide → update outputs }`.

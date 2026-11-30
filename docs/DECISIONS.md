@@ -119,6 +119,19 @@ review; not yet checked here). Keep the options open:
   or a TLV320DAC3100 board. Not worth it: a printed blanking plug fills the hole.
 - The audio board exposes a line-out header (L, R, GND) for that future module.
 - Any option: a resistor pad and the firmware cap protect IEMs; measure before ears.
+- The USB sound card (D24) may make the jack unnecessary.
+
+**D24 USB sound card on the second USB-C port (`J11`), stage v5.** `J11` goes to the
+chip's own high-speed USB, so it is software only, plus a second USB-C opening in the
+case. Standard USB device types need no drivers or custom app on Mac, Windows or
+Android (the gadget stays standalone):
+- Sound card first (SDK example `usb_device_audio_generator`): the computer hears the
+  synth's own output. Speaker toggle off, listen in the computer's headphones, record in
+  any app (matches D8). Monitoring delay depends on the computer (~5–30 ms typical).
+- SD card as a USB drive next (the RAM-disk example needs adapting); the instrument
+  pauses its own SD use while mounted.
+- MIDI later: no ready class in this SDK, more work.
+- Power can come from either port: each feeds the 5 V rail through its own diode.
 **Never drive headphones from a PAM8403.**
 - Its two outputs per channel are both driven (bridge-tied), and a headphone jack joins
   L and R at one shared sleeve, which shorts them.
