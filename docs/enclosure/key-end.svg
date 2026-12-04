@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="300" viewBox="0 0 680 300" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <title>Key end, cross-section along a key (not to scale)</title>
+  <rect width="680" height="300" fill="#ffffff"/>
+  <text x="20" y="28" font-size="15" fill="#2C2C2A">Key end, section along the key (thicknesses exaggerated)</text>
+  <rect x="40" y="78" width="150" height="22" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.8"/>
+  <polygon points="190,78 190,100 182,100" fill="#ffffff"/>
+  <rect x="60" y="100" width="560" height="5" fill="#EF9F27" stroke="#854F0B" stroke-width="0.6"/>
+  <rect x="40" y="106" width="55" height="30" fill="#D3D1C7" stroke="#5F5E5A" stroke-width="0.8"/>
+  <rect x="130" y="106" width="510" height="30" fill="#D3D1C7" stroke="#5F5E5A" stroke-width="0.8"/>
+  <ellipse cx="112" cy="108" rx="15" ry="5" fill="#D85A30"/>
+  <path d="M112 112 V190 Q112 214 150 216 H260" fill="none" stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="300" cy="105.8" rx="10" ry="2" fill="#1D9E75"/>
+  <ellipse cx="460" cy="105.8" rx="10" ry="2" fill="#1D9E75"/>
+  <line x1="430" y1="96" x2="500" y2="40" stroke="#5F5E5A" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="428" cy="96" r="3.5" fill="#5F5E5A"/>
+  <g fill="#2C2C2A">
+    <text x="200" y="66">Lid lip covers and clamps the key end</text>
+    <line x1="196" y1="70" x2="170" y2="80" stroke="#888780" stroke-dasharray="3 3"/>
+    <text x="510" y="58">Stylus plays the open part</text>
+    <text x="470" y="160">Key plate, pocket 0.2 mm deep</text>
+    <line x1="530" y1="146" x2="530" y2="137" stroke="#888780" stroke-dasharray="3 3"/>
+    <text x="270" y="160">Glue dots (B7000)</text>
+    <line x1="300" y1="148" x2="300" y2="108" stroke="#888780" stroke-dasharray="3 3"/>
+    <text x="140" y="250">Solder joint sits in a 3.5 mm hole;</text>
+    <text x="140" y="266">the wire goes down to the ladder</text>
+    <line x1="150" y1="238" x2="124" y2="112" stroke="#888780" stroke-dasharray="3 3"/>
+    <text x="360" y="200">Nickel key, 8 × 50 mm</text>
+    <line x1="400" y1="188" x2="400" y2="105" stroke="#888780" stroke-dasharray="3 3"/>
+  </g>
+</svg>

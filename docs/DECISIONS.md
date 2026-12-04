@@ -167,7 +167,8 @@ models; claims checked against the netlist.
 
 **D25 Enclosure: two printed shells, 180 × 140 × 45 mm** (GEN X-1: ~190 × 130 × 45). The
 13 full-size keys (~119 mm) and the FRDM (118 × 55) set the size. Concept stage: sizes
-from the parts list, positions refined in OpenSCAD.
+from the parts list, positions refined in OpenSCAD. Renders and the key-end section:
+`docs/enclosure/` (`concept.scad`, `render.sh`).
 - Lid printed face down on textured PEI: the face gets the plate texture, and the cages
   and bosses underneath need no supports (an ironed face would need face up + supports).
   Base tray printed floor down; it screws to the lid into heat-set inserts.

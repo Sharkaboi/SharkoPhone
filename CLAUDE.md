@@ -271,3 +271,4 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - `docs/LEARNING.md`, `docs/WORKSHOP.md`.
 - `docs/MCXN236-Stylophone-Wiring-Plan.md`, `docs/FRDM-MCXN236-Header-Pinout.md`.
 - `docs/MCXN236-Stylophone-BOM.csv`: parts on hand and their status.
+- `docs/enclosure/`: case concept model, renders (top, assembled, exploded), key-end section.
