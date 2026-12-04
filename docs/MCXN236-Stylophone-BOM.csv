@@ -1,6 +1,6 @@
 Item,Detail,Qty,Status,Stage,Notes
 FRDM-MCXN236 board + USB-C cable,Rev C,1,tested,all,Power + flash via J10
-UDA1334A I2S DAC,WCMCU-1334 (Robu R175135),1,have - pins soldered,v1c,VIN 5 V; onboard switched 3.5 mm jack = headphone out; ~50 x 30 mm; 17.5 mm tall with pins
+UDA1334A I2S DAC,WCMCU-1334 (Robu R175135),1,have - pins soldered,v1c,VIN 5 V; onboard 3.5 mm jack unused (headphones via the USB sound card); ~50 x 30 mm; 17.5 mm tall with pins
 PAM8403 amp,Plain board without pot,~3,have - 1 suspect,v4,One may be heat-damaged (check H1). Speaker between L+ and L- only. Never for headphones; 20 x 25 x 5 mm; 17.5 mm tall with pins
 Speaker,8 ohm 1 W,1,leads soldered - tested,v1c,40 mm diameter; coil 7.7 ohm; grey half F-F leads onto the amp's L+ / L-
 OLED 0.96in SSD1306 module,4-pin I2C (Quartz),1,have - pins soldered,v1b,3.3 V; pins 1-4 = GND VDD SCK SDA; address 0x3C (alt 0x3D)
@@ -10,35 +10,35 @@ Mini micro-SD module,3.3 V version (Robu 699588),1,have - pins soldered,v3,Share
 microSD cards,4 GB + 32 GB,2,have,v3,FAT32 (force FAT32 on the 32 GB)
 Tactile buttons,12x12x8 mm 4-pin,pack,5 wired - octave tested,v1d,Use two diagonal pins; half M-M leads on OCT- OCT+ MODE SOUND SCREEN
 Rotary encoder,KY-040,1,have,v2,Run at 3.3 V
-Pots,WH148 B10K linear + knobs,4,1 tested,v1d,Middle lug = wiper; swap outer lugs to reverse direction
+Pots,Jenstar B-10K linear + knobs,4,leads soldered,v1d,16 mm round can; plastic shaft; threaded bushing + nut. Middle lug = wiper; swap outer lugs to reverse direction
 Toggle switch,SPDT,1,leads soldered - tested,v4,Speaker on/off (in series with the speaker): half F-F on the middle lug onto amp L+; half M-M on the end lug into the speaker's L+ lead
 Resistor 1k 1% metal film,Yageo MFR-12 (Robu R203195),20,in use - breadboard ladder,v1a,Ladder only; pick 13 that measure closest
 Resistor 1k 5% carbon,,30,have,-,Not for the ladder
 Resistor 10k,5% carbon,10,missing,v4,Amp input pull-down + aux-in mixing (D23)
 Resistor 100k,5% carbon,several,have,v1a,Stylus pull-down
 Resistor 220 ohm,5% carbon,several,spare,-,Not needed: DAC jack has no room for series resistors
-Nickel strip,Pure Ni 8 x 0.15 mm (Quartz SLV-QC1013),1 m,have,v1a,Keys: cut 13 x 50 mm; salt-water test first (H2); offcuts = 5 touch pads
+Nickel strip,Pure Ni 8 x 0.12 mm per the listing (Quartz SLV-QC1013; earlier noted 0.15: measure),1 m,have,v1a,Keys: cut 13 x 50 mm; salt-water test first (H2); offcuts = 5 touch pads
 FR4 copper clad,15 x 10 cm,2,spare,-,Superseded by nickel strip
 Silicone wire 26 AWG stranded,Robu 1825009,2 m,have,v1a,Stylus cable
 Silicone wire 24 AWG stranded,Black,1 m,have,v4,Flexing leads
 Solid wire 23-24 AWG,,few m,have,v4,Fixed wiring
-3.5 mm plug,,1,have,v4,Stylus plug (or splice an old aux cable)
-PJ311 3.5 mm jack,3-pin (no switch) (Robu 1883447),5,have,v4,Aux-in + stylus socket
-Brass stylus tip,Screw or rod,1,unknown (H7),v1a,File round and smooth
+3.5 mm plug,,2,1 have + 1 ordering,v4,Stylus tip + inner end of the stylus cable (D26)
+PJ311 3.5 mm jack,3-pin (no switch) (Robu 1883447),5,have,v4,Stylus socket on the power + stylus board (D26); spares
+Stylus tip,3.5 mm plug (tip contact only) in a printed grip,1,see 3.5 mm plug,v4,D26; brass rod dropped
 Breadboard,MB-102 830 points,1,in use,v1,
 Dupont jumpers,20 cm M-M / M-F / F-F x40 each (Robu),120,in use,v1,Board headers are female: use M-M or M-F
 Alligator clips,,pack,in use,v1,
 Perfboard,2 x brown 38 x 37 holes + 2 x green FR4 PTH 31 x 26 holes,4,have,v4,Brown pads lift with heat: practice only. Green: spare / audio board
 Perfboard (modules),double-sided PTH 5 x 7 cm (24 x 18 holes) x2 + 6 x 8 cm x2 + 4 x 6 cm x2,6,missing,v4,Power + stylus board fits 5 x 7 exactly (D23); FR4; not brown phenolic
-Perfboard (carrier),>= 12 x 8 cm,1,missing,v4,Carrier for the FRDM (118 x 55 mm) and modules
-Spare pots,WH148 B10K linear,2-3,missing,v2,Pot lugs can be damaged by soldering heat
+Perfboard (carrier),-,0,dropped,-,FRDM screws onto printed posts (D25)
+Spare pots,B10K linear; same style as the Jenstar (e.g. Quartz Elcon B10K),2,missing,v2,Not WH148 (metal knurled shaft): the knobs and lid holes follow the Jenstar
 Header pins,2.54 mm straight male + female,several,have,v4,
 Heat-set inserts,M3 x 8 x 4.2 brass,10,have,v4,Print hole 4.0 mm; FRDM mounting
 Screws + nuts,M3x6 x8 / M2x6 x8 / M2 nuts x8 / M2.5x6 x4,28,have,v4,
 Project boxes,5 small + 130 x 60,6,have,-,Parts storage
 Multimeter,MAS830L,1,in use,all,
 Soldering iron,Old 25 W kit iron,1,working,all,Works after tip cleaning; may struggle on nickel keys (~380 C)
-Power switch,USB inline on/off cable or slide switch,1,missing,v4,Switch the 5 V wire only; rated >= 1 A (D22)
+Power switch,-,0,dropped,-,Unplugging is the off switch (D22)
 Ceramic capacitors 100 nF,"0.1 uF, 104, 50 V, through-hole",10,missing,v4,One at the stylus input (P0_29 to GND); one at each module's supply pins
 Electrolytic capacitors 47-100 uF,"16 V or higher, through-hole",5,missing,v4,Bulk decoupling at DAC and amp supply pins against screen-burst crackle (LEARNING #27)
 Soldering consumables,63/37 + 60/40 solder / flux / wick / pump / sponge / stand / heat-shrink,-,have,all,

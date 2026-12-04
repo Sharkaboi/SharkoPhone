@@ -103,14 +103,33 @@ things work; this file is the how.
 
 ## Nickel keys
 1. Salt-water test a fresh-cut edge overnight: rust = a steel core.
-2. Flatten the strip under books overnight, then clean it with IPA.
-3. Cut 13 × 50 mm with a set square and snips, in one smooth cut each. Flatten again;
-   sand the edges with 600–1000 grit.
-4. On the underside of one end: scuff, flux, tin at ~380 °C. Join the pre-tinned wire in
-   1–2 s, keeping the joint flat.
+2. Flatten the roll's curl (coil set, a permanent bend): bend it slightly past straight the
+   other way. Pull the strip over a pen or rounded edge, curl facing away, under light
+   tension; check after each pass. Then roll a smooth bottle firmly along it on glass or a
+   tile. Weight alone (books) only holds it flat until released. Plastic can't flatten
+   metal: it flexes. Clean with IPA.
+3. Cut 13 × 50 mm with a set square and snips (or a paper guillotine), in one smooth cut
+   each: 650 mm of the 1 m strip. Scissors bend the cut end: flatten it between two flat
+   metal faces (vise jaws, flat pliers). Sand the edges with 600–1000 grit.
+4. Key lead, straight: on the underside of one end, 3 mm from the edge: scuff, flux, tin
+   at ~380 °C; lay the tinned stranded wire on it and join in 1–2 s, keeping the joint
+   small (< 3 mm across). That end hides under the lid's lip, so the joint never shows.
 5. Tug-test, continuity-test, and label the wires 1–13.
-6. Press each key into a printed pocket (8 mm wide, 2 mm walls, depth = strip + thin
-   double-sided tape). Never lacquer the top surface.
+6. Glue each key into a printed pocket: 8.2 mm wide, 1 mm walls (pitch 9.2 mm), 0.2 mm
+   deep (one layer). A 1 mm wall only 0.2 mm tall is a raised line on the face, not a fin:
+   two nozzle lines, nothing to snap off. Fit test on the P1S: 8.1–8.4 all take the strip (8.2 leaves room for hand-cut
+   edges); 0.4 deep sits below the walls, 0.2 deep sits flush.
+   - Glue: a few small dots of flexible glue (B7000) under the key, never a full film.
+     It fills the gaps under a slightly bent key and peels off for a replacement. Not foam
+     tape: too thick and springy.
+   - Solder first, on the bench; glue second. The key plate has a 3.5 mm hole under each
+     joint: the joint sits in it and the wire goes down through it, so the key lies flat.
+     The lid's window is ~3 mm shorter than the keys at each end: its lip covers and
+     clamps both key ends. No soldering near the plastic. Solder is metal-to-metal, so
+     glue placed later can't get between.
+   - Wipe any squeeze-out off the top with IPA at once: glue on the top insulates.
+   - Weight the keys flat (a book on a sheet of paper) for 24 h while it cures.
+   - Never lacquer the top surface.
 
 ## Ladder module
 - Pick the 13 resistors that measure closest to each other (Ω mode). Matching matters
@@ -181,10 +200,13 @@ things work; this file is the how.
     in your "on" position (the lever points away from the lug it connects).
 - Colours: black = GND, orange = 3V3, red = 5 V.
 
-## Stylus
-- Brass tip filed round and smooth, in a pen body or a printed handle.
-- Stranded silicone wire with strain relief at both ends (knot, hot glue or a printed
-  clip). The moulded plug from an old aux cable outlasts a soldered one.
+## Stylus (D26)
+- Tip: a 3.5 mm plug in a printed grip; wire its tip contact only (ring and sleeve
+  unconnected, so no metal on the stylus is ground).
+- Cable: stranded silicone. Strain relief at both ends: a tapered boot (heat-shrink in
+  steps or printed) and a knot inside the grip. Cables fail where they bend at the ends.
+- Inner end: a second 3.5 mm plug into the PJ311 on the power + stylus board.
+- Grommet at the tray's outer right end: friction holds the length you pull out.
 
 ## 3D-printed mounting
 - Brass heat-set inserts (M3 × 8 × 4.2): print the hole at 4.0 mm, at least 1 mm deeper
@@ -195,6 +217,15 @@ things work; this file is the how.
   posts. No drill: slide the board into printed grooves (board thickness + 0.2 mm) with a
   snap latch at the open end. Sand cut edges smooth.
 - Pots and encoder: the threaded bushing goes through a lid hole, held by its own nut.
+  Both are M7: hole 7.25 mm in the 2.2 mm lid (P1S test: 7.0 is tight and the thread
+  bites the plastic; 7.25 slides in and the nut clamps). A washer under the nut.
+- Speaker toggle: M6, hole 6.25 mm.
+- A round hole never stops a part turning: match its anti-rotation feature.
+  - Pot (Jenstar): flats on both sides of the bushing, facing the lugs and away → double-D
+    hole; the lugs then all point the same way.
+  - Toggle: one flat → D hole, plus its toothed washer under the nut.
+  - Encoder (KY-040): round bushing → screw its board to a printed post.
+  - Flat sizes: caliper across the flats, + 0.25 mm like the round holes.
   A notch takes the anti-rotation tab, if there is one.
 - Buttons: printed caps with a flange under the lid, 0.3 mm clearance in the hole,
   resting on the plunger. Hides the bare plungers.

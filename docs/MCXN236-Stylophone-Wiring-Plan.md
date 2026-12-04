@@ -18,27 +18,26 @@ What connects to what, and why. Pins are named by their silkscreen labels (`P0_2
   capacitors charging, fine. Staying near 0 Ω = short; find it first.
 
 ## 2. Keyboard
-- **Keys**: 13 pure-nickel strips, 8 × 50 mm, in printed pockets with 2 mm walls
-  (128 mm wide). Each key has a wire soldered under one end. Never lacquer the tops:
-  a clear coat insulates.
+- **Keys**: 13 pure-nickel strips, 8 × 50 mm, in printed pockets with 1 mm walls
+  (pitch 9.2 mm, ~119 mm wide). Each key has a wire soldered under its front end, hidden
+  under the lid's lip (D25). Never lacquer the tops: a clear coat insulates.
 - **Ladder module** (perfboard): `GND–R–K1–R–K2 … R–K13`, with K13 = 3.3 V. That's 13 × 1 kΩ
   joining 14 nodes. A 14-pin header (GND, K1…K12, K13/3V3) carries the key wires and power.
-- **Stylus**: brass tip → stranded silicone wire → 3.5 mm plug → PJ311 socket →
-  **`P0_29`**, with a **100 kΩ pull-down** and a **100 nF capacitor** to GND at the input.
+- **Stylus** (D26): 3.5 mm plug as the tip (tip contact only) → stranded silicone cable
+  through a grommet → 3.5 mm plug → PJ311 on the power + stylus board → **`P0_29`**, with a **100 kΩ pull-down** and a **100 nF capacitor** to GND at the input.
   The capacitor absorbs the ADC's sampling kickback and filters mains hum (LEARNING #22). No key touched = 0 V.
 - Expected: key k = k × 0.254 V (K1 0.25 V … K13 3.30 V), about 315 ADC counts apart.
 
 ## 3. Audio
 ```
-SAI1 (I2S) ──► UDA1334A ──► onboard 3.5 mm jack ──► headphones
-                   │ Lout
-                   └──► 10 kΩ to GND ─► PAM8403 IN ─► L+ ─► toggle ─► speaker ─► L−
+SAI1 (I2S) ──► UDA1334A ──► Lout ──► 10 kΩ to GND ─► PAM8403 IN ─► L+ ─► toggle ─► speaker ─► L−
+USB (J11, v5) ──► computer or phone ──► headphones
 ```
 - **DAC**: VIN ← `5V`, GND, BCLK ← `P3_16`, WSEL ← `P3_17`, DIN ← `P2_8`. Leave the
   SCLK/MUTE/PLL/SF0/SF1/DEEM row open: the defaults are I2S, unmuted, and the PLL locks
   to WSEL, so no MCLK is needed.
-- **Headphones**: the DAC's own jack. IEMs are protected by a firmware volume cap; the
-  220 Ω resistors can't go into that path. **Never use a PAM8403 for headphones.**
+- **Headphones**: through the USB sound card (v5): the computer or phone drives them. The
+  DAC's own jack stays unused inside the case. **Never use a PAM8403 for headphones.**
 - **Speaker**: PAM8403 on 5 V, one channel. Input from DAC Lout and AGND, with 10 kΩ
   pull-down. The speaker goes **between L+ and L−**: both swing (bridge-tied), so
   neither may touch GND. The toggle sits in series with the speaker; the amp stays

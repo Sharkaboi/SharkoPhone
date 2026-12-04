@@ -23,14 +23,16 @@ Concepts: `docs/LEARNING.md`. Hands-on technique: `docs/WORKSHOP.md`.
 - The gadget is standalone. C on the board; no PC-side tools.
 
 ## What we're building
-A 13-key stylophone on the FRDM-MCXN236. A brass stylus touches nickel keys wired as a
-resistor ladder. It has synth tones (square/saw/triangle/sine, sub-oscillator, envelope,
-filter, vibrato, echo), optional microSD samples (pitched, or one clip per key), an OLED
-with menu and GIF screensaver, 4 knobs, an encoder, 5 buttons, an RGB LED, and
-headphone + speaker out. Reference: the original Stylophone (square tone, tuning,
-vibrato) plus GEN X-1-style extras. Every module plugs into sockets, so the board can be
-reused with zero desoldering. A row of 5 touch backing pads (MPR121, v2b) loops a bass
-line or drone under the stylus. Dropped: record/loop, presets.
+A 13-key stylophone on the FRDM-MCXN236. A stylus (a 3.5 mm plug tip on a silicone
+cable, D26) touches nickel keys wired as a resistor ladder. It has synth tones
+(square/saw/triangle/sine, sub-oscillator, envelope, filter, vibrato, echo), optional
+microSD samples (pitched, or one clip per key), an OLED with menu and GIF screensaver,
+4 knobs, an encoder, 5 buttons, an RGB LED, and speaker out; headphones through the USB
+sound card (v5). Reference: the original Stylophone (square tone, tuning, vibrato) plus
+GEN X-1-style extras. Every module plugs into sockets, so the board can be reused with
+zero desoldering. A row of 5 touch backing pads (MPR121, v2b) loops a bass line or drone
+under the stylus. Case: 180 × 140 × 45 mm, keys on the right (D25). Dropped:
+record/loop, presets.
 
 ## Status
 - **v0 ✅** Toolchain works; hello_world builds, flashes, prints on **COM3 @ 115200**.
@@ -61,7 +63,7 @@ line or drone under the stylus. Dropped: record/loop, presets.
     with its own `GND` jumper. DAC VIN reads 4.6 V.
   - Debug lessons: a DAC fed from 3V3 was back-powered through its I2S pins (LEARNING #25).
     A bare small speaker hardly radiates low notes (#26).
-  - Headphones/IEMs not tried yet: measure the level before they go near ears.
+  - Headphones: through the USB sound card (v5), not the DAC's own jack.
 - **De-clutter 1 ✅** ladder module on perfboard: neighbouring pins don't beep, 1–13 kΩ
   steps. On the board all 13 keys decode.
   - Top keys up to −111 counts (the 100 kΩ load explains ~1/3). Idle up to 152, only 5
@@ -159,8 +161,8 @@ line or drone under the stylus. Dropped: record/loop, presets.
   - P0_16/P0_17 (microphone)
   - P5_7 (USB-C controller)
   - P3_12 (QSPI flash)
-- No USB-PD chip: USB-C always delivers 5 V. Power only through USB-C, through an inline
-  on/off switch on the 5 V wire.
+- No USB-PD chip: USB-C always delivers 5 V. Power only through USB-C; unplugging is the
+  off switch (D22).
 - Size 118 × 55 mm (UM12041). Mounting: 4 unplated 3.2 mm holes (BH1–BH4, M3) at the
   corners, 1–2 mm from the edges, probably under the rubber feet. 15 mm tall with feet.
 - Source of truth: the FRDM-MCXN236 design files (netlist + BOM) and UM12041 from
@@ -203,8 +205,9 @@ pins is the same signal, so either works. The Header column is for cross-checkin
 Buttons and encoder: switch to GND, internal pull-up, no resistors.
 
 ## Keyboard
-- 13 pure-nickel keys, 8 × 50 mm, in printed pockets with 2 mm walls (128 mm wide).
-  **Never lacquer the key tops:** a clear coat insulates.
+- 13 pure-nickel keys, 8 × 50 mm, glued in printed pockets with 1 mm walls (pitch
+  9.2 mm, ~119 mm wide), under the lid's window (D25). **Never lacquer the key tops:** a
+  clear coat insulates.
 - Ladder on a perfboard module: `GND–R–K1 … R–K13`, with K13 = 3.3 V; 13 × 1 kΩ 1 %.
   Key k = k × 0.254 V. 100 kΩ pull-down at the stylus input.
 - One stylus + one ADC = one key at a time. The firmware uses 2 voices so tails overlap.
@@ -213,10 +216,8 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - SAI1 as I2S master, **32 kHz 16-bit stereo**, no MCLK, feeding the UDA1334A
   (VIN 5 V; config pins open).
 - Samples are rendered in the SAI interrupt (budget in DECISIONS D4).
-- Headphones: deferred (D16): a panel-jack hole in the case and a line-out header on the
-  audio board; decided after everything else is built. The v5 USB sound card (D24) may
-  replace it.
-  **Never PAM8403 → headphones.**
+- Headphones: through the v5 USB sound card (D16, D24): the computer or phone drives
+  them. No headphone jack on the case. **Never PAM8403 → headphones.**
 - Speaker: DAC Lout → 10 kΩ pull-down → PAM8403 (5 V) → L+ / toggle / speaker / L−.
   **Bridge-tied: speaker never to GND.**
 - Volume is software (knob → ADC → scale).
@@ -233,13 +234,14 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 
   5. Consolidate (D23): power + stylus board (quiet and digital buses, I2C fan-out) and
      audio board; capacitors go into reserved footprints when they arrive. The breadboard
-     then goes. The main carrier perfboard follows after v3.
+     then goes. No carrier board: the FRDM screws onto printed posts (D25).
 - v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
 - v2b backing pads: MPR121 touch row; hold a pad = a pattern loops under the stylus (D10)
 - v3 microSD samples (FatFs + SPI driver) and GIF screensaver
-- v4 build: nickel key plate, ladder module, carrier perfboard, speaker stage,
-  OpenSCAD enclosure, LED light pipe with PWM dimming, openings for both USB-C ports
+- v4 build: OpenSCAD enclosure 180 × 140 × 45 mm (D25), nickel key plate, stylus cable
+  (D26), two-colour legends (D27), speaker stage, LED light pipe with PWM dimming,
+  openings for both USB-C ports
 - v5 USB on `J11` (D24): sound card (listen and record on a computer), then the SD card
   as a USB drive; MIDI later
 

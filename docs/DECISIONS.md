@@ -5,8 +5,8 @@ Things that need your hands are at the bottom.
 
 ## Scope
 - **In:** 13-key stylus keyboard, synth tones, microSD samples (an extra), OLED with
-  menu + GIF screensaver, 4 knobs, encoder, 5 buttons, speaker + headphones, a touch
-  row of 5 backing pads (MPR121, after v2).
+  menu + GIF screensaver, 4 knobs, encoder, 5 buttons, speaker, headphones through the
+  USB sound card, a touch row of 5 backing pads (MPR121, after v2).
 - **Out:** record/loop, presets. Aux-in stays optional hardware (v4).
 - **Reference instrument:** the original Stylophone has a buzzy square-wave tone, a
   tuning knob, a vibrato switch and a power switch, nothing else. The modern GEN X-1 adds
@@ -111,15 +111,12 @@ oscillator) is a slow wave, about 5–7 times a second, that wobbles the pitch: 
 vibrato. The vibrato knob sets how much wobble, and fully down is off. It applies to
 tones and samples alike, so no switch is needed.
 
-**D16 Headphones: deferred until everything else is built.** The UDA1334A's output may
-suit line-level loads (~3 kΩ) rather than headphones (Adafruit's guide, via the design
-review; not yet checked here). Keep the options open:
-- The case gets a round hole for a panel-mount 3.5 mm jack, wired by leads to whatever
-  source wins: the DAC line out through a resistor pad, a headphone driver (e.g. TS922),
-  or a TLV320DAC3100 board. Not worth it: a printed blanking plug fills the hole.
-- The audio board exposes a line-out header (L, R, GND) for that future module.
-- Any option: a resistor pad and the firmware cap protect IEMs; measure before ears.
-- The USB sound card (D24) may make the jack unnecessary.
+**D16 Headphones: through the USB sound card (D24), no headphone jack.** Plug the
+gadget into a computer or phone and listen on its headphones. The UDA1334A's output may
+suit line-level loads (~3 kΩ) rather than headphones (Adafruit's guide, not checked here),
+so a jack would need a resistor pad or a driver chip: a second audio path the sound card
+already gives. No headphone hole in the case, no line-out header, no pad resistors. The
+DAC's own jack stays unused inside the case.
 
 **D24 USB sound card on the second USB-C port (`J11`), stage v5.** `J11` goes to the
 chip's own high-speed USB, so it is software only, plus a second USB-C opening in the
@@ -143,7 +140,7 @@ auto-mute later.
 
 **D18 Keys + enclosure in OpenSCAD** (a programming language for 3D models). The
 nickel strip already comes at key width (8 mm), so no paper template is needed: cut
-13 × 50 mm pieces and drop them into printed pockets.
+13 × 50 mm pieces and glue them into printed pockets (layout: D25).
 
 **D23 Consolidate the bench into two modules before the rest of v2.** Every pin is
 assigned, and the remaining features are firmware. Reviewed independently by four
@@ -162,12 +159,54 @@ models; claims checked against the netlist.
   - Amp input: DAC Lout through a series resistor, a pull-down, the unused right input
     to GND; aux-in spot (each source through its own 10 kΩ, or aux is drowned out).
   - Star ground at the input header; capacitor footprints at DAC VIN and amp VCC;
-    L+/L− pins away from GND pins; 1 spare 5 V point; line-out header L, R, GND for a
-    later headphone module (D16).
+    L+/L− pins away from GND pins; 1 spare 5 V point.
 - **Ladder**: unchanged, its own `3V3`/`GND` pair. Board pins: one `3V3` each for ladder,
   quiet and digital buses; one `GND` each for those three plus audio.
 - Unknown until built: 5 V current at playing volume, SD current spikes, whether 100 nF
   fixes the stylus margin, GIF-screensaver noise.
+
+**D25 Enclosure: two printed shells, 180 × 140 × 45 mm** (GEN X-1: ~190 × 130 × 45). The
+13 full-size keys (~119 mm) and the FRDM (118 × 55) set the size. Concept stage: sizes
+from the parts list, positions refined in OpenSCAD.
+- Lid printed face down on textured PEI: the face gets the plate texture, and the cages
+  and bosses underneath need no supports (an ironed face would need face up + supports).
+  Base tray printed floor down; it screws to the lid into heat-set inserts.
+- Panel, for a right-handed player (stylus hand on the right):
+  - Right: stylus tray at the front edge, 5 touch pads, 13 keys at the right edge.
+  - Left column: octave −/+ side by side at the front; knobs 2 × 2 above (cutoff,
+    vibrato; volume, tuning).
+  - Back left: OLED with the 3 menu buttons centred under it (14 mm apart), menu encoder,
+    RGB LED light pipe. Back right: speaker toggle, then the speaker (Ø44 grille).
+- Inside: FRDM under the screen side, both USB-C ports (`J10`, `J11`) in the left wall;
+  audio board under the knobs; power + stylus board under the keys; touch board under
+  the pads; ladder at the key front ends; SD card slot and aux-in jack in the back wall.
+- Keys: a separate key plate under a lid window ~3 mm shorter than the keys at each end,
+  so the lid's lip covers and clamps the ends and hides the wire joints. Pockets 8.2 mm
+  wide, 1 mm walls (pitch 9.2 mm), 0.2 mm deep.
+- Buttons: lid cages + a backing strip (2 screws each); printed caps.
+- Repairable: screws only, no glue holding parts; modules plug in; the key plate
+  unscrews; keys peel off.
+
+**D26 Stylus: a plug tip on a straight silicone cable, no spring reel.** Spring reels fail
+(tension, broken posts), retractable cables draw breakage complaints, and a GEN X-1
+review reports its stylus cable failing early.
+- Tip: a 3.5 mm plug in a printed grip. Only its tip contact is wired; ring and sleeve
+  stay unconnected, so no metal on the stylus is ground.
+- Cable: 26 AWG stranded silicone. Cables fail where they bend at the ends: strain relief
+  at both (tapered boot; knot inside the grip).
+- A pull-through grommet at the tray's outer right end: pull out what you need, push it
+  back after; the slack lies under the keys. The exit stays on the right, the stylus
+  hand's side, so the cable never crosses the pads.
+- The inner end plugs into a jack on the power + stylus board: replaceable, not a user
+  socket. Fallback: a coiled cable (durable, tugs a little).
+
+**D27 Panel labels: two-colour inlaid legends.** Closest to double-shot keycaps: legend and
+panel are both plastic, coloured through 2–3 layers, flush, so they can't wear off. The lid
+prints face down, so legends sit on the sharpest (bed) surface; text ≥ ~3 mm tall with a
+0.4 mm nozzle. No AMS: manual filament swaps during those layers. Proven on a test coupon
+first. Fallbacks: colour by layer only (legends 0.2 mm proud or recessed, swaps only at a
+layer change), or UV printing / laser engraving at a print shop. Touch pads get outlines
+and names the same way.
 
 ## Repo
 
@@ -176,11 +215,10 @@ models; claims checked against the netlist.
 (machine paths). The README documents how to recreate them.
 **D21** Rewrite history without the Claude co-author line, and force-push.
 
-**D22 Power switch: add one.** Without it, the gadget turns on whenever the power bank is
-plugged in. It switches only the USB 5 V wire, never GND or data. Easiest: a USB cable
-with an inline on/off switch (no soldering). Otherwise a small slide switch on a USB
-breakout. Rate it ≥ 1 A: the build draws ~0.2 A at today's volume cap, but the amp alone
-takes ~0.3 A at the speaker's full 1 W.
+**D22 Power switch: none; unplugging the cable turns it off.** Power can only enter through
+a USB-C port, so a switch needs an inline switch cable, or a case rocker with a USB-C
+socket and a short power-only cable into the board: extra parts for little gain. If one
+is ever added: switch only the 5 V wire, rated ≥ 1 A (the amp takes ~0.3 A at full 1 W).
 
 ## Hardware checks (answered)
 
