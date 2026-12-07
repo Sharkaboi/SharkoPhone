@@ -102,7 +102,11 @@ things work; this file is the how.
   (left/signal), ring (right) and sleeve (GND).
 
 ## Nickel keys
-1. Salt-water test a fresh-cut edge overnight: rust = a steel core.
+1. Salt-water test a cut piece overnight, all 4 edges scrubbed bright first: rust = a
+   steel core. Unscrubbed edges can rust even on pure nickel: steel blades (scissors, the
+   factory's slitter) can leave iron on them.
+   Scrub with a green scouring pad or fine sandpaper (aluminium oxide, no iron); never
+   steel wool or a metal file, which add iron.
 2. Flatten the roll's curl (coil set, a permanent bend): bend it slightly past straight the
    other way. Pull the strip over a pen or rounded edge, curl facing away, under light
    tension; check after each pass. Then roll a smooth bottle firmly along it on glass or a
@@ -110,11 +114,14 @@ things work; this file is the how.
    metal: it flexes. Clean with IPA.
 3. Cut 13 × 50 mm with a set square and snips (or a paper guillotine), in one smooth cut
    each: 650 mm of the 1 m strip. Scissors bend the cut end: flatten it between two flat
-   metal faces (vise jaws, flat pliers). Sand the edges with 600–1000 grit.
+   metal faces (vise jaws, flat pliers). Scrub the cut ends bright (step 1), then IPA.
 4. Key lead, straight: on the underside of one end, 3 mm from the edge: scuff, flux, tin
    at ~380 °C; lay the tinned stranded wire on it and join in 1–2 s, keeping the joint
    small (< 3 mm across). That end hides under the lid's lip, so the joint never shows.
-5. Tug-test, continuity-test, and label the wires 1–13.
+5. Tug-test, continuity-test, and label the wires 1–13. Seal all 4 edges of each key with
+   a thin line of clear nail varnish (or B7000), brushed along the edge: our strip is
+   likely plated steel, which rusts where the edges bare the core (DECISIONS H2). Never
+   on the top face: it insulates.
 6. Glue each key into a printed pocket: 8.2 mm wide, 1 mm walls (pitch 9.2 mm), 0.2 mm
    deep (one layer). A 1 mm wall only 0.2 mm tall is a raised line on the face, not a fin:
    two nozzle lines, nothing to snap off. Fit test on the P1S: 8.1–8.4 all take the strip (8.2 leaves room for hand-cut
