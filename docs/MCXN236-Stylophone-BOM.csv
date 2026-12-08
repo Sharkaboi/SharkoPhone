@@ -18,7 +18,7 @@ Resistor 10k,1% metal film (Quartz; 2 packs of 10),20,ordered,v4,Amp input pull-
 Resistor 100k,5% carbon,several,have,v1a,Stylus pull-down
 Resistor 220 ohm,5% carbon,several,spare,-,Option: top of the ladder to limit a short (undecided; needs a firmware retune)
 Resistor kit,1% metal film; 30 values x 5 (1 ohm to 1 Mohm; no 10k) (Quartz KIT-QC4755),150,ordered,-,Stock
-Nickel strip,Pure Ni 8 x 0.12 mm per the listing (Quartz SLV-QC1013; earlier noted 0.15: measure),1 m,have,v1a,Keys: cut 13 x 50 mm; edges rust in salt water (likely plated steel; H2): seal them; offcuts = 5 touch pads
+Nickel strip,Pure Ni 8 x 0.12 mm per the listing (Quartz SLV-QC1013; earlier noted 0.15: measure),1 m,have,v1a,Keys: cut 13 x 50 mm; nickel-plated steel (salt test H2): seal the edges, never crease; offcuts = 5 touch pads
 FR4 copper clad,15 x 10 cm,2,spare,-,Superseded by nickel strip
 Silicone wire 26 AWG stranded,Robu 1825009,2 m,have,v1a,Stylus cable
 Silicone wire 24 AWG stranded,Black,1 m,have,v4,Flexing leads

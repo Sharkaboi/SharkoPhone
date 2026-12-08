@@ -120,8 +120,9 @@ things work; this file is the how.
    small (< 3 mm across). That end hides under the lid's lip, so the joint never shows.
 5. Tug-test, continuity-test, and label the wires 1–13. Seal all 4 edges of each key with
    a thin line of clear nail varnish (or B7000), brushed along the edge: our strip is
-   likely plated steel, which rusts where the edges bare the core (DECISIONS H2). Never
-   on the top face: it insulates.
+   nickel-plated steel, which rusts where the edges bare the core (DECISIONS H2). Never
+   on the top face: it insulates. Never crease a key: a sharp bend cracks the plating,
+   and the fold rusts.
 6. Glue each key into a printed pocket: 8.2 mm wide, 1 mm walls (pitch 9.2 mm), 0.2 mm
    deep (one layer). A 1 mm wall only 0.2 mm tall is a raised line on the face, not a fin:
    two nozzle lines, nothing to snap off. Fit test on the P1S: 8.1–8.4 all take the strip (8.2 leaves room for hand-cut

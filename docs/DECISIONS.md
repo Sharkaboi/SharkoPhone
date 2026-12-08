@@ -226,7 +226,7 @@ is ever added: switch only the 5 V wire, rated ≥ 1 A (the amp takes ~0.3 A at 
 | # | Check | Answer |
 |---|---|---|
 | H1 | Spare PAM8403s | Several on hand; ignore the possibly dead one |
-| H2 | Nickel strip | Salt water 24 h: 3 of 4 edges rusted, one an uncut factory edge; faces clean. Likely nickel-plated steel. Seal the key edges (WORKSHOP); swap in pure nickel if a face rusts |
+| H2 | Nickel strip | Nickel-plated steel, not pure nickel. Salt water 24 h: 3 of 4 edges rusted, one an uncut factory edge; a creased piece rusted heavily along the fold (bending cracks the plating); flat faces clean. Seal the key edges, never crease a key (WORKSHOP); swap in pure nickel if a face rusts |
 | H3 | FRDM mounting | Board BOM lists 4 unplated 3.2 mm holes (BH1–BH4, M3), probably under the rubber feet. Peel one to confirm; otherwise use a printed cradle |
 | H4 | OLED pins | 1–4 = **GND, VDD, SCK, SDA** (GND first) |
 | H5 | Iron | Old 25 W iron works after cleaning the tip oxide and reseating it |
