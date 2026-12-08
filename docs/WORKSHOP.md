@@ -116,8 +116,10 @@ things work; this file is the how.
    each: 650 mm of the 1 m strip. Scissors bend the cut end: flatten it between two flat
    metal faces (vise jaws, flat pliers). Scrub the cut ends bright (step 1), then IPA.
 4. Key lead, straight: on the underside of one end, 3 mm from the edge: scuff, flux, tin
-   at ~380 °C; lay the tinned stranded wire on it and join in 1–2 s, keeping the joint
-   small (< 3 mm across). That end hides under the lid's lip, so the joint never shows.
+   at ~380 °C; lay the tinned stranded wire on it and join in 1–2 s. Tin only ~2 mm of
+   wire so the joint stays short: the test joint came out ~5 × 2.3 mm and held a 1–2 kg
+   tug. Scrub the flux off with IPA at once: residue holds moisture, and plated steel
+   rusts under it. That end hides under the lid's lip, so the joint never shows.
 5. Tug-test, continuity-test, and label the wires 1–13. Seal all 4 edges of each key with
    a thin line of clear nail varnish (or B7000), brushed along the edge: our strip is
    nickel-plated steel, which rusts where the edges bare the core (DECISIONS H2). Never
@@ -130,8 +132,9 @@ things work; this file is the how.
    - Glue: a few small dots of flexible glue (B7000) under the key, never a full film.
      It fills the gaps under a slightly bent key and peels off for a replacement. Not foam
      tape: too thick and springy.
-   - Solder first, on the bench; glue second. The key plate has a 3.5 mm hole under each
-     joint: the joint sits in it and the wire goes down through it, so the key lies flat.
+   - Solder first, on the bench; glue second. The key plate has a 3.5 × 6 mm slot along
+     the key under each joint: the joint sits in it and the wire goes down through it,
+     so the key lies flat.
      The lid's window is ~3 mm shorter than the keys at each end: its lip covers and
      clamps both key ends. No soldering near the plastic. Solder is metal-to-metal, so
      glue placed later can't get between.
@@ -145,12 +148,18 @@ things work; this file is the how.
 - Resistors stand upright (hairpin): body on one hole, top lead looped into the hole one
   column to the right. Odd ones go in row 3, even ones in row 4, so no hole holds 2 leads.
   ```
-  row 4        ·  R2 →  ·  R4 →  · … R12 →   ·
-  row 3      R1 →  ·  R3 →  ·  R5 → …   ·  R13 →
-  row 1       ●    ●    ●    ●    ●   …   ●    ●     ← 14-pin male header
-  column      1    2    3    4    5   …   13   14
-  node       GND   K1   K2   K3   K4  …  K12  K13 = 3V3
+  row 4        ·  R2 →  ·  R4 →  · … R12 →   R14 →
+  row 3      R1 →  ·  R3 →  ·  R5 → …   ·  R13 →    ·
+  row 2                                             ●     ← inner pin
+  row 1       ●    ●    ●    ●    ●   …   ●    ●    ●     ← 14-pin header + outer pin
+  column      1    2    3    4    5   …   13   14   15
+  node       GND   K1   K2   K3   K4  …  K12  K13  3V3 in
   ```
+- R14 = 220 Ω between K13 and the `3V3` input: a ground lead touching the top key draws
+  15 mA instead of shorting the supply.
+- Column 15 is a 2-pin piece standing across the header. The outer pin is bridged to pin 14
+  (K13). The inner pin is the `3V3` input: column 15's wire runs from R14 to the inner pin
+  only, clear of that bridge.
 - Back side: in each column, run the leads flat down the column to that column's
   header pin and solder them there. Each column = one node; no lead crosses columns.
 - Easier than bending long leads ("trim and bridge"):
@@ -164,13 +173,41 @@ things work; this file is the how.
 - Check it unpowered, probing the long header pins (that tests the header joints too):
   - Neighbouring pins never beep.
   - Ω from col 1 to each pin (20 k range) = 1, 2 … 13 kΩ.
+  - Pin 14 ↔ inner pin (2k range) ≈ 220 Ω. Too high to beep: read the value.
   - Two neighbours reading the same = a solder bridge between those columns.
   - OL from pin k onward = the chain is open between pins k−1 and k (a lead or column
     wire not soldered). OL at one pin only = its column wire misses the header pad.
 - Spotting bridges by eye: phone camera at 2–3× zoom, light from the side.
-- In use: col 1 → GND, col 14 → `3V3` on its own jumper. Key k = column 1 + k.
-  The `3V3` lead covers col 14's pin, so key 13 gets its own wire to any `3V3` point
-  (same node).
+- In use: col 1 → GND, the inner pin → `3V3` on its own jumper. Key k = column 1 + k;
+  key 13 on pin 14 or the outer pin. `3V3` on pin 14 instead bypasses R14.
+
+## Power + stylus board
+- Holes are column · row in the board's printed letters: `D·S` = column D, row S.
+  Columns A–R run along the long side, rows A–Z along the short side. Turned over, left
+  and right swap.
+- Top view, edge pads on the left; strips counted from the edge:
+
+| Strip | Holes | Signal |
+|---|---|---|
+| 1st | B · C–H | Q+: quiet `3V3` (pots) |
+| 2nd | D · C–H | Q−: quiet `GND` |
+| 3rd | G · C–H | D+: digital `3V3` (OLED, SD, MPR121, encoder, buttons) |
+| 4th, the long one | J · C–P | D−: digital `GND` |
+| 5th | M · C–F | `SDA` (`P1_16`) |
+| 6th | O · C–F | `SCL` (`P1_17`) |
+| Single, upper | B · N | STY: stylus in |
+| Single, lower | B · U | `P0_29`: to the board's ADC pin |
+
+- Stylus path: STY → 1 kΩ lying flat (B·O–B·S) → node (B·S, B·T, B·U, C·S) → `P0_29`;
+  100 kΩ standing (C·S–D·S) from the node to Q−.
+- Capacitor spots (fit when they arrive): 100 nF B·J–D·J (quiet), 100 nF C·U–D·U
+  (stylus), 100 µF H·K (+) to I·K (−) and 100 nF H·M–I·M (digital), with links G·K–H·K,
+  G·M–H·M, J·K–I·K, J·M–I·M.
+- Check unpowered; probe a socket through a male jumper pin pushed into it:
+  - STY → `P0_29` ≈ 1 kΩ. `P0_29` → Q− ≈ 100 kΩ (≈ 0: a wire touches the ground wire;
+    OL: the ground wire is open).
+  - Q+ ↔ Q− and D+ ↔ D−: no beep. Neighbouring strips: no beep.
+- Write the signal names beside each strip with a fine permanent marker.
   The 100 kΩ pull-down stays off the module, at the stylus input.
 
 ## Panel-part leads
@@ -183,6 +220,10 @@ things work; this file is the how.
   clockwise raises the voltage.
   - Check before and after: outer lugs ≈ 10 kΩ; wiper to the GND lug rises as you turn
     clockwise.
+  - Probe at the leads' male pins, not the lugs, so the leads are tested too. Turn
+    slowly: the reading sweeps smoothly; a jump or a flash of OL = worn track or bad lead.
+  - Wiggle test for an intermittent lead: beep mode from each lug to its own pin, flex
+    the lead at both ends; the beep must never drop out.
   - Heat-shrink won't pass over a lug joint. Strip only 3 mm so the insulation reaches the
     lug, then one hot-glue blob over all three lugs: it insulates them and relieves strain.
   - Never mistake the wiper lead for an outer one. A wiper plugged into a rail shorts
@@ -217,8 +258,16 @@ things work; this file is the how.
 - Grommet at the tray's outer right end: friction holds the length you pull out.
 
 ## 3D-printed mounting
-- Brass heat-set inserts (M3 × 8 × 4.2): print the hole at 4.0 mm, at least 1 mm deeper
-  than the insert. Press in with the iron at 220 °C (PLA) or 240 °C (PETG). Posts ≥ 9 mm.
+- Brass heat-set inserts (M3 × 8 × 4.2): print the hole at 3.9 mm, at least 1 mm deeper
+  than the insert. Posts ≥ 9 mm. Insert test (PLA+, holes 3.8–4.2): 3.9 and 4.0 both went
+  in straight and held; the smaller hole grips harder.
+  - Fit: wipe the tip clean (solder in the thread stops the screw). Insert on the hole,
+    tip in its bore, let it sink under the iron's own weight; stop flush, lift straight up.
+    Iron at 220 °C (PLA) or 240 °C (PETG); an uncontrolled iron runs hotter: work fast.
+  - Check: a screw stands square, drives smoothly, tightens without spinning the insert
+    and holds a tug.
+  - Remove: screw in a few turns, heat the insert 5–10 s, pull out by the screw; pick the
+    PLA out of the knurls while warm.
 - Small modules: M2 screws into printed nut traps. Avoid nylon screws: they strip.
 - Mock the panel layout in cardboard before modelling it.
 - Perfboard modules: drill two opposite corner holes to 2.2 mm, M2 screws onto printed

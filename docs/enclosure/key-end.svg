@@ -21,7 +21,7 @@
     <line x1="530" y1="146" x2="530" y2="137" stroke="#888780" stroke-dasharray="3 3"/>
     <text x="270" y="160">Glue dots (B7000)</text>
     <line x1="300" y1="148" x2="300" y2="108" stroke="#888780" stroke-dasharray="3 3"/>
-    <text x="140" y="250">Solder joint sits in a 3.5 mm hole;</text>
+    <text x="140" y="250">Solder joint sits in a 3.5 × 6 mm slot;</text>
     <text x="140" y="266">the wire goes down to the ladder</text>
     <line x1="150" y1="238" x2="124" y2="112" stroke="#888780" stroke-dasharray="3 3"/>
     <text x="360" y="200">Nickel key, 8 × 50 mm</text>

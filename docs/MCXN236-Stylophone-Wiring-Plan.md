@@ -18,15 +18,16 @@ What connects to what, and why. Pins are named by their silkscreen labels (`P0_2
   capacitors charging, fine. Staying near 0 Ω = short; find it first.
 
 ## 2. Keyboard
-- **Keys**: 13 pure-nickel strips, 8 × 50 mm, in printed pockets with 1 mm walls
+- **Keys**: 13 nickel-plated steel strips, 8 × 50 mm, in printed pockets with 1 mm walls
   (pitch 9.2 mm, ~119 mm wide). Each key has a wire soldered under its front end, hidden
   under the lid's lip (D25). Never lacquer the tops: a clear coat insulates.
-- **Ladder module** (perfboard): `GND–R–K1–R–K2 … R–K13`, with K13 = 3.3 V. That's 13 × 1 kΩ
-  joining 14 nodes. A 14-pin header (GND, K1…K12, K13/3V3) carries the key wires and power.
+- **Ladder module** (perfboard): `GND–R–K1–R–K2 … R–K13–220 Ω–3V3`. That's 13 × 1 kΩ
+  joining 14 nodes, plus a 220 Ω that limits a top-key short to 15 mA. A 14-pin header
+  (GND, K1…K13) carries the key wires; a 2-pin piece beside it takes `3V3`.
 - **Stylus** (D26): 3.5 mm plug as the tip (tip contact only) → stranded silicone cable
   through a grommet → 3.5 mm plug → PJ311 on the power + stylus board → **`P0_29`**, with a **100 kΩ pull-down** and a **100 nF capacitor** to GND at the input.
   The capacitor absorbs the ADC's sampling kickback and filters mains hum (LEARNING #22). No key touched = 0 V.
-- Expected: key k = k × 0.254 V (K1 0.25 V … K13 3.30 V), about 315 ADC counts apart.
+- Expected: key k = k × 0.250 V (K1 0.25 V … K13 3.24 V), about 310 ADC counts apart.
 
 ## 3. Audio
 ```

@@ -74,6 +74,12 @@ record/loop, presets.
     insulates). Clean the tips and joints with IPA before low-Ω readings.
 - **De-clutter 3 ✅** half M-M leads on 4 pots and the 2 octave buttons (hot glue and
   colour fixes later).
+- **De-clutter 4 ✅** power + stylus board built (layout: WORKSHOP). Unpowered checks:
+  STY → `P0_29` 0.99 kΩ, `P0_29` → quiet GND 97.4 kΩ, no shorts between strips.
+  Capacitors go in when they arrive. Key strip solder test passed (1–2 kg tug).
+- **Ladder R14 ✅** 220 Ω between K13 and the `3V3` input (WORKSHOP): a short at the top
+  key draws 15 mA, not a supply short. Measured: pin 1 → 14 12.81 kΩ, 14 → `3V3` in
+  223 Ω. Key step becomes 310 counts at the next flash.
 - **v1d ✅** playable instrument:
   - Idle guard in `keys/`: under 260 = no key. Measured: idle up to 212 at full volume,
     C4 from 320. C5 untested: its `3V3` pin is under a jumper.
@@ -205,11 +211,12 @@ pins is the same signal, so either works. The Header column is for cross-checkin
 Buttons and encoder: switch to GND, internal pull-up, no resistors.
 
 ## Keyboard
-- 13 pure-nickel keys, 8 × 50 mm, glued in printed pockets with 1 mm walls (pitch
-  9.2 mm, ~119 mm wide), under the lid's window (D25). **Never lacquer the key tops:** a
-  clear coat insulates.
-- Ladder on a perfboard module: `GND–R–K1 … R–K13`, with K13 = 3.3 V; 13 × 1 kΩ 1 %.
-  Key k = k × 0.254 V. 100 kΩ pull-down at the stylus input.
+- 13 nickel-plated steel keys (DECISIONS H2), 8 × 50 mm, glued in printed pockets with
+  1 mm walls (pitch 9.2 mm, ~119 mm wide), under the lid's window (D25). **Never lacquer
+  the key tops:** a clear coat insulates.
+- Ladder on a perfboard module: `GND–R–K1 … R–K13–220 Ω–3.3 V`; 13 × 1 kΩ 1 %. The
+  220 Ω limits a top-key short to 15 mA. Key k ≈ k × 0.250 V (310 counts). 100 kΩ
+  pull-down at the stylus input.
 - One stylus + one ADC = one key at a time. The firmware uses 2 voices so tails overlap.
 
 ## Audio

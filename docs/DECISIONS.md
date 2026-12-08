@@ -229,7 +229,7 @@ is ever added: switch only the 5 V wire, rated ≥ 1 A (the amp takes ~0.3 A at 
 | H2 | Nickel strip | Nickel-plated steel, not pure nickel. Salt water 24 h: 3 of 4 edges rusted, one an uncut factory edge; a creased piece rusted heavily along the fold (bending cracks the plating); flat faces clean. Seal the key edges, never crease a key (WORKSHOP); swap in pure nickel if a face rusts |
 | H3 | FRDM mounting | Board BOM lists 4 unplated 3.2 mm holes (BH1–BH4, M3), probably under the rubber feet. Peel one to confirm; otherwise use a printed cradle |
 | H4 | OLED pins | 1–4 = **GND, VDD, SCK, SDA** (GND first) |
-| H5 | Iron | Old 25 W iron works after cleaning the tip oxide and reseating it |
+| H5 | Iron | Old 25 W iron works after cleaning the tip oxide and reseating it. It solders the key strip: a test joint held a 1–2 kg tug |
 | H6 | ADC table | The 100 kΩ pull-down was fitted on the breadboard when it was recorded |
 | H7 | Stylus | Temporary: any bare metal (3.5 mm plug tip, screwdriver bit). Continuity-test it to the wire |
 | H8 | Power switch | See D22 |
