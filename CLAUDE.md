@@ -18,7 +18,7 @@ Concepts: `docs/LEARNING.md`. Hands-on technique: `docs/WORKSHOP.md`.
 - **Least code:** fewest lines, reading like pseudocode. One folder per feature.
 - **Docs:** minimal, bullet points, technical English, no padding.
 - **Incremental commits:** one working, tested step per commit. No Claude/AI attribution.
-- **Public repo** (github.com/Sharkaboi/stylophone): no WIP, build output, SDK copies,
+- **Public repo** (github.com/Sharkaboi/SharkoPhone): no WIP, build output, SDK copies,
   machine paths or personal info. Private material goes in `private/` (git-ignored).
 - The gadget is standalone. C on the board; no PC-side tools.
 
