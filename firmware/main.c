@@ -14,6 +14,7 @@
 #include "touch/touch.h"
 #include "backing/backing.h"
 #include "samples/samples.h"
+#include "usb/usb_mode.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -112,7 +113,7 @@ int main(void)
         {
             sampling = !sampling;
         }
-        bool clips = samples_poll() && sampling; /* without a card: tones (D2) */
+        bool clips = !usb_copying() && samples_poll() && sampling; /* without a card: tones (D2) */
         if (pressed & BTN_SOUND && clips)
         {
             samples_next_bank();
@@ -140,7 +141,7 @@ int main(void)
          * the tune knob only bends the held note. */
         audio_play(key && !clips ? key + 13 * (octave + 2) : 0, hz);
         samples_play(clips ? key : 0, st + 12.0f * octave);
-        const char *title = clips ? samples_bank() : sampling ? "no SD sounds" : WAVE[wave];
+        const char *title = usb_copying() ? "card on USB" : clips ? samples_bank() : sampling ? "no SD sounds" : WAVE[wave];
 
         /* Only on a change: every screen update is a 1 KB I2C burst, whose current pulses
          * leak into the audio through the shared ground (heard as crackle). */

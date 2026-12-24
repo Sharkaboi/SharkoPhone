@@ -74,6 +74,12 @@ static bool wait_for(uint8_t wanted)
     return false;
 }
 
+/* Writing keeps the card busy, for longer than any read: up to ~0.6 s. */
+static bool stored(void)
+{
+    return wait_for(0xFFU) || wait_for(0xFFU) || wait_for(0xFFU);
+}
+
 /* Returns the card's status byte: 0 = ready, 1 = still starting up, 0xFF = no answer. */
 static uint8_t command(uint8_t cmd, uint32_t arg)
 {
@@ -183,6 +189,44 @@ DRESULT disk_read(BYTE drive, BYTE *buf, LBA_t block, UINT count)
     }
     select(false);
     return ok ? RES_OK : RES_ERROR;
+}
+
+/* Command 25, many blocks: the card prepares once, not once per block. */
+DRESULT disk_write(BYTE drive, const BYTE *buf, LBA_t block, UINT count)
+{
+    (void)drive;
+    static const uint8_t next = 0xFCU, stop = 0xFDU, checksum[2] = {0xFFU, 0xFFU};
+    select(true);
+    bool ok = command(25U, by_block ? block : block * 512U) == 0U;
+    get(); /* the card wants a byte's pause before the data */
+    for (; ok && count > 0U; count--, buf += 512)
+    {
+        swap(&next, NULL, 1U);
+        swap(buf, NULL, 512U);
+        swap(checksum, NULL, 2U);
+        ok = (get() & 0x1FU) == 5U; /* accepted */
+        ok = stored() && ok;
+    }
+    swap(&stop, NULL, 1U);
+    get();
+    ok = stored() && ok;
+    ok = command(13U, 0U) == 0U && get() == 0U && ok; /* "did all of it go well?" */
+    select(false);
+    return ok ? RES_OK : RES_ERROR;
+}
+
+uint32_t sd_blocks(void)
+{
+    uint8_t csd[18]; /* the card's data sheet about itself */
+    if (disk_initialize(0U) != 0U)
+    {
+        return 0U;
+    }
+    select(true);
+    bool ok = command(9U, 0U) == 0U && wait_for(0xFEU);
+    swap(NULL, csd, sizeof csd);
+    select(false);
+    return ok && csd[0] >> 6 == 1U ? (((csd[7] & 0x3FUL) << 16 | (uint32_t)csd[8] << 8 | csd[9]) + 1U) * 1024U : 0U;
 }
 
 bool sd_mount(void)

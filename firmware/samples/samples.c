@@ -168,6 +168,11 @@ static bool feed(int i)
     return true;
 }
 
+void samples_stop(void)
+{
+    ready = voice[0].playing = voice[1].playing = voice[TRACK].playing = false;
+}
+
 bool samples_poll(void)
 {
     static int wait;
@@ -191,7 +196,7 @@ bool samples_poll(void)
         int i = n % VOICES;
         if (voice[i].playing && voice[i].left && !feed(i))
         {
-            ready = voice[0].playing = voice[1].playing = voice[TRACK].playing = false;
+            samples_stop();
         }
     }
     return ready;

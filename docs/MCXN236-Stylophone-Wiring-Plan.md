@@ -37,7 +37,7 @@ USB (J11, v5) ──► computer or phone ──► headphones
 - **DAC**: VIN ← `5V`, GND, BCLK ← `P3_16`, WSEL ← `P3_17`, DIN ← `P2_8`. Leave the
   SCLK/MUTE/PLL/SF0/SF1/DEEM row open: the defaults are I2S, unmuted, and the PLL locks
   to WSEL, so no MCLK is needed.
-- **Headphones**: through the USB sound card (v5): the computer or phone drives them. The
+- **Headphones**: through the USB sound card (`J11`): the computer or phone drives them. The
   DAC's own jack stays unused inside the case. **Never use a PAM8403 for headphones.**
 - **Speaker**: PAM8403 on 5 V, one channel. Input from DAC Lout and AGND, with 10 kΩ
   pull-down. The speaker goes **between L+ and L−**: both swing (bridge-tied), so

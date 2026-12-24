@@ -19,7 +19,8 @@ void encoder_init(void)
     PORT_SetPinConfig(PORT3, 14U, &pull_up);
     GPIO_PinInit(GPIO0, 23U, &input);
     GPIO_PinInit(GPIO3, 14U, &input);
-    SysTick_Config(SystemCoreClock / 1000U); /* look 1000 times a second, below the audio's priority */
+    SysTick_Config(SystemCoreClock / 1000U); /* look 1000 times a second */
+    NVIC_SetPriority(SysTick_IRQn, 2U);      /* after the audio (0), before USB (3): that can take 40 ms */
 }
 
 /* Two switches, a quarter cycle apart, open and close once per click; which one moves first

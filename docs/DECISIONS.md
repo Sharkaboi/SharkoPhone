@@ -130,21 +130,17 @@ so a jack would need a resistor pad or a driver chip: a second audio path the so
 already gives. No headphone hole in the case, no line-out header, no pad resistors. The
 DAC's own jack stays unused inside the case.
 
-**D24 USB sound card on the second USB-C port (`J11`), stage v5.** `J11` goes to the
+**D24 USB sound card or card drive on the second USB-C port (`J11`), built in v5.** `J11` goes to the
 chip's own high-speed USB, so it is software only, plus a second USB-C opening in the
 case. Standard USB device types need no drivers or custom app on Mac, Windows or
 Android (the gadget stays standalone):
-- Sound card first (SDK example `usb_device_audio_generator`): the computer hears the
-  synth's own output. Speaker toggle off, listen in the computer's headphones, record in
+- Sound card: the computer hears the synth's own output. Speaker toggle off, listen in the computer's headphones, record in
   any app (matches D8). Monitoring delay depends on the computer (~5–30 ms typical).
 - One cable for everything, in `J11`: power, PC sound out through our speaker, and our
-  sound into the PC, as one USB device like a headset. Starting point: the SDK's
-  `usb_device_composite_hid_audio_unified`. `J10` is then only for flashing.
-- USB speaker tested on the bench (2026-12-24): the SDK's `usb_device_audio_speaker`, with
-  its codec code removed and SAI1 as I2S master, plays PC audio cleanly through our DAC on
-  Windows, no driver. PC level must be scaled down (1/8 of full scale at most) for the 1 W
-  speaker. To merge: the example runs at 48 kHz, 144 MHz and PLL0; ours at 32 kHz, 150 MHz
-  and PLL1.
+  sound into the PC, as one USB device like a headset. `J10` is then only for flashing.
+- Format: audio class 2, 32 kHz 16-bit, stereo from the PC, mono to it. The volume knob sets
+  both. PC sound plus ours is capped at ~0.4 W for the 1 W speaker.
+- Tested on Windows 11 only. Phones and Macs still to try.
 - SD card as a USB drive, chosen in the menu, **USB: synth / copy**. Synth = USB sound in and
   out, and only the instrument uses the card. Copy = the card is a read-write drive on the
   computer and the instrument leaves it alone: two writers would corrupt the file system.

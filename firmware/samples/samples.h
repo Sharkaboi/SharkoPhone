@@ -8,6 +8,8 @@
  * from it. False = nothing to play (no card, or it was pulled out). */
 bool samples_poll(void);
 
+void samples_stop(void); /* silent, and hands off the card until samples_poll() finds it again */
+
 const char *samples_bank(void); /* the bank's name */
 void samples_next_bank(void);
 

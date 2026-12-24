@@ -52,7 +52,8 @@ record/loop, presets.
     jumper's voltage drop). Fix: separate `3V3`/`GND` jumpers for the ladder.
     Idle rose to ~95 (I2C bursts disturbing ground), still under 157.
 - **v1c ✅** `audio/`: SAI1 as I2S master at 32 kHz, 16-bit stereo.
-  - Clock: PLL1 = 24.576 MHz (FRO 48 MHz / 25 × 256 / 20), BCLK 1.024 MHz.
+  - Clock: PLL1 = 24.576 MHz (24 MHz crystal / 25 × 512 / 20), BCLK 1.024 MHz. Until v5 it
+    came from the chip's own oscillator: 0.3 % fast, notes 6 cents sharp (LEARNING #46).
   - Pins `P3_16`/`P3_17`/`P2_8`, pin function 10.
   - The FIFO-request interrupt refills 2 frames, 16k times a second.
   - Sine table with a phase-accumulator oscillator and a 5 ms fade in/out.
@@ -157,8 +158,17 @@ record/loop, presets.
   - No card, or pulled out while playing → tones; it is picked up again within ~1 s.
   - Reads ~1 MB/s at 12 MHz. Scripted test: 12 banks × 13 keys over a track, no late data, audio
     interrupt ≤ ~2,200 of 9,375 cycles, loop point exact. Tried by hand.
-  - The stack is 2 KB: FatFs objects and buffers must be `static` (LEARNING #44).
-- **Next:** USB on `J11`, menu setting **USB: synth / copy** (D24); then the GIF screensaver.
+  - The stack is small (4 KB): FatFs objects and buffers must be `static` (LEARNING #44).
+- **v5 (USB) ✅** `usb/` on `J11`, menu setting **USB: synth / copy** (D24), back to synth at
+  power-on.
+  - Synth = sound card "SharkoPhone": PC sound out of our speaker, our sound into the PC. The
+    PC is told how many samples to send **per packet** (LEARNING #45).
+  - Copy = the card as a read-write drive; the instrument lets go of it and finds it again
+    after switching back. Reads 980 KB/s, writes 885 KB/s.
+  - Interrupt priorities: audio 0, encoder 2, USB 3 (a card transfer in it takes up to 40 ms).
+  - Tested on Windows 11: no lost sample in 20 s each way; 89 files compared; 4 rounds of
+    switching with and without ejecting; audio interrupt ≤ ~2,500 of 9,375 cycles.
+- **Next:** the GIF screensaver.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -285,13 +295,13 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 ✅ synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
 - v2b ✅ backing pads: MPR121 touch row; hold a pad = backing under the stylus (D10)
-- v3 microSD samples ✅ (FatFs + SPI driver) and GIF screensaver
+- v3 microSD samples ✅ (FatFs + SPI driver); GIF screensaver open
 - v4 build: OpenSCAD enclosure 180 × 140 × 45 mm (D25), nickel key plate, stylus cable
   (D26), two-colour legends (D27), speaker stage, LED light pipe with PWM dimming,
   openings for both USB-C ports
-- v5 USB on `J11` (D24): one cable for power and sound both ways: the PC hears and records
+- v5 USB on `J11` ✅ (D24): one cable for power and sound both ways: the PC hears and records
   the synth, and PC sound plays through our speaker; or, chosen in the menu, the SD card as
-  a USB drive; MIDI later
+  a USB drive. MIDI later
 
 ## Firmware shape
 - Setup once, then `while (1) { read inputs → decide → update outputs }`.

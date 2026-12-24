@@ -32,6 +32,9 @@ mcux_add_source(
             sd/sd.c
             samples/samples.c
             led/led.c
+            usb/usb_mode.c
+            usb/drive.c
+            usb/sound.c
 )
 # FatFs reads the SD card's file system. Its settings are in sd/ffconf.h.
 mcux_add_source(BASE_PATH ${SdkRootDirPath}/middleware/fatfs/source SOURCES ff.c ffunicode.c)
@@ -39,6 +42,9 @@ mcux_add_include(BASE_PATH ${SdkRootDirPath}/middleware/fatfs/source INCLUDES .)
 mcux_add_include(INCLUDES sd)
 # Give up on a stuck I2C bus (bad wiring) instead of waiting forever.
 mcux_add_configuration(CC "-DI2C_RETRY_TIMES=10000U")
+# USB library without an operating system; its interrupts nest on the audio's: 2 KB of stack is too little.
+mcux_add_macro(CC "-DUSB_STACK_BM")
+mcux_add_armgcc_configuration(LD "-Xlinker --defsym=__stack_size__=0x1000")
 mcux_convert_binary(BINARY ${APPLICATION_BINARY_DIR}/${MCUX_SDK_PROJECT_NAME}.bin)
 mcux_add_config_mex_path( PATH ${board} )
 mcux_add_include(INCLUDES .)

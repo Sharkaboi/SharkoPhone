@@ -2,6 +2,8 @@
 #pragma GCC optimize("O2")
 #include "audio.h"
 #include "samples/samples.h"
+#include "usb/usb_mode.h"
+#include "board.h"
 #include "fsl_sai.h"
 #include "fsl_port.h"
 #include <math.h>
@@ -72,14 +74,15 @@ void audio_init(void)
     PORT_SetPinMux(PORT3, 17U, kPORT_MuxAlt10); /* word select: left/right */
     PORT_SetPinMux(PORT2, 8U, kPORT_MuxAlt10);  /* data */
 
-    /* Audio clock: PLL1 makes 24.576 MHz from the 48 MHz FRO
-     * (48 / 25 x 256 / 20). 24.576 MHz / 32 kHz / 32 bits per frame = 24, a whole number,
-     * so the sample rate is exact. */
+    /* Audio clock: PLL1 makes 24.576 MHz from the board's 24 MHz crystal
+     * (24 / 25 x 512 / 20). 24.576 MHz / 32 kHz / 32 bits per frame = 24, a whole number.
+     * The chip's own oscillator ran 0.3 % fast: every note 6 cents sharp (LEARNING #46). */
+    CLOCK_SetupExtClocking(BOARD_XTAL0_CLK_HZ);
     const pll_setup_t pll1 = {
-        .pllctrl = SCG_SPLLCTRL_SOURCE(1U) | SCG_SPLLCTRL_SELI(3U) | SCG_SPLLCTRL_SELP(1U),
+        .pllctrl = SCG_SPLLCTRL_SOURCE(0U) | SCG_SPLLCTRL_SELI(15U) | SCG_SPLLCTRL_SELP(31U),
         .pllndiv = SCG_SPLLNDIV_NDIV(25U),
         .pllpdiv = SCG_SPLLPDIV_PDIV(10U),
-        .pllmdiv = SCG_SPLLMDIV_MDIV(256U),
+        .pllmdiv = SCG_SPLLMDIV_MDIV(512U),
         .pllRate = 24576000U,
     };
     CLOCK_EnableClock(kCLOCK_Scg);
@@ -297,7 +300,9 @@ static int16_t next_sample(void)
     at         = (at + 1) % ECHO_LEN;
     s += echo_mix * tail;
     s += samples_track_mix(volume * backing_level); /* past the filter and echo: those are for the melody */
-    return (int16_t)MAX(MIN(s, LEVEL_MAX), -LEVEL_MAX); /* two overlapping notes stay under the cap */
+    s = MAX(MIN(s, LEVEL_MAX), -LEVEL_MAX); /* two overlapping notes stay under the cap */
+    s += usb_sound(s / LEVEL_MAX) * volume;  /* the computer's sound joins; ours goes to it at full scale */
+    return (int16_t)MAX(MIN(s, 2 * LEVEL_MAX), -2 * LEVEL_MAX); /* ~0.4 W of the speaker's 1 W */
 }
 
 /* Runs 16,000 times a second: refill 2 frames (left + right words) into the FIFO. */

@@ -386,7 +386,28 @@ stepping 2 samples at a time is an octave up. Most steps land between two sample
 neighbours are blended.
 
 ## 44. A stack that runs out
-Local variables live on the stack, and ours is 2 KB. A folder listing with a few 500-byte
+Local variables live on the stack, and ours was 2 KB (4 KB since USB). A folder listing with a few 500-byte
 locals, calling itself for each subfolder, ran over the end into other variables and the board
 froze without a message. Big buffers are `static` here: they get a fixed place, and the linker
 says at build time if they don't fit.
+
+## 45. Two clocks that never agree
+Over USB the computer sends one packet of sound per millisecond, by its own clock. Our DAC
+takes 32 samples per millisecond, by ours. No two crystals run at exactly the same speed, so
+one side always gains: after a while there is a sample too many, or none left (a click). Our
+ring keeps 3 ms waiting and we tell the computer, packet by packet, how many samples to send
+next: a little over 32 when the ring runs low, a little under when it fills up. That number is
+the "feedback". Towards the computer it is easier: we just send 31 or 33 now and then.
+
+The number must be in the unit the computer expects. Ours said "4 per 1/8 ms" where Windows
+reads "per packet": it sent too few and the sound broke up. Asking for 32 per packet fixed it.
+The test: play a pure tone to the board, send it straight back, record it. One lost sample
+shows as a jump in the wave's phase; 20 s had none.
+
+## 46. Crystal or built-in oscillator
+A chip can make its own clock from a resistor and capacitor inside the silicon. It is free,
+but its speed varies from chip to chip and with warmth: ours ran 0.3 % fast, so every note was
+6 cents sharp. A quartz crystal is a sliver of stone that rings at one frequency set by its
+size, right to a few thousandths of a percent. The board carries one (24 MHz), needed for USB
+anyway, so the audio clock now comes from it. Measured against the computer's clock: 31,999.6
+samples a second instead of ~32,110.
