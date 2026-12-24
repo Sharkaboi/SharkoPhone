@@ -39,6 +39,13 @@ static float damping = 1.41421356f;  /* 1/Q: 1.41 = no peak at the cutoff, 0.2 =
 static volatile float drive = 1.0f;  /* turns the input down as the peak grows, or it would clip */
 static volatile float sub;           /* sub-oscillator level */
 
+/* Echo: a ring of the last 0.6 s of sound (38 KB). Stored 8x louder than it plays, so quiet
+ * notes keep their detail in 16 bits. */
+#define ECHO_LEN    (ECHO_MAX_MS * AUDIO_RATE / 1000 + 2)
+#define ECHO_REPEAT 0.45f /* each repeat is 7 dB quieter than the one before */
+static int16_t echo[ECHO_LEN];
+static volatile float echo_mix, echo_delay; /* loudness, and distance back in samples */
+
 /* Vibrato: a slow sine that bends every note's pitch up and down (LEARNING #38). */
 static volatile float vibrato;       /* largest bend, as a fraction of the pitch */
 static volatile uint32_t vibrato_step; /* its speed */
@@ -161,6 +168,16 @@ void audio_release(int ms)
     release = FRACTION(MAX(ms, 5));
 }
 
+void audio_echo(int percent)
+{
+    echo_mix = percent / 100.0f;
+}
+
+void audio_echo_time(int ms)
+{
+    echo_delay = ms * (AUDIO_RATE / 1000.0f);
+}
+
 void audio_vibrato_speed(int hz)
 {
     vibrato_step = (uint32_t)(hz / (float)AUDIO_RATE * 4294967296.0f);
@@ -236,6 +253,19 @@ static int16_t next_sample(void)
     ic1 = 2.0f * v1 - ic1;
     ic2 = 2.0f * v2 - ic2;
     s   = v2;
+
+    /* Play what was heard `delay` samples ago, and record this sample with a fainter copy of
+     * that on top: the copy comes round again, fainter each time (LEARNING #40). The delay
+     * glides to a new time instead of jumping, which would click; like a tape speeding up. */
+    static int at;
+    static float delay;
+    delay += (echo_delay - delay) * 0.0003f;
+    float back = at - delay + (at < delay ? ECHO_LEN : 0);
+    int i      = (int)back % ECHO_LEN;
+    float tail = (echo[i] + (echo[(i + 1) % ECHO_LEN] - echo[i]) * (back - (int)back)) / 8.0f;
+    echo[at]   = (int16_t)MAX(MIN((s + ECHO_REPEAT * tail) * 8.0f, 32767.0f), -32768.0f);
+    at         = (at + 1) % ECHO_LEN;
+    s += echo_mix * tail;
     return (int16_t)MAX(MIN(s, LEVEL_MAX), -LEVEL_MAX); /* two overlapping notes stay under the cap */
 }
 

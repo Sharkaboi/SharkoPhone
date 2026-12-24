@@ -347,3 +347,11 @@ pair is a quarter turn forwards or back. A bouncing contact steps forward and ba
 its errors cancel without any waiting time. It runs in its own timer interrupt because the
 main loop can take a few milliseconds while the screen is being sent, and would miss steps
 on a fast spin.
+
+## 40. Echo
+A ring of memory holds the last 0.6 s of sound. Every sample is written into the ring, and
+the one written a set time ago is read back and added to what you hear: that is one repeat.
+Writing a quieter copy of that repeat back in makes it come round again and again, each time
+fainter (ours loses 7 dB per round, 45 % of the level). At 100 % it would never stop; above
+that it would grow until it clips. Changing the time glides the reading point along the ring
+instead of jumping, so the pitch bends for a moment, like a tape machine changing speed.

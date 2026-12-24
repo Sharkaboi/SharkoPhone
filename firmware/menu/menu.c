@@ -14,6 +14,8 @@ static struct
     {"Attack", "ms", 0, 0, 500, 10, audio_attack},
     {"Release", "ms", 40, 0, 2000, 20, audio_release},
     {"Vib speed", "Hz", 7, 1, 15, 1, audio_vibrato_speed},
+    {"Echo", "%", 0, 0, 100, 5, audio_echo},
+    {"Echo time", "ms", 300, 40, ECHO_MAX_MS, 20, audio_echo_time},
 };
 #define ITEMS ((int)ARRAY_SIZE(ITEM))
 

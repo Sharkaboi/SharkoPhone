@@ -109,7 +109,7 @@ record/loop, presets.
     colour per note letter, off with no key. Full brightness; green outshines red (D
     looks green, not yellow) and white looks bluish (LEARNING #33). Dim + balance with
     PWM at v4, sized to the light pipe.
-- **v2** (in progress):
+- **v2 ✅** synth:
   - Waveforms on SOUND (`P3_18`): square (default) → saw → triangle → sine; square and
     saw edges rounded with PolyBLEP against aliasing (LEARNING #34); square/saw scaled
     to ~sine loudness. The OLED top line shows the wave. Tested by ear.
@@ -132,6 +132,9 @@ record/loop, presets.
     screen's bottom line: turn = choose, push = edit (`>`), turn = change. Resonance,
     sub-oscillator, attack, release, vibrato speed; defaults return at power-on. The audio
     interrupt takes ≤ ~3,900 cycles with the sub on. Measured with the mic, tried by hand.
+  - Echo in the menu: mix 0–100 %, time 40–600 ms, each repeat 7 dB down, 38 KB of RAM.
+    Gaps measured exact with the mic. Audio interrupt with everything on: ≤ ~4,400 of 9,375
+    cycles.
 - **De-clutter 5 ✅** the bench runs on the power + stylus board and the audio board; the
   breadboard is out. Encoder and all 5 buttons are wired; MODE and SCREEN aren't used
   by the code yet.
@@ -139,7 +142,7 @@ record/loop, presets.
   - The OLED kept dropping out: one ground jumper was broken inside (LEARNING #36). The
     code now sets the panel up again after any failed write; I2C runs at 100 kHz.
   - Two pots died from soldering heat and are replaced (WORKSHOP).
-- **Next:** echo in the menu; then v2b (backing pads).
+- **Next:** v2b backing pads (MPR121).
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -264,7 +267,7 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
      audio board; capacitors go into reserved footprints when they arrive. The breadboard
      then goes. No carrier board: the FRDM screws onto printed posts (D25).
 - v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
-- v2 synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
+- v2 ✅ synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
 - v2b backing pads: MPR121 touch row; hold a pad = a pattern loops under the stylus (D10)
 - v3 microSD samples (FatFs + SPI driver) and GIF screensaver
 - v4 build: OpenSCAD enclosure 180 × 140 × 45 mm (D25), nickel key plate, stylus cable

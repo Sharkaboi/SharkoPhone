@@ -44,7 +44,7 @@ copy. 32 kHz reproduces up to 16 kHz, beyond what the speaker or most ears use. 
 | Load | Cost |
 |---|---|
 | CPU time per sample at 32 kHz | 4,687 cycles available |
-| Synth: 2 voices + filter + vibrato + echo (hardware float) | ~150 cycles ≈ 3 % |
+| Synth: 2 voices + sub + filter + vibrato + echo, measured | ~4,400 of 9,375 cycles ≈ 47 % (debug build, no optimisation) |
 | SAI interrupt overhead (8,000 per second, 4 frames each) | ~1 % |
 | SD streaming, 64–400 KB/s over SPI (~1.5 MB/s) | ≤ ~30 % of the SPI bus, main loop |
 | OLED frame, 1 KB over I2C | ~100 ms at today's 100 kHz; GIF at 15 fps needs 400 kHz: ~23 ms, ~35 % of the bus |

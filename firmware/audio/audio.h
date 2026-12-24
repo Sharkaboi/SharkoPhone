@@ -28,3 +28,6 @@ void audio_sub(int percent);        /* the same wave an octave below, mixed in *
 void audio_attack(int ms);          /* fade-in and ring-out: time constants */
 void audio_release(int ms);
 void audio_vibrato_speed(int hz);
+void audio_echo(int percent);       /* loudness of the repeats: 0 = off */
+void audio_echo_time(int ms);       /* gap between repeats, up to ECHO_MAX_MS */
+#define ECHO_MAX_MS 600
