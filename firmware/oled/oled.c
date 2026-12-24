@@ -11,6 +11,7 @@
 /* The SSD1306's own memory layout: 8 horizontal bands ("pages") of 128 bytes.
  * Each byte is a vertical strip of 8 pixels, bit 0 at the top. 1 bit per pixel = 1 KB. */
 static uint8_t frame[OLED_H / 8][OLED_W];
+static bool ready; /* panel set up since the last failed write */
 
 bool oled_init(void)
 {
@@ -30,7 +31,8 @@ bool oled_init(void)
         0xA4, 0xA6, /* show memory, not inverted */
         0xAF,       /* display on */
     };
-    return i2c_write(ADDR, CMD, init, sizeof init);
+    ready = i2c_write(ADDR, CMD, init, sizeof init);
+    return ready;
 }
 
 void oled_clear(void)
@@ -84,7 +86,7 @@ void oled_text(int x, int y, int scale, const char *s)
     }
 }
 
-#define CHUNK 32 /* bytes per piece: ~0.8 ms at 400 kHz */
+#define CHUNK 16 /* bytes per piece: ~1.6 ms at 100 kHz */
 static int sent = -1; /* bytes of the queued frame sent so far; -1 = nothing queued */
 
 void oled_show(void)
@@ -92,9 +94,10 @@ void oled_show(void)
     sent = 0;
 }
 
-/* The whole frame takes ~23 ms to send; in pieces, the main loop never waits that long.
- * A failed write means the bus or the panel got upset: free the bus, set the panel up
- * again and resend the frame. */
+/* The whole frame takes ~100 ms to send; in pieces, the main loop never waits that long.
+ * A failed write means the bus or the panel got upset: free the bus, then keep setting
+ * the panel up until it answers, and resend the frame. Without the setup, data still
+ * lands but the panel can stay dark. */
 void oled_poll(void)
 {
     static const uint8_t whole_screen[] = {0x21, 0, OLED_W - 1, 0x22, 0, OLED_H / 8 - 1};
@@ -103,14 +106,19 @@ void oled_poll(void)
     {
         return;
     }
+    if (!ready && !oled_init())
+    {
+        i2c_recover();
+        return;
+    }
     bool ok = (sent > 0 || i2c_write(ADDR, CMD, whole_screen, sizeof whole_screen)) &&
               i2c_write(ADDR, DATA, &frame[0][0] + sent, CHUNK);
     if (!ok)
     {
-        PRINTF("I2C stuck: recovering\r\n");
+        PRINTF("I2C write failed: recovering\r\n");
         i2c_recover();
-        oled_init();
-        sent = 0;
+        ready = false;
+        sent  = 0;
         return;
     }
     sent = sent + CHUNK < (int)sizeof frame ? sent + CHUNK : -1;

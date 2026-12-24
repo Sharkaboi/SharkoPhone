@@ -19,7 +19,7 @@ void i2c_init(void)
     CLOCK_AttachClk(kFRO12M_to_FLEXCOMM5);
 
     LPI2C_MasterGetDefaultConfig(&cfg);
-    cfg.baudRate_Hz = 400000U;
+    cfg.baudRate_Hz = 100000U; /* margin for ~50 cm of jumpers through the power board */
     LPI2C_MasterInit(LPI2C5, &cfg, CLOCK_GetLPFlexCommClkFreq(5U));
 }
 
