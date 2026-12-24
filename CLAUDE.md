@@ -21,7 +21,7 @@ Concepts: `docs/LEARNING.md`. Hands-on technique: `docs/WORKSHOP.md`.
 - **Public repo** (github.com/Sharkaboi/SharkoPhone): no WIP, build output, SDK copies,
   machine paths or personal info. Private material goes in `private/` (git-ignored).
 - The gadget is standalone. C on the board; no PC-side tools, except the film makers for
-  the screensaver: `tools/films.py` and the web page in `docs/screensaver/`.
+  the SD card: `tools/card.py` and the web page in `docs/card/`.
 
 ## What we're building
 A 13-key stylophone on the FRDM-MCXN236. A stylus (a 3.5 mm plug tip on a silicone
@@ -172,12 +172,21 @@ record/loop, presets.
   the next film (`.flm`) from the card, then a live picture of the sound (all there is without a
   card). Touching a setting brings the normal screen back; playing doesn't.
   - A film is a list of ready-made 1 KB screens; the board reads one in ~1 ms. Made from GIFs by
-    `tools/films.py` (a copy lives on the card) or the web page `docs/screensaver/index.html`
-    (file, paste or link; preview; download). Same result, 0.1–1 s per GIF.
-  - I2C at 400 kHz, screen sent in 16 pieces of ~1.5 ms: up to 20 pictures a second.
+    `tools/card.py` (a copy lives on the card) or the web page `docs/card/index.html`.
+  - I2C at 400 kHz: up to 20 pictures a second.
   - Tested: screens match the files bit for bit, at the GIF's speed. With clips, a track, keys and
     USB sound at once: no late audio, no gaps, no bus errors. The mic hears no added noise.
   - Converting on the board also worked, but took 22 s for a 6 MB GIF.
+- **Speed + packed sounds ✅** the loop no longer waits for the screen or the inputs (D4, LEARNING #49).
+  - `inputs/`: a 1 ms timer interrupt reads stylus, knobs, buttons and encoder. The I2C interrupt sends
+    the screen in the background, with a 20 ms timeout.
+  - Sounds come as `.SND` (D2, LEARNING #50), 4 bits a sample, still packed in RAM. The board no
+    longer reads WAV.
+  - Card at 24 MHz. Echo buffer in SRAMX. RAM 67 → 29 %.
+  - Touch → note with clips, track, film and USB sound: 14 ms (max 21) → 4 ms (max 7). 40 ms button
+    taps: 0 → all seen. Two octaves up no longer drops samples.
+  - Tested: 12 banks × 13 keys at two octaves, tracks bit-exact, recovers from a jammed
+    I2C bus, no-key reading ≤ 162 (guard 260), 108 files compared over USB copy. Played by hand. Page tested in Chrome and Firefox.
 - **Next:** v4, the case.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
@@ -213,7 +222,7 @@ record/loop, presets.
   Strip the codec code.
 
 ## Board facts (FRDM-MCXN236 rev C, MCXN236VDF, Cortex-M33 150 MHz, FPU + DSP)
-- Memory: **1 MB flash, 224 KB RAM + 96 KB SRAMX** (at 0x04000000, tested, unused), 8 MB QSPI
+- Memory: **1 MB flash, 224 KB RAM + 96 KB SRAMX** (at 0x04000000; the echo buffer is there), 8 MB QSPI
   flash.
 - Onboard DA7212 codec and J14/J21 audio jacks are **not fitted** → external DAC.
 - RGB LED: R=P4_18, G=P4_19, B=P4_17. Buttons: SW1 reset, SW2=P0_20, SW3=P0_6 (ISP).
@@ -316,10 +325,11 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 
 ## Firmware shape
 - Setup once, then `while (1) { read inputs → decide → update outputs }`.
-- Audio is the exception: samples are produced in the SAI interrupt, never in the loop.
+- Exceptions: audio is made in the SAI interrupt, inputs are read in the 1 ms timer interrupt, the
+  screen is sent by the I2C interrupt.
 - Screen updates are an audio noise source (I2C current bursts through shared ground,
   LEARNING #27). On the soldered boards the mic hears no difference with the screensaver on.
-  The loop never blocks longer than the audio buffer (OLED and SD in chunks).
+  A pass of the loop takes 1 ms, at most ~8 (SD reads).
 - I2S format mismatch is the classic "no sound" trap (I2S, 16-bit, stereo).
 - Debounce buttons and keys.
 
@@ -340,5 +350,5 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - `docs/LEARNING.md`, `docs/WORKSHOP.md`.
 - `docs/MCXN236-Stylophone-Wiring-Plan.md`, `docs/FRDM-MCXN236-Header-Pinout.md`.
 - `docs/MCXN236-Stylophone-BOM.csv`: parts on hand and their status.
-- `tools/films.py`, `docs/screensaver/index.html`: GIF → screensaver film.
+- `tools/card.py`, `docs/card/index.html`: sounds and GIFs → the SD card's files.
 - `docs/enclosure/`: case concept model, renders (top, assembled, exploded), key-end section.

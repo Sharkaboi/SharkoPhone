@@ -23,39 +23,59 @@ while playing → synth tones, automatically.
 ```
 SD card (FAT32)
 └── STYLO/
+    ├── card.py               run it on the PC after adding files; the web page makes the same
+    ├── TRACKS.SND            up to 5 looping backing tracks, one per touch pad (D10)
+    ├── TRACKS/               its originals
     ├── SAMPLES/
-    │   └── <bank name>/      one folder = one bank; the Sound button cycles banks
-    │       ├── 01.WAV … 13.WAV   one clip per key, each at its own speed (soundboard)
-    │       └── any.WAV           or a single file, pitched across the 13 keys
-    ├── TRACKS/
-    │   └── 01.WAV … 05.WAV   one looping backing track per touch pad (D10)
+    │   ├── <bank name>.SND   one file = one bank; the Sound button cycles banks
+    │   └── <bank name>/      its originals: 13 clips, one per key (soundboard),
+    │                         or a single one, pitched across the keys
     └── SCREENSAVER/
-        ├── films.py          run it on the PC after adding GIFs (D13)
-        ├── GIFS/             the originals
-        └── FILMS/*.flm       what the board plays
+        ├── FILMS/*.flm       what the board plays (D13)
+        └── GIFS/             the originals
 ```
-- WAV: PCM 8/16-bit, mono or stereo, any sample rate, any length. Clips are streamed from
-  the card rather than loaded into RAM, so length is unlimited.
+- The board reads only `.SND` and `.flm`; originals can be in any format and can stay off the card.
+- `.SND`: one card block (512 bytes) with the list of clips, then the clips, 32 kHz mono, 4 bits a
+  sample in packets of 16 bytes (LEARNING #50). A clip starts on a card block, so blocks go
+  straight into RAM and are unpacked one sample at a time in the audio interrupt.
+- Why this format, measured on our 89 sounds and on the board (cycles per sample):
+
+  | Format | Size of WAV | Error below the sound | Cycles | Extra RAM |
+  |---|---|---|---|---|
+  | WAV | 100 % | – | 5 | – |
+  | **4-bit packets** | 27 % | 42 dB | 12 | – |
+  | IMA ADPCM | 25 % | 35 dB | 32 | – |
+  | QOA | 21 % | 37 dB | 44 | – |
+  | FLAC | 59 % | exact | 292 | 28 KB |
+  | MP3 / AAC | 20 % | below hearing | 196 / 163 | 16 / 27 KB |
+  | Opus | 15 % | below hearing | 422 | 25 KB |
+
+  The card is the bottleneck, not the processor: a quarter of the bytes is worth 7 cycles more.
+- Clips are streamed, so length is unlimited.
+- One file per bank and per film, not one for everything: a single file would save ~3 KB of RAM and
+  under 0.7 ms per note, but changing one GIF would mean writing all of it again.
 - The SD-over-SPI driver isn't in the installed SDK, so `firmware/sd/` is our own; the SDK's
-  FatFs sits on top, read-only. ~1 MB/s at 12 MHz, enough for two clips and a track at once.
+  FatFs sits on top. 24 MHz: ~1.8 MB/s, checked over 1 MB of reads and 3.4 MB of writes.
 - Not in the repo: sounds from sample packs stay on the card and in `private/`.
 
 **D3 Sample rate: 32 kHz, 16-bit.** The original is analog, so it has no sample rate to
-copy. 32 kHz reproduces up to 16 kHz, beyond what the speaker or most ears use. WAVs at
-44.1/48 kHz are converted while being pitched, which happens anyway.
+copy. 32 kHz reproduces up to 16 kHz, beyond what the speaker or most ears use. The card makers
+convert everything to it.
 
 **D4 Feeding the DAC: render in the SAI interrupt, no DMA.** Measured budget:
 
 | Load | Cost |
 |---|---|
 | CPU time per sample at 32 kHz | 4,687 cycles available |
-| Synth: 2 voices + sub + 3 backing + filter + vibrato + echo, measured | ~3,900 of 9,375 cycles ≈ 42 % (audio.c compiled with -O2) |
-| SAI interrupt overhead (8,000 per second, 4 frames each) | ~1 % |
-| SD streaming, 64–400 KB/s over SPI (~1.5 MB/s) | ≤ ~30 % of the SPI bus, main loop |
-| OLED frame, 1 KB over I2C at 400 kHz | ~25 ms of bus time, ~45 ms in pieces between key checks: 20 pictures a second at most |
+| Synth: 2 voices + sub + 3 backing + filter + vibrato + echo, measured | ~3,900 of 9,375 cycles ≈ 42 % (audio.c compiled with -O2); at most ~4,900 with USB sound |
+| Reading stylus, knobs, buttons, encoder (1 ms timer interrupt) | ~3 % |
+| SD streaming, 17 KB/s per clip (68 two octaves up) | main loop, ~1 ms per read |
+| OLED frame, 1 KB over I2C at 400 kHz | ~25 ms on the bus, ~1 % of the processor (I2C interrupt) |
 
-Rule: the main loop must never stall longer than the audio buffer (~64 ms), so the OLED
-is sent in chunks.
+Rule: nothing waits by hand for slow hardware except the SD card, ~1 ms per read (LEARNING #49).
+Interrupts, most urgent first: audio 0; inputs and I2C 2; USB 3 (in copy mode it holds on to the card for
+up to 40 ms). Measured with everything on: a key usually sounds 3–6 ms after the touch
+(3 ms of that is debounce), 40 % of the processor is spare, RAM 29 % full.
 
 **D5 Voices: 2 for the stylus.** The note being touched, plus the previous one fading
 out, so release and echo tails overlap. The stylus can touch one key at a time.
@@ -81,7 +101,7 @@ stylus melody; release stops it. Three modes, chosen in the menu:
 - **Chords:** C, Dm, F, G, Am, one per pad, as a drone, bass line, arpeggio or stabs. A new
   pad changes the chord without losing the beat.
 - **Loops:** five fixed patterns in C.
-- **Tracks** (the default): a looping WAV per pad from the SD card. Tap = start, tap again =
+- **Tracks** (the default): a looping track per pad from the SD card. Tap = start, tap again =
   stop, tap another = switch, so the hand stays free. No tracks on the card → chords. They
   skip the filter and echo, which are for the melody.
 
@@ -111,8 +131,8 @@ too. Same I2C bus as the OLED at 0x5A (ADD → GND), polled 100×/s. The 5 push 
 
 **D13 OLED: our own small driver and drawing code.** Text, lines and bitmaps, so anything
 can be drawn. One colour (cyan), each dot on or off. Screensaver: GIFs that the PC has turned
-into films, lists of ready-made screens: the board only reads them, 1 ms each. Two film makers:
-`films.py` on the card, and a web page (`docs/screensaver/`). Converting on the board was tried,
+into films, lists of ready-made screens: the board only reads them, 1 ms each. The card makers
+(`card.py` on the card and the web page `docs/card/`) make them. Converting on the board was tried,
 right after copying: 22 s of waiting for a 6 MB GIF. The card needs at least one sound bank too. Without a card: a live oscilloscope of the sound. The Screen button
 toggles it. Otherwise the display shows the note and the menu.
 

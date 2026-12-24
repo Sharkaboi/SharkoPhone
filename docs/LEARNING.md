@@ -441,3 +441,19 @@ they found. Priorities decide who may interrupt whom: sound first, then inputs a
 
 What can go wrong: a jammed wire means the call never comes. So the loop also looks at the clock, and
 after 20 ms without an answer it resets the bus.
+
+## 50. Sound in 4 bits
+A sound wave is smooth: the last two samples tell roughly where the next one goes. So don't store the
+sample, store how wrong the guess was. That error is small and fits in 4 bits instead of 16. Super
+Nintendo and PlayStation did this, on far slower chips than ours.
+
+- Every 30 samples form a packet with one extra byte: which of 16 ways to guess fits best here, and how many
+  times to double the 4-bit errors. Quiet parts get fine steps, loud ones coarse steps.
+- Unpacking is two multiplications, a shift and two additions: 12 cycles. MP3 needs 200, because it takes the
+  sound apart into frequencies and has to put it together again.
+- What is lost turns up as faint noise, about 1/100 of the sound, and it rises and falls with it: the
+  sound itself covers it.
+- Packing is the hard side (try guesses, keep the best), but it happens once, on the PC.
+
+Size is speed here: a quarter of the bytes means a quarter of the time spent reading the card, and four
+times as much sound in the same RAM.

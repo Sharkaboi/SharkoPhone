@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SharkoPhone card maker</title>
+<style>
+  :root { color-scheme: light dark; --page: light-dark(#d6dadb, #24282d); --ink: light-dark(#1b1f23, #dfe4e6);
+          --quiet: light-dark(#4d565c, #9aa5ab); --line: light-dark(#a9b1b4, #454d54); --lit: #6fe3ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 600px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 44px; }
+  section, .stack { display: grid; gap: 14px; }
+  h1 { margin: 0; font: 600 28px/1.2 ui-monospace, Consolas, monospace; text-wrap: balance; }
+  h2 { margin: 0; font: 600 19px/1.3 ui-monospace, Consolas, monospace; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .quiet { color: var(--quiet); font-size: 14px; }
+
+  /* The OLED: black glass with its picture inside */
+  .glass { display: block; background: #050708; border-radius: 6px; padding: 16px; }
+  .glass canvas { display: block; width: 100%; image-rendering: pixelated; }
+  .drop { cursor: pointer; position: relative; border-radius: 6px; }
+  .drop:not(.glass) { border: 2px dashed var(--line); padding: 18px; text-align: center; }
+  .drop:focus-within, section.over .drop { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .drop input { position: absolute; opacity: 0; inset: 0; width: 100%; pointer-events: none; }
+
+  /* The instrument's nickel keys and touch pads: filled ones play when clicked */
+  .plates { display: flex; gap: 3px; }
+  .plates button { flex: 1; min-width: 0; height: 72px; padding: 0; border-radius: 3px; font-size: 12px; display: grid; place-items: end center;
+                   color: #1b1f23; background: linear-gradient(100deg, #b9bfc2, #eef1f2 45%, #aab1b4); border-color: #7d868b; }
+  .plates button:disabled { background: transparent; color: var(--quiet); border: 1px dashed var(--line); cursor: default; }
+  .plates button.on { background: var(--lit); }
+  .title { display: flex; gap: 8px; align-items: center; }
+  .title input { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: inherit; }
+
+  form { display: flex; flex-wrap: wrap; gap: 8px; }
+  input[type=url] { flex: 1 1 220px; min-width: 0; }
+  input[type=url], button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line);
+                                   background: transparent; color: inherit; }
+  button { cursor: pointer; white-space: nowrap; }
+  #clear { justify-self: start; }
+  #save { background: var(--ink); border-color: var(--ink); color: var(--page); justify-self: start; }
+  #save:disabled { opacity: .4; cursor: default; }
+  :is(input, button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #status:empty { display: none; }
+  #banks, #reels { display: grid; gap: 28px; }
+  #banks:empty, #reels:empty { display: none; }
+  figure { margin: 0; }
+  figcaption { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+  figcaption div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+</style>
+
+<main>
+  <div class="stack">
+    <h1>SharkoPhone card maker</h1>
+    <p>Drop in sounds and GIFs, try them, then save it all for the
+      <a href="https://github.com/Sharkaboi/SharkoPhone">SharkoPhone</a>'s SD card. Your browser does all the work:
+      nothing is uploaded.</p>
+    <p id="status" role="status"></p>
+  </div>
+
+  <section id="keys">
+    <h2>Key sounds</h2>
+    <p class="quiet">Up to 13 sounds, one per key, or a single one, played at every key's pitch. Each drop makes a bank.</p>
+    <label class="drop">Drop sounds or a folder of them, or click here
+      <input type="file" accept="audio/*,video/*" multiple></label>
+    <div id="banks"></div>
+  </section>
+
+  <section id="tracks">
+    <h2>Backing tracks</h2>
+    <p class="quiet">Up to 5, one per touch pad. They loop, so cut them to whole bars.</p>
+    <label class="drop">Drop music, or click here
+      <input type="file" accept="audio/*,video/*" multiple></label>
+    <div id="pads" class="plates"></div>
+    <button id="clear" hidden>Remove all tracks</button>
+  </section>
+
+  <section id="films">
+    <h2>Screensavers</h2>
+    <label class="drop glass">
+      <canvas id="prompt" width="128" height="64"></canvas>
+      <input type="file" accept="image/gif,image/webp,image/png,image/apng" multiple aria-label="Choose GIFs">
+    </label>
+    <form id="fetch">
+      <input id="link" type="url" placeholder="Or a link: https://…/punch.gif" aria-label="Link to a GIF" required>
+      <button>Fetch</button>
+    </form>
+    <div id="reels"></div>
+  </section>
+
+  <section>
+    <h2>Save</h2>
+    <button id="save" disabled>Save for the card</button>
+    <p class="quiet" id="total"></p>
+    <p class="quiet">You get a .zip. Copy the <code>STYLO</code> folder inside it onto the card: it joins the one that is there.
+      New backing tracks replace all the old ones.</p>
+  </section>
+</main>
+
+<script>
+const W = 128, H = 64
+const FASTEST = 50 // ms: the screen can't take more than 20 pictures a second
+const $ = id => document.getElementById(id)
+const say = text => $('status').textContent = text
+/* The name, or if another item has it already, the name with a number. */
+function free(name, list) {
+  const taken = name => list.some(item => item.name.toLowerCase() === name.toLowerCase())
+  let n = 1, now = name
+  while (taken(now)) now = `${name.slice(0, 13)} ${++n}`
+  return now
+}
+const pause = () => new Promise(done => setTimeout(done)) // let the browser draw
+const limit = (value, least, most) => Math.min(Math.max(value, least), most)
+const safe = name => name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'untitled' // what a card can't have in a name
+const plain = file => safe(file.replace(/\.\w+$/, ''))
+
+/* Everything that goes on the card. */
+const banks = [] // { name, clips: one or 13 of them }
+const tracks = Array(5).fill(null)
+const films = [] // { name, screens }
+
+// ---------------------------------------------------------------- sounds
+/* A .SND file is made of card blocks of 512 bytes. The first one: "SND1", the number of clips, then
+ * for each the block it starts at and its length in samples. The clips are mono, 32 kHz, in packets
+ * of 16 bytes = 30 samples: 1 byte = which guess and how many times to double the corrections, then
+ * 4 bits a sample, low half first (docs/LEARNING.md #50). */
+const RATE = 32000, PACKET = 30, IN_BLOCK = 960
+const GUESS = [[0, 0], [32, 0], [48, 0], [60, 0], [63, 0], [80, -24], [96, -40], [104, -44], [115, -52], [98, -55],
+  [112, -56], [118, -58], [122, -60], [124, -61], [126, -62], [72, -40]] // 64ths of the last two samples
+
+/* Pack the 30 samples from x[at] on one way. */
+function attempt(x, at, guess, doublings, now, last) {
+  const [a, b] = GUESS[guess], half = 1 << doublings >> 1
+  const bytes = new Uint8Array(16), heard = new Int16Array(PACKET)
+  bytes[0] = guess << 4 | doublings
+  let error = 0
+  for (let i = 0; i < PACKET; i++) {
+    const guessed = (a * now + b * last) >> 6
+    const fix = limit((x[at + i] - guessed + half) >> doublings, -8, 7)
+    last = now
+    now = heard[i] = limit(guessed + (fix << doublings), -32768, 32767)
+    error += (x[at + i] - now) ** 2
+    bytes[1 + (i >> 1)] |= (fix & 15) << i % 2 * 4
+  }
+  return { bytes, heard, error, now, last }
+}
+
+function pack(sound) {
+  const x = new Int32Array(Math.ceil(sound.length / IN_BLOCK) * IN_BLOCK)
+  const packets = new Uint8Array(x.length / PACKET * 16), heard = new Float32Array(x.length)
+  let now = 0, last = 0
+  x.set(sound)
+  for (let at = 0; at < x.length; at += PACKET) {
+    const worst = GUESS.map(([a, b]) => { // each guess's largest miss
+      let most = 0
+      for (let i = at; i < at + PACKET; i++) most = Math.max(most, Math.abs(64 * x[i] - a * (x[i - 1] || 0) - b * (x[i - 2] || 0)))
+      return most
+    })
+    const most = Math.min(...worst), guess = worst.indexOf(most)
+    let need = 0 // doublings until the largest correction fits in 4 bits
+    while (need < 12 && 7 * 64 << need < most) need++
+    // One fewer cuts off the largest corrections but makes all others finer: often better.
+    const fine = attempt(x, at, guess, Math.max(need - 1, 0), now, last), safe = attempt(x, at, guess, need, now, last)
+    const best = safe.error < fine.error ? safe : fine;
+    ({ now, last } = best)
+    packets.set(best.bytes, at / PACKET * 16)
+    best.heard.forEach((s, i) => heard[at + i] = s / 32768)
+  }
+  return { packets, samples: sound.length, heard: heard.subarray(0, sound.length) }
+}
+
+/* Any sound file the browser knows, as a packed clip. */
+async function clip(file) {
+  try {
+    const all = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await file.arrayBuffer()) // at 32 kHz
+    const sound = new Float32Array(all.length)
+    for (let c = 0; c < all.numberOfChannels; c++) all.getChannelData(c).forEach((s, i) => sound[i] += s / all.numberOfChannels)
+    return { ...pack(sound.map(s => limit(Math.round(s * (s < 0 ? 32768 : 32767)), -32768, 32767))), name: plain(file.name) }
+  } catch {
+    say(`${file.name} can't be read: damaged, or not a sound that this browser knows.`)
+    return null
+  }
+}
+
+/* Which key or pad each file is for: the number its name starts with, or else its turn. */
+function places(files, most) {
+  files.sort((a, b) => a.name < b.name ? -1 : 1)
+  const numbers = files.map(file => parseInt(file.name))
+  const numbered = numbers.every(n => n >= 1 && n <= most) && new Set(numbers).size === numbers.length
+  return files.map((file, i) => [numbered ? numbers[i] - 1 : i, file]).filter(([place]) => place < most)
+}
+
+async function addBank(files, name) {
+  const clips = Array(files.length === 1 ? 1 : 13).fill(null)
+  for (const [place, file] of files.length === 1 ? [[0, files[0]]] : places(files, 13)) {
+    say(`Packing ${file.name}…`)
+    await pause()
+    clips[place] = await clip(file) ?? clips[place]
+  }
+  name ??= files.length === 1 ? plain(files[0].name) : 'BANK'
+  if (clips.some(Boolean)) banks.unshift({ name: free(name.slice(0, 16), banks), clips })
+}
+
+async function addTracks(files) {
+  for (const [place, file] of places(files, 5)) {
+    say(`Packing ${file.name}…`)
+    await pause()
+    const numbered = parseInt(file.name) === place + 1
+    const pad = numbered || !tracks.includes(null) ? place : tracks.indexOf(null)
+    tracks[pad] = await clip(file) ?? tracks[pad]
+  }
+}
+
+function sndFile(clips) {
+  const list = new DataView(new ArrayBuffer(512))
+  let block = 1
+  ;[...'SND1'].forEach((letter, i) => list.setUint8(i, letter.charCodeAt()))
+  list.setUint32(4, clips.length, true)
+  clips.forEach((clip, i) => {
+    list.setUint32(8 + 8 * i, block, true)
+    list.setUint32(12 + 8 * i, clip ? clip.samples : 0, true)
+    block += clip ? clip.packets.length / 512 : 0
+  })
+  return new Blob([list, ...clips.filter(Boolean).map(clip => clip.packets)])
+}
+
+/* Hear a clip as the instrument will play it: already packed and unpacked. */
+let speaker, playing, playingOn
+function hear(button, clip, semitones, loop) {
+  const again = button === playingOn
+  playing?.stop()
+  if (loop && again) return
+  speaker ??= new AudioContext()
+  const buffer = speaker.createBuffer(1, clip.samples, RATE), source = speaker.createBufferSource()
+  buffer.copyToChannel(clip.heard, 0)
+  Object.assign(source, { buffer, loop })
+  source.playbackRate.value = 2 ** (semitones / 12)
+  source.connect(speaker.destination)
+  source.onended = () => {
+    button.classList.remove('on')
+    if (playing === source) playing = playingOn = null
+  }
+  button.classList.add('on')
+  source.start()
+  playing = source
+  playingOn = button
+}
+
+function plate(text, clip, semitones, loop) {
+  const button = document.createElement('button')
+  button.textContent = text
+  button.disabled = !clip
+  button.title = clip ? clip.name : 'empty'
+  button.onclick = () => hear(button, clip, semitones, loop)
+  return button
+}
+
+// ---------------------------------------------------------------- films
+
+/* Fill the screen, but cut off a third at most. Returns how bright each dot is. */
+function shrink(picture) {
+  const w = picture.displayWidth, h = picture.displayHeight
+  const wide = W / w, high = H / h
+  const scale = Math.min(Math.max(wide, high), 1.5 * Math.min(wide, high))
+  const pen = new OffscreenCanvas(W, H).getContext('2d')
+  pen.fillRect(0, 0, W, H)
+  pen.imageSmoothingQuality = 'high'
+  pen.drawImage(picture, (W - w * scale) / 2, (H - h * scale) / 2, w * scale, h * scale)
+  const { data } = pen.getImageData(0, 0, W, H)
+  return Float32Array.from({ length: W * H }, (_, i) => 0.299 * data[4 * i] + 0.587 * data[4 * i + 1] + 0.114 * data[4 * i + 2])
+}
+
+/* Grey to black and white. Stretch the contrast, sharpen, then make each dot plainly black or
+ * white and hand part of the error to its neighbours (Atkinson's method, docs/LEARNING.md #47).
+ * The result is in the OLED's own order: 8 bands of 128 bytes, each byte a strip of 8 dots,
+ * lowest bit on top. */
+function dots(grey) {
+  const sorted = grey.slice().sort(), cut = Math.floor(W * H * 0.06)
+  const dark = sorted[cut], range = Math.max(sorted[W * H - 1 - cut] - dark, 48)
+  const tone = grey.map((g, i) => {
+    let around = 0 // the 5 x 5 dots around it
+    for (let n = 0; n < 25; n++) {
+      around += grey[limit((i / W | 0) + (n / 5 | 0) - 2, 0, H - 1) * W + limit(i % W + n % 5 - 2, 0, W - 1)]
+    }
+    return limit((3 * g - 2 * around / 25 - dark) * 255 / range, 0, 255)
+  })
+  const screen = new Uint8Array(W * H / 8)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const lit = tone[y * W + x] > 127
+      screen[(y >> 3) * W + x] |= lit << y % 8
+      const share = (tone[y * W + x] - 255 * lit) / 8
+      for (const [dx, dy] of [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) {
+        if (x + dx >= 0 && x + dx < W && y + dy < H) tone[(y + dy) * W + x + dx] += share
+      }
+    }
+  }
+  return screen
+}
+
+async function film(blob) {
+  const decoder = new ImageDecoder({ data: await blob.arrayBuffer(), type: blob.type || 'image/gif' })
+  await decoder.completed
+  await decoder.tracks.ready
+  const screens = []
+  let wait = 0
+  for (let i = 0; i < decoder.tracks.selectedTrack.frameCount; i++) {
+    const { image } = await decoder.decode({ frameIndex: i })
+    const ms = image.duration / 1000
+    wait += ms >= 20 ? ms : 100 // "as fast as you can": browsers take 0.1 s
+    if (wait >= FASTEST || !screens.length) { // too quick: skip it, and let the next one stay longer
+      screens.push({ ms: Math.min(Math.round(wait), 65535), dots: dots(shrink(image)) })
+      wait = 0
+    }
+    image.close()
+  }
+  decoder.close()
+  if (!screens.length) throw 'empty'
+  return screens
+}
+
+function draw(canvas, dots) {
+  const pen = canvas.getContext('2d')
+  pen.clearRect(0, 0, W, H)
+  pen.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--lit')
+  for (let i = 0; i < W * H; i++) {
+    if (dots[(i / W >> 3) * W + i % W] >> (i / W & 7) & 1) pen.fillRect(i % W, i / W | 0, 1, 1)
+  }
+}
+
+function play(canvas, screens, i = 0) {
+  if (!canvas.isConnected) return
+  draw(canvas, screens[i].dots)
+  if (screens.length > 1) setTimeout(play, screens[i].ms, canvas, screens, (i + 1) % screens.length)
+}
+
+// A film is a list of screens, each: 2 bytes = how long it stays (ms), low one first, then the dots.
+const flmFile = screens => new Blob(screens.flatMap(s => [Uint8Array.of(s.ms & 255, s.ms >> 8), s.dots]))
+
+async function addFilm(blob, name) {
+  say(`Converting ${name}…`)
+  try {
+    films.unshift({ screens: await film(blob), name: free(name, films) })
+  } catch {
+    say(`${name} can't be read: damaged, or not an animation that this browser knows.`)
+  }
+}
+
+async function fetchLink(link) {
+  say('Fetching…')
+  try {
+    const answer = await fetch(link)
+    if (!answer.ok) throw answer
+    say('')
+    await addFilm(await answer.blob(), plain(decodeURIComponent(new URL(link).pathname.split('/').pop())))
+    show()
+  } catch {
+    say("That link can't be fetched. Many sites, like Pinterest, don't let other pages read their files: save the GIF, then drop it here.")
+  }
+}
+
+// ---------------------------------------------------------------- the page
+/* Draw all lists again. */
+function show() {
+  const remove = (list, item) => {
+    const button = document.createElement('button')
+    button.textContent = 'Remove'
+    button.onclick = () => { list.splice(list.indexOf(item), 1); show() }
+    return button
+  }
+  const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C']
+  playing?.stop()
+  $('banks').replaceChildren(...banks.map(bank => {
+    const div = document.createElement('div')
+    div.className = 'stack'
+    div.innerHTML = '<div class="title"><input maxlength="16" aria-label="Name of the bank"></div><div class="plates"></div>'
+    const name = div.querySelector('input')
+    name.value = bank.name
+    name.onchange = () => {
+      bank.name = '' // so that it isn't in its own way
+      name.value = bank.name = free(safe(name.value), banks)
+    }
+    div.firstChild.append(remove(banks, bank))
+    div.lastChild.append(...NOTES.map((note, key) =>
+      bank.clips.length === 1 ? plate(note, bank.clips[0], key) : plate(note, bank.clips[key], 0)))
+    return div
+  }))
+  $('pads').replaceChildren(...tracks.map((track, pad) => plate(pad + 1, track, 0, true)))
+  $('clear').hidden = !tracks.some(Boolean)
+  $('reels').replaceChildren(...films.map(film => {
+    const figure = document.createElement('figure')
+    figure.innerHTML = `<div class="glass"><canvas width="${W}" height="${H}"></canvas></div><figcaption><div></div></figcaption>`
+    const seconds = film.screens.reduce((sum, s) => sum + s.ms, 0) / 1000
+    figure.querySelector('figcaption div').textContent =
+      `${film.name}: ${film.screens.length} picture${film.screens.length > 1 ? 's' : ''}, ${seconds.toFixed(1)} s`
+    figure.lastChild.append(remove(films, film))
+    setTimeout(play, 0, figure.querySelector('canvas'), film.screens)
+    return figure
+  }))
+  const files = Object.values(card())
+  $('save').disabled = !files.length
+  $('total').textContent = files.length ? `${files.length} file${files.length > 1 ? 's' : ''}, ${(files.reduce((sum, file) => sum + file.size, 0) / 1e6).toFixed(1)} MB` : 'Nothing yet.'
+}
+
+/* The files for the card, by their paths. */
+function card() {
+  return Object.fromEntries([
+    ...banks.map(bank => [`STYLO/SAMPLES/${bank.name}.SND`, sndFile(bank.clips)]),
+    ...tracks.some(Boolean) ? [['STYLO/TRACKS.SND', sndFile(tracks)]] : [],
+    ...films.map(film => [`STYLO/SCREENSAVER/FILMS/${film.name}.flm`, flmFile(film.screens)]),
+  ])
+}
+
+/* A .zip: each file after a header, then a list of them all. Not compressed: they are packed already. */
+async function zip(files) {
+  const number = (value, bytes) => Array.from({ length: bytes }, (_, i) => Math.floor(value / 256 ** i) % 256)
+  const day = new Date(), date = (day.getFullYear() - 1980) << 9 | (day.getMonth() + 1) << 5 | day.getDate()
+  const parts = [], list = []
+  let at = 0
+  for (const [path, blob] of Object.entries(files)) {
+    const name = new TextEncoder().encode(path)
+    let check = -1 // CRC-32
+    for (const byte of new Uint8Array(await blob.arrayBuffer())) {
+      check ^= byte
+      for (let i = 0; i < 8; i++) check = check >>> 1 ^ (check & 1 ? 0xEDB88320 : 0)
+    }
+    const about = [...number(20, 2), ...number(0x800, 2), ...number(0, 4), ...number(date, 2), ...number(~check >>> 0, 4),
+      ...number(blob.size, 4), ...number(blob.size, 4), ...number(name.length, 2), ...number(0, 2)]
+    parts.push(Uint8Array.of(0x50, 0x4B, 3, 4, ...about), name, blob)
+    list.push(Uint8Array.of(0x50, 0x4B, 1, 2, 20, 0, ...about, ...number(0, 10), ...number(at, 4)), name)
+    at += 30 + name.length + blob.size
+  }
+  const size = list.reduce((sum, part) => sum + part.length, 0), count = number(list.length / 2, 2)
+  return new Blob([...parts, ...list, Uint8Array.of(0x50, 0x4B, 5, 6, ...number(0, 4), ...count, ...count, ...number(size, 4), ...number(at, 4), 0, 0)])
+}
+
+$('clear').onclick = () => { tracks.fill(null); show() }
+$('save').onclick = async () => {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(await zip(card()))
+  link.download = 'SharkoPhone card.zip'
+  link.click()
+}
+
+/* Pictures become films, sounds go where they were dropped. */
+async function add(files, where, folder) {
+  say('')
+  const sounds = files.filter(file => !file.type.startsWith('image/') && file.name[0] !== '.')
+  for (const file of files) if (file.type.startsWith('image/')) await addFilm(file, plain(file.name))
+  if (sounds.length) await (where === 'tracks' ? addTracks(sounds) : addBank(sounds, folder))
+  if ($('status').textContent.endsWith('…')) say('')
+  show()
+}
+
+async function inside(folder) {
+  const reader = folder.createReader(), files = []
+  for (let some; !some || some.length;) { // it hands them out in portions
+    some = await new Promise((done, failed) => reader.readEntries(done, failed))
+    for (const entry of some) if (entry.isFile) files.push(await new Promise((done, failed) => entry.file(done, failed)))
+  }
+  return files
+}
+
+/* What was dropped or pasted. A picture copied from a web page comes as a still image plus its
+ * address: only the address leads to the animation. */
+async function take(data, where) {
+  const items = [...data.items].filter(item => item.kind === 'file').map(item => [item.webkitGetAsEntry?.(), item.getAsFile()])
+  const folders = items.filter(([entry]) => entry?.isDirectory).map(([entry]) => entry)
+  const files = items.filter(([entry]) => !entry?.isDirectory).map(([, file]) => file)
+  const page = new DOMParser().parseFromString(data.getData('text/html'), 'text/html')
+  const link = page.querySelector('img')?.src || data.getData('text/uri-list') || data.getData('text/plain').trim()
+  if (/^https?:/.test(link) && !files.some(file => file.type === 'image/gif')) return fetchLink(link)
+  for (const folder of folders) await add(await inside(folder), where, folder.name)
+  if (files.length) await add(files, where)
+  if (!items.length) say('No sound or GIF in there.')
+}
+
+for (const input of document.querySelectorAll('.drop input')) {
+  input.onchange = () => add([...input.files], input.closest('section').id).then(() => input.value = '')
+}
+$('fetch').onsubmit = event => { event.preventDefault(); fetchLink($('link').value) }
+document.onpaste = event => {
+  if (event.target.matches('input') && !event.clipboardData.files.length) return // typing
+  event.preventDefault()
+  take(event.clipboardData)
+}
+const light = section => document.querySelectorAll('section').forEach(s => s.classList.toggle('over', s === section))
+document.ondragover = event => { event.preventDefault(); light(event.target.closest('section')) }
+document.ondragleave = () => light(null)
+document.ondrop = event => { event.preventDefault(); light(null); take(event.dataTransfer, event.target.closest('section')?.id) }
+show()
+
+/* The prompt is itself drawn as dots. */
+const pen = $('prompt').getContext('2d')
+pen.fillStyle = '#fff'
+pen.font = 'bold 15px ui-monospace, Consolas, monospace'
+pen.textAlign = 'center'
+'Drop a GIF,|paste it, or|click here'.split('|').forEach((line, i) => pen.fillText(line, W / 2, 18 + 18 * i))
+const pixels = pen.getImageData(0, 0, W, H).data
+draw($('prompt'), Uint8Array.from({ length: W * H / 8 }, (_, i) =>
+  [...Array(8).keys()].reduce((strip, bit) => strip | (pixels[4 * (((i / W | 0) * 8 + bit) * W + i % W) + 3] > 127) << bit, 0)))
+
+if (!window.ImageDecoder) say('This browser can\'t take GIFs apart. Use a current Chrome, Edge or Firefox.')
+</script>

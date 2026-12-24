@@ -61,12 +61,15 @@ Work in progress, built stage by stage. Status and full context: [CLAUDE.md](CLA
 Board manuals and design files (UM12041, schematic, netlist): NXP's
 [FRDM-MCXN236 page](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN236).
 
-## Screensavers
-The OLED plays films: `.flm` files in `STYLO/SCREENSAVER/FILMS` on the SD card. Make them from GIFs:
-- **Web page:** open `docs/screensaver/index.html` in Chrome, Edge or Firefox. Drop, paste or link a
-  GIF, check the preview, download the film.
-- **Script:** copy `tools/films.py` to `STYLO/SCREENSAVER`, put GIFs in `GIFS` next to it, run it
-  (needs Python and `pip install pillow`).
+## SD card
+Optional: sounds for the keys, backing tracks for the touch pads, screensavers. The board plays its
+own two formats (`.SND` and `.flm`), made from any sounds and GIFs by either of these:
+- **Web page:** open `docs/card/index.html` in Firefox, Chrome or Edge, on a computer or a phone. Drop
+  files in, try them, save, and copy the `STYLO` folder from the zip onto the card (FAT32).
+- **Script:** copy `tools/card.py` into a `STYLO` folder on the card, run it once to get the folders, put files in, run it again.
+  Needs Python with `pip install numpy pillow`, and ffmpeg.
+
+With the USB setting on "copy", the card shows up on the computer without taking it out.
 
 ## License
 Apache-2.0. Files from NXP's SDK keep their own BSD-3-Clause headers.

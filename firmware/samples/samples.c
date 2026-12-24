@@ -2,109 +2,89 @@
 #include "samples.h"
 #include "audio/audio.h"
 #include "sd/sd.h"
-#include "touch/touch.h"
 #include "fsl_common.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
-#define ROOT "/STYLO/SAMPLES"
+#define FOLDER "/STYLO/SAMPLES"
 #define KEYS 13
 #define VOICES 3
 #define TRACK 2 /* the voice that loops a backing track; 0 and 1 play the keys */
-#define RING 8192U /* samples waiting per voice: 0.19 s at 44.1 kHz, longer than any card pause */
+#define RING 8U /* card blocks waiting per voice: 0.24 s, longer than any card pause */
 
+/* A card block holds 32 packets of 16 bytes: one byte says how to unpack, 15 hold 30 samples of
+ * 4 bits each. All clips are mono, 32 kHz. */
+#define BLOCK  512U
+#define PACKET 30U
+#define IN_BLOCK (BLOCK / 16U * PACKET) /* 960 samples */
+
+/* A .SND file: this list in the first card block, then the clips, each from a new block on. */
 typedef struct
 {
-    FIL file; /* opened once per bank, so a key press starts in a few ms */
-    uint32_t start, bytes, rate;
-    unsigned channels, width; /* width = bytes per number: 1 (8-bit), 2, 3... */
-} clip_t;
+    FIL file;
+    struct
+    {
+        char magic[4];
+        uint32_t clips;
+        struct
+        {
+            uint32_t block, samples; /* where it starts in the file, how long it is */
+        } clip[KEYS];
+    } list;
+} sounds_t;
 
-static clip_t clip[KEYS], track[PADS];
-static bool pitched; /* one clip for all keys */
+static sounds_t bank, tracks;
 static bool ready;
-static int bank, banks;
+static int number, banks;
 static char name[17];
 
-/* The main loop writes a clip into the ring, the audio interrupt reads it out at the key's
- * speed. Two voices for the keys, so the last clip can fade under the new one. */
+/* The main loop puts a clip's blocks into the ring, the audio interrupt unpacks them at the
+ * key's speed. Two voices for the keys, so the last clip can fade under the new one. */
 static struct
 {
-    clip_t clip;
-    uint32_t left; /* bytes still on the card */
-    int16_t ring[RING];
-    volatile uint32_t wrote, read; /* counts since the start; place in the ring = count % RING */
+    FIL file; /* its own copy: two voices read one file at different places */
+    uint32_t first, blocks, samples;
+    uint8_t ring[RING][BLOCK];
+    volatile uint32_t wrote, place; /* blocks put in, samples taken out; both only grow */
+    uint32_t end;                   /* the place where the clip is over */
     volatile bool playing, held;
-    volatile float step; /* ring samples per output sample */
+    volatile float step; /* clip samples per output sample */
     float between, level;
+    int32_t now, last, from; /* the newest sample, the two before it */
 } voice[VOICES];
 static int current;
 
-/* A WAV file is a list of labelled chunks: "fmt " describes the numbers, "data" holds them. */
-static bool open_wav(clip_t *c, const char *path)
+static bool open_sounds(sounds_t *s, const char *path)
 {
-    struct { char id[4]; uint32_t size; } chunk;
-    struct { uint16_t format, channels; uint32_t rate, bytes_per_s; uint16_t frame, bits; } fmt = {0};
     UINT n;
-
-    c->bytes = 0U;
-    if (f_open(&c->file, path, FA_READ) != FR_OK || f_lseek(&c->file, 12U) != FR_OK) /* skip "RIFF....WAVE" */
+    bool found = f_open(&s->file, path, FA_READ) == FR_OK;
+    if (!found || f_read(&s->file, &s->list, sizeof s->list, &n) != FR_OK || memcmp(s->list.magic, "SND1", 4) != 0)
     {
-        return false;
+        memset(&s->list, 0, sizeof s->list); /* not ours: no clips */
     }
-    while (f_read(&c->file, &chunk, sizeof chunk, &n) == FR_OK && n == sizeof chunk)
-    {
-        uint32_t next = f_tell(&c->file) + chunk.size + (chunk.size & 1U);
-        if (memcmp(chunk.id, "fmt ", 4) == 0)
-        {
-            f_read(&c->file, &fmt, sizeof fmt, &n);
-        }
-        if (memcmp(chunk.id, "data", 4) == 0 && fmt.channels && fmt.bits >= 8U && fmt.format != 3U) /* 3 = float */
-        {
-            c->start    = f_tell(&c->file);
-            c->bytes    = chunk.size;
-            c->rate     = fmt.rate;
-            c->channels = fmt.channels;
-            c->width    = fmt.bits / 8U;
-            return true;
-        }
-        f_lseek(&c->file, next);
-    }
-    return false;
+    return found;
 }
 
 static bool open_bank(void)
 {
     static FILINFO info; /* static: the stack is small */
-    static char folder[280], path[560];
-    int found = 0;
+    static char path[sizeof FOLDER + sizeof info.fname];
 
-    if (!sd_entry(ROOT, NULL, bank, &info))
+    voice[0].playing = voice[1].playing = false;
+    if (!sd_entry(FOLDER, ".snd", number, &info))
     {
         return false;
     }
-    snprintf(name, sizeof name, "%.16s", info.fname);
-    snprintf(folder, sizeof folder, ROOT "/%s", info.fname);
-    voice[0].playing = voice[1].playing = false;
-    for (int i = 0; i < KEYS; i++)
-    {
-        snprintf(path, sizeof path, "%s/%02d.WAV", folder, i + 1);
-        found += open_wav(&clip[i], path);
-    }
-    pitched = found == 0;
-    if (pitched && sd_entry(folder, ".wav", 0, &info))
-    {
-        snprintf(path, sizeof path, "%s/%s", folder, info.fname);
-        found = open_wav(&clip[0], path);
-    }
-    return true;
+    snprintf(name, sizeof name, "%.*s", (int)MIN(strlen(info.fname) - 4U, 16U), info.fname);
+    snprintf(path, sizeof path, FOLDER "/%s", info.fname);
+    return open_sounds(&bank, path);
 }
 
 void samples_next_bank(void)
 {
-    bank  = (bank + 1) % MAX(banks, 1);
-    ready = ready && open_bank();
+    number = (number + 1) % MAX(banks, 1);
+    ready  = ready && open_bank();
 }
 
 const char *samples_bank(void)
@@ -112,38 +92,37 @@ const char *samples_bank(void)
     return name;
 }
 
-/* Move up to 2 KB (~2 ms) of a clip from the card into its ring, mixed to mono. False = card gone. */
+/* Is there more of this voice's clip on the card? */
+static bool more(int i)
+{
+    return i == TRACK || voice[i].wrote < voice[i].blocks;
+}
+
+/* How long a voice can play on without the card, in output samples. */
+static float lasts(int i)
+{
+    return (voice[i].wrote * IN_BLOCK - voice[i].place) / voice[i].step;
+}
+
+/* Up to 2 KB (~1 ms) of a clip from the card straight into its ring. False = card gone. */
 static bool feed(int i)
 {
-    static uint8_t raw[2048];
-    clip_t *c      = &voice[i].clip;
-    uint32_t frame = c->channels * c->width;
-    UINT n         = MIN(voice[i].left, sizeof raw - f_tell(&c->file) % 512U); /* whole blocks are fastest */
+    uint32_t at = voice[i].wrote % voice[i].blocks, slot = voice[i].wrote % RING;
+    uint32_t room = RING - (voice[i].wrote - voice[i].place / IN_BLOCK);
+    uint32_t want = MIN(voice[i].wrote ? RING / 2U : 1U, voice[i].blocks - at); /* a first block at once, then bigger bites */
+    UINT n;
 
-    n -= n % frame;
-    if (n / frame > RING - (voice[i].wrote - voice[i].read))
+    if (room < want)
     {
-        return true; /* no room yet */
+        return true;
     }
-    if (n && f_read(&c->file, raw, n, &n) != FR_OK)
+    n = MIN(want, RING - slot) * BLOCK;
+    if ((at == 0U && f_lseek(&voice[i].file, voice[i].first * BLOCK) != FR_OK) ||
+        f_read(&voice[i].file, voice[i].ring[slot], n, &n) != FR_OK || n == 0U)
     {
         return false;
     }
-    voice[i].left = n < frame ? 0U : voice[i].left - n;
-    for (const uint8_t *p = raw; p + frame <= raw + n; voice[i].wrote++)
-    {
-        int32_t sum = 0;
-        for (unsigned ch = 0; ch < c->channels; ch++, p += c->width) /* the top 16 bits of each number */
-        {
-            sum += c->width == 1U ? (p[0] - 128) * 256 : (int16_t)(p[c->width - 2U] | p[c->width - 1U] << 8);
-        }
-        voice[i].ring[voice[i].wrote % RING] = (int16_t)(sum / (int32_t)c->channels);
-    }
-    if (i == TRACK && voice[i].left == 0U) /* round again; the ring hides the jump */
-    {
-        voice[i].left = c->bytes;
-        return f_lseek(&c->file, c->start) == FR_OK;
-    }
+    voice[i].wrote += n / BLOCK;
     return true;
 }
 
@@ -152,34 +131,23 @@ void samples_stop(void)
     ready = voice[0].playing = voice[1].playing = voice[TRACK].playing = false;
 }
 
-/* How long a voice can play on without the card, in output samples. */
-static float lasts(int i)
-{
-    return (voice[i].wrote - voice[i].read) / voice[i].step;
-}
-
 bool samples_poll(void)
 {
     static int wait;
     if (!ready && ++wait % 1000 == 0 && sd_mount())
     {
         static FILINFO info;
-        for (banks = 0; sd_entry(ROOT, NULL, banks, &info); banks++)
+        for (banks = 0; sd_entry(FOLDER, ".snd", banks, &info); banks++)
         {
         }
-        bank  = 0;
-        ready = open_bank();
-        for (int i = 0; i < PADS; i++)
-        {
-            char path[] = "/STYLO/TRACKS/01.WAV";
-            path[15] += i;
-            open_wav(&track[i], path);
-        }
+        number = 0;
+        ready  = open_bank();
+        open_sounds(&tracks, "/STYLO/TRACKS.SND");
     }
-    int hungry = -1; /* one piece a pass, for the voice that runs dry first */
+    int hungry = -1; /* one bite a pass, for the voice that runs dry first */
     for (int i = 0; i < VOICES; i++)
     {
-        if (voice[i].playing && voice[i].left && (hungry < 0 || lasts(i) < lasts(hungry)))
+        if (voice[i].playing && more(i) && (hungry < 0 || lasts(i) < lasts(hungry)))
         {
             hungry = i;
         }
@@ -192,38 +160,41 @@ bool samples_poll(void)
 }
 
 /* Play a clip from its beginning. */
-static void start(int i, const clip_t *c, float step)
+static void start(int i, const sounds_t *s, int clip, float step)
 {
     voice[i].playing = false; /* hands off, interrupt */
-    voice[i].clip    = *c;
-    voice[i].left    = c->bytes;
-    voice[i].wrote = voice[i].read = 0U;
+    voice[i].file    = s->file;
+    voice[i].first   = s->list.clip[clip].block;
+    voice[i].samples = voice[i].end = s->list.clip[clip].samples;
+    voice[i].blocks  = (voice[i].samples + IN_BLOCK - 1U) / IN_BLOCK;
+    voice[i].wrote = voice[i].place = 0U;
+    voice[i].now = voice[i].last = voice[i].from = 0;
     voice[i].step    = step;
-    voice[i].between = 0.0f;
+    voice[i].between = 1.0f;
     voice[i].level   = -1.0f; /* start at full volume: the clip has its own attack */
     voice[i].held    = true;
-    ready            = f_lseek(&voice[i].clip.file, c->start) == FR_OK;
     do
     {
         ready = ready && feed(i);
-    } while (ready && voice[i].left && voice[i].wrote < step * 400.0f); /* 12 ms ahead */
+    } while (ready && more(i) && lasts(i) < 0.012f * AUDIO_RATE);
     voice[i].playing = ready;
 }
 
 void samples_play(int key, float semitones)
 {
     static int was;
-    clip_t *c  = &clip[pitched ? 0 : MAX(key - 1, 0)];
-    float step = c->rate / (float)AUDIO_RATE * powf(2.0f, (semitones + (pitched ? key - 1 : 0)) / 12.0f);
+    bool pitched = bank.list.clips == 1U;
+    int clip     = pitched ? 0 : MAX(key - 1, 0);
+    float step   = powf(2.0f, (semitones + (pitched ? key - 1 : 0)) / 12.0f);
 
     if (key != was && (key || pitched))
     {
         voice[current].held = false; /* let it fade */
     }
-    if (key && key != was && c->bytes && ready)
+    if (key && key != was && bank.list.clip[clip].samples && ready)
     {
         current ^= 1;
-        start(current, c, step);
+        start(current, &bank, clip, step);
     }
     else if (key)
     {
@@ -234,7 +205,7 @@ void samples_play(int key, float semitones)
 
 bool samples_have_tracks(void)
 {
-    return ready && track[0].bytes;
+    return ready && tracks.list.clips;
 }
 
 void samples_track(int pad)
@@ -249,25 +220,62 @@ void samples_track(int pad)
     {
         voice[TRACK].held = false;
         was               = pad;
-        if (pad >= 0 && track[pad].bytes)
+        if (pad >= 0 && tracks.list.clip[pad].samples)
         {
-            start(TRACK, &track[pad], track[pad].rate / (float)AUDIO_RATE);
+            start(TRACK, &tracks, pad, 1.0f);
         }
     }
+}
+
+/* Unpack the next sample: a guess from the two before it, plus a stored 4-bit correction,
+ * scaled to how wrong the guesses are in this packet (LEARNING #50). False = nothing left. */
+static bool unpack(int i)
+{
+    static const int8_t GUESS[16][2] = {{0, 0},     {32, 0},    {48, 0},    {60, 0},     {63, 0},     {80, -24},
+                                        {96, -40},  {104, -44}, {115, -52}, {98, -55},   {112, -56},  {118, -58},
+                                        {122, -60}, {124, -61}, {126, -62}, {72, -40}}; /* 64ths of each */
+    if (voice[i].place == voice[i].end)
+    {
+        if (i != TRACK)
+        {
+            return false;
+        }
+        voice[i].place += (IN_BLOCK - voice[i].end % IN_BLOCK) % IN_BLOCK; /* round again, from its first block */
+        voice[i].end = voice[i].place + voice[i].samples;
+        voice[i].now = voice[i].last = 0;
+    }
+    uint32_t place = voice[i].place;
+    if (place / IN_BLOCK == voice[i].wrote)
+    {
+        return false; /* the card is late */
+    }
+    const uint8_t *packet = voice[i].ring[place / IN_BLOCK % RING] + place % IN_BLOCK / PACKET * 16U;
+    const int8_t *guess   = GUESS[packet[0] >> 4];
+    uint32_t n            = place % PACKET;
+    int32_t fix           = (int8_t)(packet[1U + n / 2U] << (n % 2U ? 0 : 4)) >> 4; /* two to a byte, low half first */
+    int32_t s             = ((guess[0] * voice[i].now + guess[1] * voice[i].last) >> 6) + fix * (1 << (packet[0] & 15U));
+
+    voice[i].last  = voice[i].now;
+    voice[i].now   = __SSAT(s, 16);
+    voice[i].place = place + 1U;
+    return true;
 }
 
 /* One voice's next sample. Its volume glides to the target at the given rate. */
 static float next(int i, float target, float rate, float bend)
 {
-    uint32_t r = voice[i].read;
     if (!voice[i].playing)
     {
         return 0.0f;
     }
-    if ((int32_t)(voice[i].wrote - r) < 2) /* nothing to play: the end, or the card is late */
+    for (; voice[i].between >= 1.0f; voice[i].between -= 1.0f)
     {
-        voice[i].playing = voice[i].left != 0U;
-        return 0.0f;
+        voice[i].from = voice[i].now;
+        if (!unpack(i))
+        {
+            voice[i].playing = more(i);
+            return 0.0f;
+        }
     }
     target = voice[i].held ? target : 0.0f;
     if (voice[i].level < 0.0f)
@@ -280,18 +288,15 @@ static float next(int i, float target, float rate, float bend)
         voice[i].playing = false;
     }
     /* Another speed than recorded lands between two samples: blend them. */
-    float a = voice[i].ring[r % RING], b = voice[i].ring[(r + 1U) % RING];
-    float s = (a + (b - a) * voice[i].between) * voice[i].level / 32768.0f;
+    float s = (voice[i].from + (voice[i].now - voice[i].from) * voice[i].between) * voice[i].level / 32768.0f;
     voice[i].between += voice[i].step * bend;
-    uint32_t whole = (uint32_t)voice[i].between;
-    voice[i].between -= whole;
-    voice[i].read = r + whole;
     return s;
 }
 
 float samples_mix(float bend, float volume, float release)
 {
-    float s = 0.0f;
+    bool pitched = bank.list.clips == 1U;
+    float s      = 0.0f;
     for (int i = 0; i < TRACK; i++)
     {
         s += next(i, volume, voice[i].held || !pitched ? 0.005f : release, bend);

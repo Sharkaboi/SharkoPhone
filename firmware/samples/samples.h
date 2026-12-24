@@ -1,8 +1,9 @@
 #pragma once
 #include <stdbool.h>
 
-/* Clips from the SD card (D2). Each folder in /STYLO/SAMPLES is a bank: 01.WAV ... 13.WAV,
- * one per key, or any single .WAV, pitched across the keys. */
+/* Clips from the SD card (D2), in .SND files made from any sounds by tools/card.py or the web
+ * page. Each file in /STYLO/SAMPLES is a bank: 13 clips, one per key, or a single one, pitched
+ * across the keys. */
 
 /* Call every pass: looks for a card until one has sounds, then keeps the playing clips fed
  * from it. False = nothing to play (no card, or it was pulled out). */
@@ -17,7 +18,7 @@ void samples_next_bank(void);
  * fades a pitched one. semitones = tune knob + octave buttons. */
 void samples_play(int key, float semitones);
 
-/* Backing tracks: /STYLO/TRACKS/01.WAV ... 05.WAV, one per touch pad, looping. Call
+/* Backing tracks: the clips in /STYLO/TRACKS.SND, one per touch pad, looping. Call
  * samples_track() every pass with the one to play, -1 = none. */
 bool samples_have_tracks(void);
 void samples_track(int pad);
