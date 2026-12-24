@@ -1,0 +1,25 @@
+#pragma once
+#include <stdbool.h>
+
+/* Clips from the SD card (D2). Each folder in /STYLO/SAMPLES is a bank: 01.WAV ... 13.WAV,
+ * one per key, or any single .WAV, pitched across the keys. */
+
+/* Call every pass: looks for a card until one has sounds, then keeps the playing clips fed
+ * from it. False = nothing to play (no card, or it was pulled out). */
+bool samples_poll(void);
+
+const char *samples_bank(void); /* the bank's name */
+void samples_next_bank(void);
+
+/* Call every pass. A new key starts its clip. Lifting lets a one-per-key clip play out, but
+ * fades a pitched one. semitones = tune knob + octave buttons. */
+void samples_play(int key, float semitones);
+
+/* Backing tracks: /STYLO/TRACKS/01.WAV ... 05.WAV, one per touch pad, looping. Call
+ * samples_track() every pass with the one to play, -1 = none. */
+bool samples_have_tracks(void);
+void samples_track(int pad);
+
+/* The audio interrupt's side: one sample of what is playing. */
+float samples_mix(float bend, float volume, float release);
+float samples_track_mix(float volume);

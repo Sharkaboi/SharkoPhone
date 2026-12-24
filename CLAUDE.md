@@ -149,7 +149,16 @@ record/loop, presets.
   - The baseline filter must look rarely (0x32 = 0xFF), or a slow finger counts as drift.
   - `audio.c` is compiled with -O2 even in the debug build: everything on takes ≤ ~3,900 of
     9,375 cycles.
-- **Next:** v3 microSD samples.
+- **v3 (sounds) ✅** `sd/` (own SPI card driver, SDK FatFs, read-only) + `samples/`: banks and
+  backing tracks streamed from the card. Card layout: D2.
+  - MODE = tones ↔ card sounds, SOUND = next bank. A bank is one clip per key, or one clip
+    pitched across the keys.
+  - Pads default to **tracks**: tap = start, tap again = stop. No tracks on the card → chords.
+  - No card, or pulled out while playing → tones; it is picked up again within ~1 s.
+  - Reads ~1 MB/s at 12 MHz. Scripted test: 12 banks × 13 keys over a track, no late data, audio
+    interrupt ≤ ~2,200 of 9,375 cycles, loop point exact. Tried by hand.
+  - The stack is 2 KB: FatFs objects and buffers must be `static` (LEARNING #44).
+- **Next:** USB on `J11`, menu setting **USB: synth / copy** (D24); then the GIF screensaver.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -276,13 +285,13 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 ✅ synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
 - v2b ✅ backing pads: MPR121 touch row; hold a pad = backing under the stylus (D10)
-- v3 microSD samples (FatFs + SPI driver) and GIF screensaver
+- v3 microSD samples ✅ (FatFs + SPI driver) and GIF screensaver
 - v4 build: OpenSCAD enclosure 180 × 140 × 45 mm (D25), nickel key plate, stylus cable
   (D26), two-colour legends (D27), speaker stage, LED light pipe with PWM dimming,
   openings for both USB-C ports
 - v5 USB on `J11` (D24): one cable for power and sound both ways: the PC hears and records
-  the synth, and PC sound plays through our speaker; then the SD card as a USB drive; MIDI
-  later
+  the synth, and PC sound plays through our speaker; or, chosen in the menu, the SD card as
+  a USB drive; MIDI later
 
 ## Firmware shape
 - Setup once, then `while (1) { read inputs → decide → update outputs }`.

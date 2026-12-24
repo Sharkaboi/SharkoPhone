@@ -27,13 +27,16 @@ SD card (FAT32)
     │   └── <bank name>/      one folder = one bank; the Sound button cycles banks
     │       ├── 01.WAV … 13.WAV   one clip per key, each at its own speed (soundboard)
     │       └── any.WAV           or a single file, pitched across the 13 keys
+    ├── TRACKS/
+    │   └── 01.WAV … 05.WAV   one looping backing track per touch pad (D10)
     └── SCREENSAVER/
         └── *.GIF             looped, shrunk to 128×64 black & white
 ```
 - WAV: PCM 8/16-bit, mono or stereo, any sample rate, any length. Clips are streamed from
   the card rather than loaded into RAM, so length is unlimited.
-- The SD-over-SPI driver isn't in the installed SDK: about 150 lines to write, or fetch
-  NXP's `sdmmc` component. Decided at v3.
+- The SD-over-SPI driver isn't in the installed SDK, so `firmware/sd/` is our own; the SDK's
+  FatFs sits on top, read-only. ~1 MB/s at 12 MHz, enough for two clips and a track at once.
+- Not in the repo: sounds from sample packs stay on the card and in `private/`.
 
 **D3 Sample rate: 32 kHz, 16-bit.** The original is analog, so it has no sample rate to
 copy. 32 kHz reproduces up to 16 kHz, beyond what the speaker or most ears use. WAVs at
@@ -72,10 +75,13 @@ to match another instrument or a song. Centre = standard pitch (A4 = 440 Hz).
 them to the SD card can come later.
 
 **D10 Touch row: 5 backing pads (MPR121), stage v2b.** Hold a pad and it plays under the
-stylus melody; release stops it. Two modes, chosen in the menu:
+stylus melody; release stops it. Three modes, chosen in the menu:
 - **Chords:** C, Dm, F, G, Am, one per pad, as a drone, bass line, arpeggio or stabs. A new
   pad changes the chord without losing the beat.
-- **Loops:** five fixed patterns in C. Drum loops from the SD card later.
+- **Loops:** five fixed patterns in C.
+- **Tracks** (the default): a looping WAV per pad from the SD card. Tap = start, tap again =
+  stop, tap another = switch, so the hand stays free. No tracks on the card → chords. They
+  skip the filter and echo, which are for the melody.
 
 Patterns are fixed, not recorded (D8 stands); tempo and pad level are in the menu. The pads
 sit between the stylus tray and the keys, equal-width like function keys: nickel offcuts
@@ -139,8 +145,11 @@ Android (the gadget stays standalone):
   Windows, no driver. PC level must be scaled down (1/8 of full scale at most) for the 1 W
   speaker. To merge: the example runs at 48 kHz, 144 MHz and PLL0; ours at 32 kHz, 150 MHz
   and PLL1.
-- SD card as a USB drive next (the RAM-disk example needs adapting); the instrument
-  pauses its own SD use while mounted.
+- SD card as a USB drive, chosen in the menu, **USB: synth / copy**. Synth = USB sound in and
+  out, and only the instrument uses the card. Copy = the card is a read-write drive on the
+  computer and the instrument leaves it alone: two writers would corrupt the file system.
+  Tested on the bench (2026-12-24) as a separate firmware from the SDK's
+  `usb_device_msc_ramdisk`: Windows writes 785 KB/s, reads 1,100 KB/s, 89 files identical.
 - MIDI later: no ready class in this SDK, more work.
 - Power can come from either port: each feeds the 5 V rail through its own diode.
 **Never drive headphones from a PAM8403.**

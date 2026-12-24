@@ -262,6 +262,12 @@ things work; this file is the how.
 - Hands off the wires and the tile's back while testing; reset with nothing near the pads, so
   the board learns the untouched level.
 
+## SD module
+- Names are printed on the back. Back towards you, card slot left, top to bottom: `3V3`, `CS`,
+  `MOSI`, `CLK`, `MISO`, `GND`. To `P1_3`, `P1_0`, `P1_1`, `P1_2`; power from the digital strips.
+- Cards must be FAT32. Windows formats some small cards as NTFS: the board then answers but
+  finds no files.
+
 ## Panel-part leads
 - Cut an M-M jumper in half: male ends plug into the board's female headers and the
   breadboard. The final carrier will use female sockets for panel leads.

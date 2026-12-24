@@ -363,3 +363,30 @@ as drift. Looking every few milliseconds, it saw a slowly approaching finger as 
 tiny drifts and moved the baseline along with it: pressed hard, yet "untouched". Looking once
 a second, the same finger is always a big step. The trigger level then sits between a finger
 hovering above (≤ 14 counts) and a light press (~30).
+
+## 42. An SD card
+A card is a chip with its own small computer. Over SPI (four wires: select, clock, data out,
+data in) we send 6-byte commands and it answers: "wake up", "how big are you", "read block
+N". It only knows numbered blocks of 512 bytes. Files are a convention on top: FAT32 keeps a
+table saying which blocks belong to which file, and the FatFs library reads that table for
+us. SPI swaps a byte in both directions on every 8 clocks, so to receive we must send
+something (0xFF).
+
+Two traps. The SDK's transfer function can report "done" with its last bytes still on their
+way when the audio interrupt cuts in, and then silently skips the next transfer; our own loop
+counts the bytes that came back. And its default settings pause around every byte: without
+the pauses, at 12 MHz instead of 6, reading went from 260 to 1,000 KB/s.
+
+## 43. Playing a clip while reading it
+A clip is too big for RAM, so it is streamed. The main loop reads 2 KB at a time into a ring,
+the audio interrupt takes samples out of the other side at a steady pace, and the ring (0.2 s)
+hides the uneven moments of the card. If the reader ever overtakes the writer you hear a gap:
+that is what the counters in our tests looked for. Playing a clip faster makes it higher:
+stepping 2 samples at a time is an octave up. Most steps land between two samples, so the two
+neighbours are blended.
+
+## 44. A stack that runs out
+Local variables live on the stack, and ours is 2 KB. A folder listing with a few 500-byte
+locals, calling itself for each subfolder, ran over the end into other variables and the board
+froze without a message. Big buffers are `static` here: they get a fixed place, and the linker
+says at build time if they don't fit.

@@ -1,5 +1,6 @@
 #include "backing.h"
 #include "audio/audio.h"
+#include "samples/samples.h"
 #include "touch/touch.h"
 #include "fsl_common.h"
 #include <math.h>
@@ -61,8 +62,21 @@ void backing_update(unsigned held)
     }
     was = held;
 
+    static int track = -1;
+    int style        = mode == PADS_TRACKS ? PADS_DRONE : mode;
+    if (mode == PADS_TRACKS && samples_have_tracks())
+    {
+        track = !pressed ? track : pad == track ? -1 : pad;
+        held  = 0U; /* no chords */
+    }
+    else
+    {
+        track = -1;
+    }
+    samples_track(track);
+
     const int8_t *note = mode == PADS_LOOPS ? LOOP[pad].note : CHORD[pad];
-    char sign          = (mode == PADS_LOOPS ? LOOP[pad].bar : STYLE[mode])[step];
+    char sign          = (mode == PADS_LOOPS ? LOOP[pad].bar : STYLE[style])[step];
     now                = !held ? '.' : sign != '-' ? sign : now;
     for (int i = 0; i < 3; i++)
     {

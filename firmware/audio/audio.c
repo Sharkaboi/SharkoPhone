@@ -1,6 +1,7 @@
 /* The rest of the debug build is unoptimised for easy stepping; this file has a deadline. */
 #pragma GCC optimize("O2")
 #include "audio.h"
+#include "samples/samples.h"
 #include "fsl_sai.h"
 #include "fsl_port.h"
 #include <math.h>
@@ -274,6 +275,7 @@ static int16_t next_sample(void)
         }
         s += w * voice[i].level * drive;
     }
+    s += samples_mix(bend, volume, release) * drive;
 
     /* State-variable filter, solved so it stays stable at any cutoff (A. Simper's
      * "trapezoidal" form). v2 is the low-pass output. */
@@ -294,6 +296,7 @@ static int16_t next_sample(void)
     echo[at]   = (int16_t)MAX(MIN((s + ECHO_REPEAT * tail) * 8.0f, 32767.0f), -32768.0f);
     at         = (at + 1) % ECHO_LEN;
     s += echo_mix * tail;
+    s += samples_track_mix(volume * backing_level); /* past the filter and echo: those are for the melody */
     return (int16_t)MAX(MIN(s, LEVEL_MAX), -LEVEL_MAX); /* two overlapping notes stay under the cap */
 }
 

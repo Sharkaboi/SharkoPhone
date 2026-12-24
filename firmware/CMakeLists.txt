@@ -29,8 +29,14 @@ mcux_add_source(
             menu/menu.c
             touch/touch.c
             backing/backing.c
+            sd/sd.c
+            samples/samples.c
             led/led.c
 )
+# FatFs reads the SD card's file system. Its settings are in sd/ffconf.h.
+mcux_add_source(BASE_PATH ${SdkRootDirPath}/middleware/fatfs/source SOURCES ff.c ffunicode.c)
+mcux_add_include(BASE_PATH ${SdkRootDirPath}/middleware/fatfs/source INCLUDES .)
+mcux_add_include(INCLUDES sd)
 # Give up on a stuck I2C bus (bad wiring) instead of waiting forever.
 mcux_add_configuration(CC "-DI2C_RETRY_TIMES=10000U")
 mcux_convert_binary(BINARY ${APPLICATION_BINARY_DIR}/${MCUX_SDK_PROJECT_NAME}.bin)

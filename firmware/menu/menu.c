@@ -4,7 +4,7 @@
 #include "fsl_common.h"
 #include <stdio.h>
 
-static const char *const PAD_MODE[] = {"drone", "bass", "arp", "stabs", "loops"};
+static const char *const PAD_MODE[] = {"drone", "bass", "arp", "stabs", "loops", "tracks"};
 
 static struct
 {
@@ -20,7 +20,7 @@ static struct
     {"Vib speed", "Hz", 7, 1, 15, 1, audio_vibrato_speed},
     {"Echo", "%", 0, 0, 100, 5, audio_echo},
     {"Echo time", "ms", 300, 40, ECHO_MAX_MS, 20, audio_echo_time},
-    {"Pads", "", PADS_DRONE, 0, PADS_MODES - 1, 1, backing_mode, PAD_MODE},
+    {"Pads", "", PADS_TRACKS, 0, PADS_MODES - 1, 1, backing_mode, PAD_MODE},
     {"Pad level", "%", 60, 0, 100, 5, audio_backing_level},
     {"Tempo", "", 110, 60, 180, 5, backing_tempo},
 };

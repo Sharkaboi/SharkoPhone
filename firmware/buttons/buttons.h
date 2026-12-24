@@ -7,6 +7,7 @@
 #define BTN_SOUND    (1U << 2) /* P3_18 */
 #define BTN_DEMO     (1U << 3) /* P0_20: SW2 on the FRDM itself */
 #define BTN_PUSH     (1U << 4) /* P0_22: pushing the encoder */
+#define BTN_MODE     (1U << 5) /* P2_7 */
 
 void buttons_init(void);
 

@@ -13,6 +13,7 @@
 #include "menu/menu.h"
 #include "touch/touch.h"
 #include "backing/backing.h"
+#include "samples/samples.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -59,11 +60,8 @@ static float semitones(float pos)
 
 static const char *const WAVE[] = {"square", "saw", "triangle", "sine"};
 
-static void draw(const char *name, int wave)
+static void draw(const char *name, const char *title)
 {
-    char title[17];
-    snprintf(title, sizeof title, "v2  %s", WAVE[wave]);
-
     oled_clear();
     oled_text(0, 0, 1, title);
     oled_text((OLED_W - 24 * (int)strlen(name)) / 2, 20, 3, name); /* centred, 24 px/char */
@@ -93,7 +91,9 @@ int main(void)
     encoder_init();
     menu_init();
 
-    int shown = -1, shown_octave = 0, octave = 0, shown_wave = 0, wave = WAVE_SQUARE;
+    int shown = -1, shown_octave = 0, octave = 0, wave = WAVE_SQUARE;
+    const char *shown_title = NULL;
+    bool sampling = false;
     float vol = 0.0f, tune = 0.5f, cut = 1.0f, vib = 0.0f;
     while (1)
     {
@@ -108,7 +108,17 @@ int main(void)
         {
             octave = MIN(octave + 1, 2);
         }
-        if (pressed & BTN_SOUND)
+        if (pressed & BTN_MODE)
+        {
+            sampling = !sampling;
+        }
+        bool clips = samples_poll() && sampling; /* without a card: tones (D2) */
+        if (pressed & BTN_SOUND && clips)
+        {
+            samples_next_bank();
+            shown = -1;
+        }
+        else if (pressed & BTN_SOUND)
         {
             wave = (wave + 1) % WAVES;
             audio_wave(wave);
@@ -128,21 +138,22 @@ int main(void)
         audio_vibrato(knob(ADC_VIBRATO, &vib));
         /* Each key in each octave is its own note: changing either starts a new one, while
          * the tune knob only bends the held note. */
-        audio_play(key ? key + 13 * (octave + 2) : 0, hz);
+        audio_play(key && !clips ? key + 13 * (octave + 2) : 0, hz);
+        samples_play(clips ? key : 0, st + 12.0f * octave);
+        const char *title = clips ? samples_bank() : sampling ? "no SD sounds" : WAVE[wave];
 
         /* Only on a change: every screen update is a 1 KB I2C burst, whose current pulses
          * leak into the audio through the shared ground (heard as crackle). */
-        if (key != shown || octave != shown_octave || wave != shown_wave || menu_changed)
+        if (key != shown || octave != shown_octave || title != shown_title || menu_changed)
         {
             char name[5];
             shown        = key;
             shown_octave = octave;
-            shown_wave   = wave;
+            shown_title  = title;
             note_name(name, key, octave);
-            draw(name, wave);
+            draw(name, title);
             led_note(key);
-            PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\tcut %d\tvib %d\t%s\r\n", name, (int)hz, adc,
-                   (int)(vol * 4095.0f), (int)(st * 100.0f), (int)(cut * 4095.0f), (int)(vib * 4095.0f), menu_line());
+            PRINTF("%s\t%s\tadc %u\r\n", name, title, adc); /* short: 0.09 ms a letter, while clips stream */
         }
         static unsigned pass, held;
         if (pads && ++pass % 10 == 0) /* about 100 times a second */
