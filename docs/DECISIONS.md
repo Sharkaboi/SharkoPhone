@@ -125,6 +125,9 @@ Android (the gadget stays standalone):
 - Sound card first (SDK example `usb_device_audio_generator`): the computer hears the
   synth's own output. Speaker toggle off, listen in the computer's headphones, record in
   any app (matches D8). Monitoring delay depends on the computer (~5–30 ms typical).
+- One cable for everything, in `J11`: power, PC sound out through our speaker, and our
+  sound into the PC, as one USB device like a headset. Starting point: the SDK's
+  `usb_device_composite_hid_audio_unified`. `J10` is then only for flashing.
 - USB speaker tested on the bench (2026-12-24): the SDK's `usb_device_audio_speaker`, with
   its codec code removed and SAI1 as I2S master, plays PC audio cleanly through our DAC on
   Windows, no driver. PC level must be scaled down (1/8 of full scale at most) for the 1 W
