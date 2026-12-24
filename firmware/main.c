@@ -86,7 +86,7 @@ int main(void)
     audio_init();
 
     int shown = -1, shown_octave = 0, octave = 0, shown_wave = 0, wave = WAVE_SQUARE;
-    float vol = 0.0f, tune = 0.5f;
+    float vol = 0.0f, tune = 0.5f, cut = 1.0f;
     while (1)
     {
         uint16_t adc;
@@ -109,6 +109,7 @@ int main(void)
         float st = semitones(knob(ADC_TUNE, &tune));
         float hz = key_hz(key, st + 12.0f * octave);
         audio_volume(knob(ADC_VOLUME, &vol));
+        audio_cutoff(knob(ADC_CUTOFF, &cut));
         /* Each key in each octave is its own note: changing either starts a new one, while
          * the tune knob only bends the held note. */
         audio_play(key ? key + 13 * (octave + 2) : 0, hz);
@@ -124,8 +125,8 @@ int main(void)
             note_name(name, key, octave);
             draw(name, wave, adc, hz);
             led_note(key);
-            PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\r\n", name, (int)hz, adc,
-                   (int)(vol * 4095.0f), (int)(st * 100.0f));
+            PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\tcut %d\r\n", name, (int)hz, adc,
+                   (int)(vol * 4095.0f), (int)(st * 100.0f), (int)(cut * 4095.0f));
         }
         oled_poll();                                /* the screen, a piece at a time */
         SDK_DelayAtLeastUs(1000U, SystemCoreClock); /* read 1000 times a second */

@@ -15,3 +15,6 @@ void audio_volume(float knob);
 
 enum { WAVE_SQUARE, WAVE_SAW, WAVE_TRIANGLE, WAVE_SINE, WAVES };
 void audio_wave(int w);
+
+/* Low-pass cutoff from the knob's position: 0 = dark (60 Hz) ... 1 = open (15 kHz). */
+void audio_cutoff(float knob);

@@ -33,6 +33,9 @@ static struct
 } voice[2];
 static int current; /* the voice playing the held note */
 
+/* Filter coefficients, set from the cutoff knob (audio_cutoff). Start fully open. */
+static volatile float fa1 = 1.0f, fa2, fa3;
+
 void audio_init(void)
 {
     sai_transceiver_t cfg;
@@ -110,6 +113,19 @@ void audio_wave(int w)
     wave = w;
 }
 
+/* D6: low-pass filter. Above the cutoff, harmonics are turned down: knob down = dark and
+ * muffled, up = bright. The knob is exponential (60 Hz … 15 kHz) because pitch is: each
+ * equal turn moves the cutoff by the same musical interval (LEARNING #37). */
+void audio_cutoff(float knob)
+{
+    float g  = tanf(3.14159265f * 60.0f * powf(250.0f, knob) / AUDIO_RATE);
+    float k  = 1.41421356f; /* 1/Q with Q = 0.707: no resonant peak (resonance: menu) */
+    float a1 = 1.0f / (1.0f + g * (g + k));
+    fa1      = a1;
+    fa2      = g * a1;
+    fa3      = g * g * a1;
+}
+
 /* PolyBLEP: a square or saw jumps from top to bottom in no time, and that sharp edge holds
  * tones far above half the sample rate (16 kHz). Those fold back down as false, out-of-tune
  * tones. Rounding the jump off over the sample on each side removes most of them
@@ -152,9 +168,10 @@ static float osc(uint32_t phase, uint32_t inc)
     }
 }
 
-/* One sample: both voices, each its wave times its envelope level. */
+/* One sample: both voices, each its wave times its envelope level, then the filter. */
 static int16_t next_sample(void)
 {
+    static float ic1, ic2; /* the filter's memory: like the charge on its two capacitors */
     float s = 0.0f;
 
     for (int i = 0; i < 2; i++)
@@ -164,6 +181,13 @@ static int16_t next_sample(void)
         voice[i].phase += voice[i].step;
         s += osc(voice[i].phase, voice[i].step) * voice[i].level;
     }
+
+    /* State-variable filter, solved so it stays stable at any cutoff (A. Simper's
+     * "trapezoidal" form). v2 is the low-pass output. */
+    float v3 = s - ic2, v1 = fa1 * ic1 + fa2 * v3, v2 = ic2 + fa2 * ic1 + fa3 * v3;
+    ic1 = 2.0f * v1 - ic1;
+    ic2 = 2.0f * v2 - ic2;
+    s   = v2;
     return (int16_t)MAX(MIN(s, LEVEL_MAX), -LEVEL_MAX); /* two overlapping notes stay under the cap */
 }
 
