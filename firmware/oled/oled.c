@@ -86,17 +86,16 @@ void oled_text(int x, int y, int scale, const char *s)
     }
 }
 
-#define CHUNK 64 /* bytes per piece: ~1.5 ms at 400 kHz */
-static int sent = -1; /* bytes of the queued frame sent so far; -1 = nothing queued */
+static int piece = -1; /* next one to send: 0 = "a whole screen follows", 1..8 = a band each; -1 = nothing queued */
 
 void oled_show(void)
 {
-    sent = 0;
+    piece = 0;
 }
 
 bool oled_busy(void)
 {
-    return sent >= 0;
+    return piece >= 0;
 }
 
 uint8_t *oled_frame(void)
@@ -104,7 +103,7 @@ uint8_t *oled_frame(void)
     return frame[0];
 }
 
-/* The whole frame takes ~25 ms to send; in pieces, the main loop never waits that long.
+/* The whole frame takes ~25 ms, a band 3 ms, in the background: here we only start the next one.
  * A failed write means the bus or the panel got upset: free the bus, then keep setting
  * the panel up until it answers, and resend the frame. Without the setup, data still
  * lands but the panel can stay dark. */
@@ -112,24 +111,35 @@ void oled_poll(void)
 {
     static const uint8_t whole_screen[] = {0x21, 0, OLED_W - 1, 0x22, 0, OLED_H / 8 - 1};
 
-    if (sent < 0)
+    if (piece < 0 || i2c_busy())
     {
         return;
     }
-    if (!ready && !oled_init())
-    {
-        i2c_recover();
-        return;
-    }
-    bool ok = (sent > 0 || i2c_write(ADDR, CMD, whole_screen, sizeof whole_screen)) &&
-              i2c_write(ADDR, DATA, &frame[0][0] + sent, CHUNK);
-    if (!ok)
+    if (i2c_failed())
     {
         PRINTF("I2C write failed: recovering\r\n");
         i2c_recover();
         ready = false;
-        sent  = 0;
-        return;
     }
-    sent = sent + CHUNK < (int)sizeof frame ? sent + CHUNK : -1;
+    if (!ready)
+    {
+        piece = 0;
+        if (!oled_init())
+        {
+            i2c_recover();
+            return;
+        }
+    }
+    if (piece > OLED_H / 8) /* the last band has arrived */
+    {
+        piece = -1;
+    }
+    else if (piece++ == 0)
+    {
+        i2c_send(ADDR, CMD, whole_screen, sizeof whole_screen);
+    }
+    else
+    {
+        i2c_send(ADDR, DATA, frame[piece - 2], OLED_W);
+    }
 }

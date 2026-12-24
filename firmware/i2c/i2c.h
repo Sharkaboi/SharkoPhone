@@ -12,6 +12,12 @@ bool i2c_write(uint8_t addr, uint8_t prefix, const uint8_t *data, size_t len);
 /* Read len bytes starting at a device's register reg. */
 bool i2c_read(uint8_t addr, uint8_t reg, uint8_t *data, size_t len);
 
+/* The same, but in the background: returns at once. The bytes must stay put until i2c_busy() is
+ * false; then i2c_failed() tells how it went. Nothing else may use the bus meanwhile. */
+void i2c_send(uint8_t addr, uint8_t prefix, const uint8_t *data, size_t len);
+bool i2c_busy(void);
+bool i2c_failed(void);
+
 /* Print every address that answers (a wiring check). */
 void i2c_scan(void);
 

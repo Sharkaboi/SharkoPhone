@@ -263,7 +263,8 @@ volume knob (up to 3.3 V), the stylus pin got that charge dumped onto it. With n
 only 100 kΩ drains it, so the reading rose with the knob: lifts at volume 2800–4060 read
 as C4 (231–286). Fix: read the stylus twice, 50 µs apart. The first read takes the dump,
 100 kΩ drains it within microseconds, and the second read is real: 43 lifts, idle ≤ 178.
-A key (≤ 3.25 kΩ) or a 100 nF capacitor holds the pin too firmly to care.
+A key (≤ 3.25 kΩ) or a 100 nF capacitor holds the pin too firmly to care. Now the dump is the last
+reading of each millisecond (#49), so there is a whole 1 ms to drain it.
 
 ## 31. A lookup table needs blending
 The tone comes from a 256-entry table of one sine cycle. At 440 Hz each sample advances
@@ -426,3 +427,17 @@ it, but needs 22 s for a 6 MB GIF. A PC needs a third of a second, once, and sto
 bytes that the panel wants. Same idea as a sine table: compute ahead, look up later. MP4 or WebP
 files are smaller still, but the smaller the file, the more work to unpack it, and here space is
 free (4 GB card, 1 KB a picture) while computing isn't.
+
+## 49. Don't wait, get called
+Sending a screen takes 25 ms because the wire is slow, not because it is work: the processor put a
+byte in, then stared at the hardware until the next one fitted. Everything else in the loop (keys,
+buttons, card) waited too, so keys took up to 50 ms and short button taps were missed. An interrupt turns
+it around: hand over the data, do other things, and the hardware calls when it needs more. Cost of a
+whole screen: 1 % of the processor instead of all of it.
+
+The other half: things that must happen on time don't belong in a loop whose length varies. The
+stylus, knobs and buttons are now read by a timer, exactly once a millisecond. The loop only asks what
+they found. Priorities decide who may interrupt whom: sound first, then inputs and screen, then USB.
+
+What can go wrong: a jammed wire means the call never comes. So the loop also looks at the clock, and
+after 20 ms without an answer it resets the bus.

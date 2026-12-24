@@ -15,4 +15,4 @@ void oled_text(int x, int y, int scale, const char *s); /* 8x8 font, each pixel 
 uint8_t *oled_frame(void);                                /* that memory, to fill with a ready-made screen */
 void oled_show(void);                                     /* queue the frame to send */
 bool oled_busy(void);                                     /* still sending */
-void oled_poll(void); /* call every pass: sends the next ~1.5 ms piece of a queued frame */
+void oled_poll(void); /* call every pass: starts the next piece of a queued frame */

@@ -19,15 +19,13 @@ void encoder_init(void)
     PORT_SetPinConfig(PORT3, 14U, &pull_up);
     GPIO_PinInit(GPIO0, 23U, &input);
     GPIO_PinInit(GPIO3, 14U, &input);
-    SysTick_Config(SystemCoreClock / 1000U); /* look 1000 times a second */
-    NVIC_SetPriority(SysTick_IRQn, 2U);      /* after the audio (0), before USB (3): that can take 40 ms */
 }
 
 /* Two switches, a quarter cycle apart, open and close once per click; which one moves first
  * tells the direction (LEARNING #39). Each step to a neighbouring state counts a quarter
  * turn; a bouncing contact steps back and forth and cancels itself out. Between clicks both
  * switches rest open (3): there a click is counted and leftovers are dropped. */
-void SysTick_Handler(void)
+void encoder_tick(void)
 {
     static const int8_t QUARTER[4][4] = {{0, -1, 1, 0}, {1, 0, 0, -1}, {-1, 0, 0, 1}, {0, 1, -1, 0}}; /* [was][now] */
     static uint32_t was = 3U;

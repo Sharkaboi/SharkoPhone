@@ -5,3 +5,4 @@ void encoder_init(void);
 
 /* Clicks turned since the last call: clockwise positive. */
 int encoder_turned(void);
+void encoder_tick(void); /* called every ms */

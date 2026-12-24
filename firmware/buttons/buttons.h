@@ -12,6 +12,5 @@
 
 void buttons_init(void);
 
-/* Call every pass (1 ms). Returns the buttons pressed since the last call, once each
- * press has held steady for 20 ms. */
-unsigned buttons_pressed(void);
+unsigned buttons_pressed(void); /* since the last call */
+void buttons_tick(void);        /* called every ms */

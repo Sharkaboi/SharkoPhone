@@ -152,6 +152,12 @@ void samples_stop(void)
     ready = voice[0].playing = voice[1].playing = voice[TRACK].playing = false;
 }
 
+/* How long a voice can play on without the card, in output samples. */
+static float lasts(int i)
+{
+    return (voice[i].wrote - voice[i].read) / voice[i].step;
+}
+
 bool samples_poll(void)
 {
     static int wait;
@@ -170,13 +176,17 @@ bool samples_poll(void)
             open_wav(&track[i], path);
         }
     }
-    for (int n = 0; n < 2 * VOICES && ready; n++) /* each voice twice: high notes eat the clip fast */
+    int hungry = -1; /* one piece a pass, for the voice that runs dry first */
+    for (int i = 0; i < VOICES; i++)
     {
-        int i = n % VOICES;
-        if (voice[i].playing && voice[i].left && !feed(i))
+        if (voice[i].playing && voice[i].left && (hungry < 0 || lasts(i) < lasts(hungry)))
         {
-            samples_stop();
+            hungry = i;
         }
+    }
+    if (ready && hungry >= 0 && !feed(hungry))
+    {
+        samples_stop();
     }
     return ready;
 }

@@ -1,12 +1,12 @@
 #include "board.h"
 #include "app.h"
 #include "fsl_debug_console.h"
-#include "adc/adc.h"
 #include "keys/keys.h"
 #include "i2c/i2c.h"
 #include "oled/oled.h"
 #include "audio/audio.h"
 #include "buttons/buttons.h"
+#include "inputs/inputs.h"
 #include "demo/demo.h"
 #include "led/led.h"
 #include "encoder/encoder.h"
@@ -42,14 +42,6 @@ static float key_hz(int key, float tune)
     return key ? 261.63f * powf(2.0f, (key - 1 + tune) / 12.0f) : 0.0f;
 }
 
-/* Knob position 0..1, smoothed over ~80 ms: a turning wiper skips along its track, and
- * each skip read raw would be a jump (a click in loudness, a blip in pitch). */
-static float knob(uint32_t channel, float *smoothed)
-{
-    *smoothed += (adc_read(channel) / 4095.0f - *smoothed) / 80.0f; /* 80 passes of 1 ms */
-    return *smoothed;
-}
-
 /* D7: ±1 semitone. The middle 5 % is standard pitch (A4 = 440 Hz): no hand can park a
  * knob on exactly half. Past it the pitch rises from 0, never jumps: a knob resting on a
  * jump would flip between two pitches, heard as a second note. */
@@ -74,8 +66,6 @@ static void draw(const char *name, const char *title)
 int main(void)
 {
     BOARD_InitHardware();
-    adc_init();
-    buttons_init();
     led_init();
     i2c_init();
     i2c_recover(); /* a reset mid-transfer (SW1, flashing) leaves the OLED holding SDA */
@@ -90,17 +80,15 @@ int main(void)
     bool pads = touch_init();
     PRINTF("Touch board: %s\r\n", pads ? "found" : "none");
     audio_init();
-    encoder_init();
+    inputs_init();
     menu_init();
 
     int shown = -1, shown_octave = 0, octave = 0, wave = WAVE_SQUARE;
     const char *shown_title = NULL;
     bool sampling = false;
-    float vol = 0.0f, tune = 0.5f, cut = 1.0f, vib = 0.0f;
     while (1)
     {
-        uint16_t adc;
-        int key          = keys_read(&adc);
+        int key          = keys_read();
         unsigned pressed = buttons_pressed();
         if (pressed & BTN_OCT_DOWN)
         {
@@ -128,6 +116,7 @@ int main(void)
         if (pressed & BTN_DEMO)
         {
             demo_play();
+            buttons_pressed(); /* forget what was pressed meanwhile */
             audio_wave(wave);
         }
 
@@ -138,11 +127,11 @@ int main(void)
             shown = -1;
         }
 
-        float st = semitones(knob(ADC_TUNE, &tune));
+        float st = semitones(knob(KNOB_TUNE));
         float hz = key_hz(key, st + 12.0f * octave);
-        audio_volume(knob(ADC_VOLUME, &vol));
-        audio_cutoff(knob(ADC_CUTOFF, &cut));
-        audio_vibrato(knob(ADC_VIBRATO, &vib));
+        audio_volume(knob(KNOB_VOLUME));
+        audio_cutoff(knob(KNOB_CUTOFF));
+        audio_vibrato(knob(KNOB_VIBRATO));
         /* Each key in each octave is its own note: changing either starts a new one, while
          * the tune knob only bends the held note. */
         audio_play(key && !clips ? key + 13 * (octave + 2) : 0, hz);
@@ -167,16 +156,16 @@ int main(void)
                 draw(name, title);
             }
             led_note(key);
-            PRINTF("%s\t%s\tadc %u\r\n", name, title, adc); /* short: 0.09 ms a letter, while clips stream */
         }
         static unsigned pass, held;
-        if (pads && ++pass % 10 == 0) /* about 100 times a second */
+        if (pads && ++pass >= 10 && !i2c_busy()) /* about 100 times a second */
         {
+            pass = 0;
             held = touch_read();
         }
         backing_update(held);
         oled_poll();                                /* the screen, a piece at a time */
         screensaver_poll(!usb_copying());
-        SDK_DelayAtLeastUs(1000U, SystemCoreClock); /* read 1000 times a second */
+        inputs_wait();
     }
 }

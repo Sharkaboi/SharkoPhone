@@ -3,5 +3,5 @@
 
 #define KEY_NONE 0 /* keys are 1..13 = C4..C5 */
 
-/* Debounced key under the stylus. Also returns the raw ADC value via *adc. */
-int keys_read(uint16_t *adc);
+int keys_read(void);          /* the key under the stylus */
+void keys_tick(uint16_t adc); /* called every ms with the stylus's voltage */

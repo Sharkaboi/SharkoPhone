@@ -42,11 +42,12 @@ void buttons_init(void)
     }
 }
 
-unsigned buttons_pressed(void)
+static volatile unsigned pressed;
+
+void buttons_tick(void)
 {
     static unsigned down;     /* settled state: bit set = held */
     static uint8_t odd[COUNT]; /* ms the pin has disagreed with the settled state */
-    unsigned pressed = 0;
 
     for (unsigned i = 0; i < COUNT; i++)
     {
@@ -59,5 +60,9 @@ unsigned buttons_pressed(void)
             pressed |= now << i;
         }
     }
-    return pressed;
+}
+
+unsigned buttons_pressed(void)
+{
+    return __atomic_exchange_n(&pressed, 0U, __ATOMIC_RELAXED); /* read and clear in one go: the timer writes it too */
 }

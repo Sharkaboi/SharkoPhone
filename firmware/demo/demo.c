@@ -1,6 +1,6 @@
 #include "demo.h"
-#include "adc/adc.h"
 #include "audio/audio.h"
+#include "inputs/inputs.h"
 #include "led/led.h"
 #include "fsl_common.h"
 #include <math.h>
@@ -49,7 +49,7 @@ static void part(int wave, float from, float to, const step_t *s, int n)
         {
             float cut     = s[i].wobble ? 0.55f - 0.3f * cosf(TWO_PI * s[i].wobble * t / (4.0f * SIXTEENTH))
                                         : from + (to - from) * (done + t) / total;
-            audio_volume(adc_read(ADC_VOLUME) / 4095.0f);
+            audio_volume(knob(KNOB_VOLUME));
             audio_cutoff(cut);
             audio_vibrato(s[i].len >= 3 && !s[i].wobble ? 0.25f : 0.0f); /* long notes sing */
             audio_play(t < ms - 15 ? note : 0, 440.0f * powf(2.0f, s[i].semi / 12.0f));

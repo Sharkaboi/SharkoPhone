@@ -140,7 +140,7 @@ static bool start(void)
 DSTATUS disk_initialize(BYTE drive)
 {
     (void)drive;
-    CLOCK_SetClkDiv(kCLOCK_DivFrohfClk, 2U); /* 48 MHz / 2; SPI runs at half of that at most */
+    CLOCK_SetClkDiv(kCLOCK_DivFrohfClk, 1U); /* 48 MHz; SPI runs at half of that at most */
     CLOCK_SetClkDiv(kCLOCK_DivFlexcom3Clk, 1U);
     CLOCK_AttachClk(kFRO_HF_DIV_to_FLEXCOMM3);
     for (uint32_t pin = 0U; pin < 3U; pin++)
@@ -160,7 +160,7 @@ DSTATUS disk_initialize(BYTE drive)
     select(true);
     bool ok = start();
     select(false);
-    speed(12000000U); /* cards allow 25 MHz; this leaves margin for 20 cm jumpers */
+    speed(24000000U); /* cards allow 25 MHz */
     return ok ? 0U : STA_NOINIT;
 }
 

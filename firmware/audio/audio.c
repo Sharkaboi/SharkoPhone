@@ -7,6 +7,7 @@
 #include "fsl_sai.h"
 #include "fsl_port.h"
 #include <math.h>
+#include <string.h>
 
 /* Loudness, out of 32768 = full scale. The DAC's full scale is ~0.9 V rms and the PAM8403
  * amplifies ~16x, so the speaker gets P = V^2 / R:
@@ -47,11 +48,11 @@ static float damping = 1.41421356f;  /* 1/Q: 1.41 = no peak at the cutoff, 0.2 =
 static volatile float drive = 1.0f;  /* turns the input down as the peak grows, or it would clip */
 static volatile float sub;           /* sub-oscillator level */
 
-/* Echo: a ring of the last 0.6 s of sound (38 KB). Stored 8x louder than it plays, so quiet
- * notes keep their detail in 16 bits. */
+/* Echo: a ring of the last 0.6 s of sound (38 KB), in the chip's separate 96 KB of RAM. Stored
+ * 8x louder than it plays, so quiet notes keep their detail in 16 bits. */
 #define ECHO_LEN    (ECHO_MAX_MS * AUDIO_RATE / 1000 + 2)
 #define ECHO_REPEAT 0.45f /* each repeat is 7 dB quieter than the one before */
-static int16_t echo[ECHO_LEN];
+static int16_t *const echo = (int16_t *)0x04000000;
 static volatile float echo_mix, echo_delay; /* loudness, and distance back in samples */
 
 /* Vibrato: a slow sine that bends every note's pitch up and down (LEARNING #38). */
@@ -62,6 +63,7 @@ void audio_init(void)
 {
     sai_transceiver_t cfg;
 
+    memset(echo, 0, ECHO_LEN * sizeof *echo); /* the start-up code only clears the main RAM */
     for (int i = 0; i < 256; i++)
     {
         sine[i] = (int16_t)(32767.0f * sinf(2.0f * 3.14159265f * i / 256.0f));

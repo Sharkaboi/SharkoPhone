@@ -18,6 +18,7 @@ include(${board}/board_files.cmake)
 
 mcux_add_source(
     SOURCES main.c
+            inputs/inputs.c
             adc/adc.c
             keys/keys.c
             i2c/i2c.c
