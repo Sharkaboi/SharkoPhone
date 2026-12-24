@@ -411,3 +411,18 @@ but its speed varies from chip to chip and with warmth: ours ran 0.3 % fast, so 
 size, right to a few thousandths of a percent. The board carries one (24 MHz), needed for USB
 anyway, so the audio clock now comes from it. Measured against the computer's clock: 31,999.6
 samples a second instead of ~32,110.
+
+## 47. Greys on a screen that has none
+Each dot of our OLED is on or off. Greys are faked: a patch with half its dots lit looks half as
+bright from a distance (*dithering*). Going dot by dot, we pick black or white, whichever is
+nearer, and pass the error on to the neighbours, so that the next ones make up for it. Passing on
+all of it turned a small picture to mud. Atkinson's method, from the first Macintosh, passes on
+only 6/8: dark areas go fully black, light ones fully white, and only the middle gets dots.
+Sharpening the edges first helps as much: at 128 × 64 the outlines carry the picture.
+
+## 48. Do the work where it is cheap
+Unpacking a web GIF means building 200,000 pixels per picture to keep 8,192 dots. The board can do
+it, but needs 22 s for a 6 MB GIF. A PC needs a third of a second, once, and stores exactly the
+bytes that the panel wants. Same idea as a sine table: compute ahead, look up later. MP4 or WebP
+files are smaller still, but the smaller the file, the more work to unpack it, and here space is
+free (4 GB card, 1 KB a picture) while computing isn't.

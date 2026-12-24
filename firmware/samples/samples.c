@@ -3,12 +3,10 @@
 #include "audio/audio.h"
 #include "sd/sd.h"
 #include "touch/touch.h"
-#include "ff.h"
 #include "fsl_common.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <strings.h>
 
 #define ROOT "/STYLO/SAMPLES"
 #define KEYS 13
@@ -76,32 +74,13 @@ static bool open_wav(clip_t *c, const char *path)
     return false;
 }
 
-/* The nth entry of a kind in a folder. */
-static bool entry(const char *folder, bool want_folder, int n, FILINFO *info)
-{
-    static DIR dir;
-    bool found = false;
-    if (f_opendir(&dir, folder) != FR_OK)
-    {
-        return false;
-    }
-    while (!found && f_readdir(&dir, info) == FR_OK && info->fname[0])
-    {
-        const char *end = strrchr(info->fname, '.');
-        bool fits       = info->fattrib & AM_DIR ? want_folder : !want_folder && end && strcasecmp(end, ".wav") == 0;
-        found           = fits && n-- == 0;
-    }
-    f_closedir(&dir);
-    return found;
-}
-
 static bool open_bank(void)
 {
-    static FILINFO info; /* static: the stack is only 2 KB */
+    static FILINFO info; /* static: the stack is small */
     static char folder[280], path[560];
     int found = 0;
 
-    if (!entry(ROOT, true, bank, &info))
+    if (!sd_entry(ROOT, NULL, bank, &info))
     {
         return false;
     }
@@ -114,7 +93,7 @@ static bool open_bank(void)
         found += open_wav(&clip[i], path);
     }
     pitched = found == 0;
-    if (pitched && entry(folder, false, 0, &info))
+    if (pitched && sd_entry(folder, ".wav", 0, &info))
     {
         snprintf(path, sizeof path, "%s/%s", folder, info.fname);
         found = open_wav(&clip[0], path);
@@ -179,7 +158,7 @@ bool samples_poll(void)
     if (!ready && ++wait % 1000 == 0 && sd_mount())
     {
         static FILINFO info;
-        for (banks = 0; entry(ROOT, true, banks, &info); banks++)
+        for (banks = 0; sd_entry(ROOT, NULL, banks, &info); banks++)
         {
         }
         bank  = 0;

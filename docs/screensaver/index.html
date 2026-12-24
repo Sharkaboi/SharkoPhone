@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SharkoPhone film maker</title>
+<style>
+  :root { color-scheme: light dark; --page: light-dark(#d6dadb, #24282d); --ink: light-dark(#1b1f23, #dfe4e6);
+          --quiet: light-dark(#4d565c, #9aa5ab); --line: light-dark(#a9b1b4, #454d54); --lit: #6fe3ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 600px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 20px; }
+  h1 { margin: 0; font: 600 28px/1.2 ui-monospace, Consolas, monospace; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .quiet { color: var(--quiet); font-size: 14px; }
+
+  /* The OLED: black glass with its picture inside */
+  .glass { display: block; background: #050708; border-radius: 6px; padding: 16px; }
+  .glass canvas { display: block; width: 100%; image-rendering: pixelated; }
+  #drop { cursor: pointer; }
+  #drop.over, #drop:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #files { position: absolute; opacity: 0; pointer-events: none; }
+
+  form { display: flex; flex-wrap: wrap; gap: 8px; }
+  input[type=url] { flex: 1 1 220px; min-width: 0; }
+  input[type=url], button, .save { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line);
+                                   background: transparent; color: inherit; }
+  button, .save { cursor: pointer; white-space: nowrap; }
+  .save { background: var(--ink); border-color: var(--ink); color: var(--page); text-decoration: none; }
+  :is(input, button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #status:empty { display: none; }
+  #films { display: grid; gap: 28px; }
+  figure { margin: 0; }
+  figcaption { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+  figcaption div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+</style>
+
+<main>
+  <h1>SharkoPhone film maker</h1>
+  <p>Turns a GIF into a screensaver for the <a href="https://github.com/Sharkaboi/SharkoPhone">SharkoPhone</a>'s screen.</p>
+  <label id="drop" class="glass">
+    <canvas id="prompt" width="128" height="64"></canvas>
+    <input id="files" type="file" accept="image/gif,image/webp,image/png,image/apng" multiple aria-label="Choose GIFs">
+  </label>
+  <form id="fetch">
+    <input id="link" type="url" placeholder="Or a link: https://…/punch.gif" aria-label="Link to a GIF" required>
+    <button>Fetch</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="films"></section>
+  <p class="quiet">Save films to <code>STYLO/SCREENSAVER/FILMS</code> on the SD card. Your browser does all the work:
+    nothing is uploaded.</p>
+</main>
+
+<script>
+const W = 128, H = 64
+const FASTEST = 50 // ms: the screen can't take more than 20 pictures a second
+const $ = id => document.getElementById(id)
+const say = text => $('status').textContent = text
+
+/* Fill the screen, but cut off a third at most. Returns how bright each dot is. */
+function shrink(picture) {
+  const w = picture.displayWidth, h = picture.displayHeight
+  const wide = W / w, high = H / h
+  const scale = Math.min(Math.max(wide, high), 1.5 * Math.min(wide, high))
+  const pen = new OffscreenCanvas(W, H).getContext('2d')
+  pen.fillRect(0, 0, W, H)
+  pen.imageSmoothingQuality = 'high'
+  pen.drawImage(picture, (W - w * scale) / 2, (H - h * scale) / 2, w * scale, h * scale)
+  const { data } = pen.getImageData(0, 0, W, H)
+  return Float32Array.from({ length: W * H }, (_, i) => 0.299 * data[4 * i] + 0.587 * data[4 * i + 1] + 0.114 * data[4 * i + 2])
+}
+
+/* Grey to black and white. Stretch the contrast, sharpen, then make each dot plainly black or
+ * white and hand part of the error to its neighbours (Atkinson's method, docs/LEARNING.md #47).
+ * The result is in the OLED's own order: 8 bands of 128 bytes, each byte a strip of 8 dots,
+ * lowest bit on top. */
+function dots(grey) {
+  const sorted = grey.slice().sort(), cut = Math.floor(W * H * 0.06)
+  const dark = sorted[cut], range = Math.max(sorted[W * H - 1 - cut] - dark, 48)
+  const limit = (value, most) => Math.min(Math.max(value, 0), most)
+  const tone = grey.map((g, i) => {
+    let around = 0 // the 5 x 5 dots around it
+    for (let n = 0; n < 25; n++) {
+      around += grey[limit((i / W | 0) + (n / 5 | 0) - 2, H - 1) * W + limit(i % W + n % 5 - 2, W - 1)]
+    }
+    return limit((3 * g - 2 * around / 25 - dark) * 255 / range, 255)
+  })
+  const screen = new Uint8Array(W * H / 8)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const lit = tone[y * W + x] > 127
+      screen[(y >> 3) * W + x] |= lit << y % 8
+      const share = (tone[y * W + x] - 255 * lit) / 8
+      for (const [dx, dy] of [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) {
+        if (x + dx >= 0 && x + dx < W && y + dy < H) tone[(y + dy) * W + x + dx] += share
+      }
+    }
+  }
+  return screen
+}
+
+async function film(blob) {
+  const decoder = new ImageDecoder({ data: await blob.arrayBuffer(), type: blob.type || 'image/gif' })
+  await decoder.completed
+  await decoder.tracks.ready
+  const screens = []
+  let wait = 0
+  for (let i = 0; i < decoder.tracks.selectedTrack.frameCount; i++) {
+    const { image } = await decoder.decode({ frameIndex: i })
+    const ms = image.duration / 1000
+    wait += ms >= 20 ? ms : 100 // "as fast as you can": browsers take 0.1 s
+    if (wait >= FASTEST || !screens.length) { // too quick: skip it, and let the next one stay longer
+      screens.push({ ms: Math.min(Math.round(wait), 65535), dots: dots(shrink(image)) })
+      wait = 0
+    }
+    image.close()
+  }
+  decoder.close()
+  if (!screens.length) throw 'empty'
+  return screens
+}
+
+function draw(canvas, dots) {
+  const pen = canvas.getContext('2d')
+  pen.clearRect(0, 0, W, H)
+  pen.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--lit')
+  for (let i = 0; i < W * H; i++) {
+    if (dots[(i / W >> 3) * W + i % W] >> (i / W & 7) & 1) pen.fillRect(i % W, i / W | 0, 1, 1)
+  }
+}
+
+function play(canvas, screens, i = 0) {
+  draw(canvas, screens[i].dots)
+  if (screens.length > 1) setTimeout(play, screens[i].ms, canvas, screens, (i + 1) % screens.length)
+}
+
+async function add(blob, name) {
+  say(`Converting ${name}…`)
+  try {
+    const screens = await film(blob)
+    // A film is a list of screens, each: 2 bytes = how long it stays (ms), low one first, then the dots.
+    const file = new Blob(screens.flatMap(s => [Uint8Array.of(s.ms & 255, s.ms >> 8), s.dots]))
+    const figure = document.createElement('figure')
+    figure.innerHTML = `<div class="glass"><canvas width="${W}" height="${H}"></canvas></div>
+      <figcaption><div></div><a class="save">Download</a></figcaption>`
+    const seconds = screens.reduce((sum, s) => sum + s.ms, 0) / 1000
+    figure.querySelector('figcaption div').textContent =
+      `${name}: ${screens.length} picture${screens.length > 1 ? 's' : ''}, ${seconds.toFixed(1)} s, ${Math.ceil(file.size / 1024)} KB`
+    Object.assign(figure.querySelector('a'), { href: URL.createObjectURL(file), download: name + '.flm' })
+    $('films').prepend(figure)
+    play(figure.querySelector('canvas'), screens)
+    say('')
+  } catch {
+    say(`${name} can't be read: damaged, or not an animation that this browser knows.`)
+  }
+}
+
+const plain = name => name.replace(/\.\w+$/, '') || 'film'
+
+async function fetchLink(link) {
+  say('Fetching…')
+  try {
+    const answer = await fetch(link)
+    if (!answer.ok) throw answer
+    await add(await answer.blob(), plain(decodeURIComponent(new URL(link).pathname.split('/').pop())))
+  } catch {
+    say("That link can't be fetched. Many sites, like Pinterest, don't let other pages read their files: save the GIF, then drop it here.")
+  }
+}
+
+async function addAll(files) {
+  for (const file of files) await add(file, plain(file.name))
+}
+
+/* What was dropped or pasted. A picture copied from a web page comes as a still image plus its
+ * address: only the address leads to the animation. */
+function take(data) {
+  const files = [...data.files]
+  const page = new DOMParser().parseFromString(data.getData('text/html'), 'text/html')
+  const link = page.querySelector('img')?.src || data.getData('text/uri-list') || data.getData('text/plain').trim()
+  if (/^https?:/.test(link) && !files.some(file => file.type === 'image/gif')) fetchLink(link)
+  else if (files.length) addAll(files)
+  else say('No GIF in there.')
+}
+
+$('files').onchange = event => addAll([...event.target.files]).then(() => event.target.value = '')
+$('fetch').onsubmit = event => { event.preventDefault(); fetchLink($('link').value) }
+document.onpaste = event => {
+  if (event.target === $('link') && !event.clipboardData.files.length) return // typing a link
+  event.preventDefault()
+  take(event.clipboardData)
+}
+document.ondragover = event => { event.preventDefault(); $('drop').classList.add('over') }
+document.ondragleave = () => $('drop').classList.remove('over')
+document.ondrop = event => { event.preventDefault(); $('drop').classList.remove('over'); take(event.dataTransfer) }
+
+/* The prompt is itself drawn as dots. */
+const pen = $('prompt').getContext('2d')
+pen.fillStyle = '#fff'
+pen.font = 'bold 15px ui-monospace, Consolas, monospace'
+pen.textAlign = 'center'
+'Drop a GIF,|paste it, or|click here'.split('|').forEach((line, i) => pen.fillText(line, W / 2, 18 + 18 * i))
+const pixels = pen.getImageData(0, 0, W, H).data
+draw($('prompt'), Uint8Array.from({ length: W * H / 8 }, (_, i) =>
+  [...Array(8).keys()].reduce((strip, bit) => strip | (pixels[4 * (((i / W | 0) * 8 + bit) * W + i % W) + 3] > 127) << bit, 0)))
+
+if (!window.ImageDecoder) say('This browser can\'t take GIFs apart. Use a current Chrome, Edge or Firefox.')
+</script>

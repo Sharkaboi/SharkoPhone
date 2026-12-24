@@ -61,5 +61,12 @@ Work in progress, built stage by stage. Status and full context: [CLAUDE.md](CLA
 Board manuals and design files (UM12041, schematic, netlist): NXP's
 [FRDM-MCXN236 page](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN236).
 
+## Screensavers
+The OLED plays films: `.flm` files in `STYLO/SCREENSAVER/FILMS` on the SD card. Make them from GIFs:
+- **Web page:** open `docs/screensaver/index.html` in Chrome, Edge or Firefox. Drop, paste or link a
+  GIF, check the preview, download the film.
+- **Script:** copy `tools/films.py` to `STYLO/SCREENSAVER`, put GIFs in `GIFS` next to it, run it
+  (needs Python and `pip install pillow`).
+
 ## License
 Apache-2.0. Files from NXP's SDK keep their own BSD-3-Clause headers.

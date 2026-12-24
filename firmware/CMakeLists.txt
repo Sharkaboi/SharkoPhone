@@ -32,6 +32,7 @@ mcux_add_source(
             sd/sd.c
             samples/samples.c
             led/led.c
+            screensaver/screensaver.c
             usb/usb_mode.c
             usb/drive.c
             usb/sound.c

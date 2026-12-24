@@ -3,8 +3,12 @@
 /* Sound out to the UDA1334A DAC over I2S: 32 kHz, 16-bit, stereo.
  * BCLK = P3_16, WSEL = P3_17, DIN = P2_8. */
 #define AUDIO_RATE 32000
+#include <stdint.h>
 
 void audio_init(void);
+
+#define AUDIO_RECENT 256
+void audio_recent(int16_t sound[AUDIO_RECENT]); /* the last 16 ms played, every second sample */
 
 /* Call every pass. note identifies the key (0 = none): a new note swells in on a fresh
  * voice while the last one fades out. hz may change during a note (tune knob). */

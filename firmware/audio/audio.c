@@ -305,6 +305,18 @@ static int16_t next_sample(void)
     return (int16_t)MAX(MIN(s, 2 * LEVEL_MAX), -2 * LEVEL_MAX); /* ~0.4 W of the speaker's 1 W */
 }
 
+static int16_t recent[AUDIO_RECENT];
+static volatile uint32_t played;
+
+void audio_recent(int16_t sound[AUDIO_RECENT])
+{
+    uint32_t from = played / 2U;
+    for (uint32_t i = 0; i < AUDIO_RECENT; i++)
+    {
+        sound[i] = recent[(from + i) % AUDIO_RECENT];
+    }
+}
+
 /* Runs 16,000 times a second: refill 2 frames (left + right words) into the FIFO. */
 void SAI1_IRQHandler(void)
 {
@@ -315,6 +327,7 @@ void SAI1_IRQHandler(void)
     for (int frame = 0; frame < 2; frame++)
     {
         uint16_t s = (uint16_t)next_sample();
+        recent[played++ / 2U % AUDIO_RECENT] = (int16_t)s;
         SAI_WriteData(SAI1, 0U, s); /* left */
         SAI_WriteData(SAI1, 0U, s); /* right */
     }

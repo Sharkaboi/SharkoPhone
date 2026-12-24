@@ -20,7 +20,8 @@ Concepts: `docs/LEARNING.md`. Hands-on technique: `docs/WORKSHOP.md`.
 - **Incremental commits:** one working, tested step per commit. No Claude/AI attribution.
 - **Public repo** (github.com/Sharkaboi/SharkoPhone): no WIP, build output, SDK copies,
   machine paths or personal info. Private material goes in `private/` (git-ignored).
-- The gadget is standalone. C on the board; no PC-side tools.
+- The gadget is standalone. C on the board; no PC-side tools, except the film makers for
+  the screensaver: `tools/films.py` and the web page in `docs/screensaver/`.
 
 ## What we're building
 A 13-key stylophone on the FRDM-MCXN236. A stylus (a 3.5 mm plug tip on a silicone
@@ -45,7 +46,7 @@ record/loop, presets.
   - Holding the stylus's bare metal injects mains hum (0–700): fingers off the tip. A
     100 nF capacitor at the input is planned.
   - Command-line flashing fails while a VS Code debug session is attached.
-- **v1b ✅** `i2c/` (FC5 on `P1_16`/`P1_17`, 100 kHz, bus scan at boot) + `oled/` (SSD1306
+- **v1b ✅** `i2c/` (FC5 on `P1_16`/`P1_17`, bus scan at boot) + `oled/` (SSD1306
   driver, 1 KB frame buffer, unscii 8×8 font, text at any scale). The screen shows the
   title, the note at 3× size, and the ADC value. The scan finds 0x3c; all 13 notes show in order.
   - With the OLED on the same breadboard + rail as the ladder, top keys read ~2 % low (the
@@ -137,11 +138,10 @@ record/loop, presets.
     Gaps measured exact with the mic. Audio interrupt with everything on: ≤ ~4,400 of 9,375
     cycles.
 - **De-clutter 5 ✅** the bench runs on the power + stylus board and the audio board; the
-  breadboard is out. Encoder and all 5 buttons are wired; MODE and SCREEN aren't used
-  by the code yet.
+  breadboard is out. Encoder and all 5 buttons are wired.
   - Key step 310 (R14): all 13 keys decode, C5 included (3956–3992, boundary 3875).
   - The OLED kept dropping out: one ground jumper was broken inside (LEARNING #36). The
-    code now sets the panel up again after any failed write; I2C runs at 100 kHz.
+    code now sets the panel up again after any failed write; I2C ran at 100 kHz until v3.
   - Two pots died from soldering heat and are replaced (WORKSHOP).
 - **v2b ✅** backing pads: `touch/` (MPR121 at 0x5A) + `backing/`. Hold a pad: a chord
   (C, Dm, F, G, Am) as drone, bass, arp or stabs, or one of five loops in C; mode, level and
@@ -168,7 +168,17 @@ record/loop, presets.
   - Interrupt priorities: audio 0, encoder 2, USB 3 (a card transfer in it takes up to 40 ms).
   - Tested on Windows 11: no lost sample in 20 s each way; 89 files compared; 4 rounds of
     switching with and without ejecting; audio interrupt ≤ ~2,500 of 9,375 cycles.
-- **Next:** the GIF screensaver.
+- **v3 (screensaver) ✅** `screensaver/` (D13). SCREEN = on/off; each time on,
+  the next film (`.flm`) from the card, then a live picture of the sound (all there is without a
+  card). Touching a setting brings the normal screen back; playing doesn't.
+  - A film is a list of ready-made 1 KB screens; the board reads one in ~1 ms. Made from GIFs by
+    `tools/films.py` (a copy lives on the card) or the web page `docs/screensaver/index.html`
+    (file, paste or link; preview; download). Same result, 0.1–1 s per GIF.
+  - I2C at 400 kHz, screen sent in 16 pieces of ~1.5 ms: up to 20 pictures a second.
+  - Tested: screens match the files bit for bit, at the GIF's speed. With clips, a track, keys and
+    USB sound at once: no late audio, no gaps, no bus errors. The mic hears no added noise.
+  - Converting on the board also worked, but took 22 s for a 6 MB GIF.
+- **Next:** v4, the case.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -203,7 +213,8 @@ record/loop, presets.
   Strip the codec code.
 
 ## Board facts (FRDM-MCXN236 rev C, MCXN236VDF, Cortex-M33 150 MHz, FPU + DSP)
-- Memory: **1 MB flash, 224 KB RAM + 96 KB SRAMX**, 8 MB QSPI flash.
+- Memory: **1 MB flash, 224 KB RAM + 96 KB SRAMX** (at 0x04000000, tested, unused), 8 MB QSPI
+  flash.
 - Onboard DA7212 codec and J14/J21 audio jacks are **not fitted** → external DAC.
 - RGB LED: R=P4_18, G=P4_19, B=P4_17. Buttons: SW1 reset, SW2=P0_20, SW3=P0_6 (ISP).
   SW2 starts the demo; SW3 is spare.
@@ -295,7 +306,7 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 ✅ synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
 - v2b ✅ backing pads: MPR121 touch row; hold a pad = backing under the stylus (D10)
-- v3 microSD samples ✅ (FatFs + SPI driver); GIF screensaver open
+- v3 microSD samples ✅ (FatFs + SPI driver); screensaver ✅
 - v4 build: OpenSCAD enclosure 180 × 140 × 45 mm (D25), nickel key plate, stylus cable
   (D26), two-colour legends (D27), speaker stage, LED light pipe with PWM dimming,
   openings for both USB-C ports
@@ -307,7 +318,7 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - Setup once, then `while (1) { read inputs → decide → update outputs }`.
 - Audio is the exception: samples are produced in the SAI interrupt, never in the loop.
 - Screen updates are an audio noise source (I2C current bursts through shared ground,
-  LEARNING #27). Redraw only on change until the perfboard has star ground + decoupling.
+  LEARNING #27). On the soldered boards the mic hears no difference with the screensaver on.
   The loop never blocks longer than the audio buffer (OLED and SD in chunks).
 - I2S format mismatch is the classic "no sound" trap (I2S, 16-bit, stereo).
 - Debounce buttons and keys.
@@ -329,4 +340,5 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - `docs/LEARNING.md`, `docs/WORKSHOP.md`.
 - `docs/MCXN236-Stylophone-Wiring-Plan.md`, `docs/FRDM-MCXN236-Header-Pinout.md`.
 - `docs/MCXN236-Stylophone-BOM.csv`: parts on hand and their status.
+- `tools/films.py`, `docs/screensaver/index.html`: GIF → screensaver film.
 - `docs/enclosure/`: case concept model, renders (top, assembled, exploded), key-end section.

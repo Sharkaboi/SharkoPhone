@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* I2C bus on FlexComm 5: SDA = P1_16, SCL = P1_17, 100 kHz. */
+/* I2C bus on FlexComm 5: SDA = P1_16, SCL = P1_17, 400 kHz. */
 void i2c_init(void);
 
 /* Send `prefix` then `len` bytes to the device at `addr`. True = the device answered. */

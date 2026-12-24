@@ -14,6 +14,7 @@ static const struct
     {PORT0, GPIO0, 20U}, /* demo: SW2 on the FRDM */
     {PORT0, GPIO0, 22U}, /* encoder push */
     {PORT2, GPIO2, 7U},  /* mode */
+    {PORT1, GPIO1, 7U},  /* screen */
 };
 #define COUNT     (sizeof BTN / sizeof BTN[0])
 #define STEADY_MS 20 /* the metal contacts bounce for a few ms when pressed or released */
@@ -27,9 +28,11 @@ void buttons_init(void)
     const gpio_pin_config_t input   = {kGPIO_DigitalInput, 0U};
 
     CLOCK_EnableClock(kCLOCK_Port0);
+    CLOCK_EnableClock(kCLOCK_Port1);
     CLOCK_EnableClock(kCLOCK_Port2);
     CLOCK_EnableClock(kCLOCK_Port3);
     CLOCK_EnableClock(kCLOCK_Gpio0);
+    CLOCK_EnableClock(kCLOCK_Gpio1);
     CLOCK_EnableClock(kCLOCK_Gpio2);
     CLOCK_EnableClock(kCLOCK_Gpio3);
     for (unsigned i = 0; i < COUNT; i++)

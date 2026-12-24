@@ -15,6 +15,7 @@
 #include "backing/backing.h"
 #include "samples/samples.h"
 #include "usb/usb_mode.h"
+#include "screensaver/screensaver.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -131,6 +132,11 @@ int main(void)
         }
 
         bool menu_changed = menu_update(encoder_turned(), pressed & BTN_PUSH);
+        if (pressed & BTN_SCREEN)
+        {
+            screensaver_toggle(!usb_copying());
+            shown = -1;
+        }
 
         float st = semitones(knob(ADC_TUNE, &tune));
         float hz = key_hz(key, st + 12.0f * octave);
@@ -147,12 +153,19 @@ int main(void)
          * leak into the audio through the shared ground (heard as crackle). */
         if (key != shown || octave != shown_octave || title != shown_title || menu_changed)
         {
+            if (screensaver_on() && (menu_changed || (shown_title && title != shown_title)))
+            {
+                screensaver_toggle(false); /* a setting was touched: show it */
+            }
             char name[5];
             shown        = key;
             shown_octave = octave;
             shown_title  = title;
             note_name(name, key, octave);
-            draw(name, title);
+            if (!screensaver_on())
+            {
+                draw(name, title);
+            }
             led_note(key);
             PRINTF("%s\t%s\tadc %u\r\n", name, title, adc); /* short: 0.09 ms a letter, while clips stream */
         }
@@ -163,6 +176,7 @@ int main(void)
         }
         backing_update(held);
         oled_poll();                                /* the screen, a piece at a time */
+        screensaver_poll(!usb_copying());
         SDK_DelayAtLeastUs(1000U, SystemCoreClock); /* read 1000 times a second */
     }
 }

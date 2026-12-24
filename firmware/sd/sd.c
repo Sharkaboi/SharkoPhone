@@ -1,6 +1,7 @@
 #pragma GCC optimize("O2") /* clips stream while playing: speed counts */
 #include "sd.h"
-#include "ff.h"
+#include <string.h>
+#include <strings.h>
 #include "diskio.h"
 #include "fsl_debug_console.h"
 #include "fsl_gpio.h"
@@ -238,4 +239,22 @@ bool sd_mount(void)
         PRINTF("SD card: works, but isn't FAT32 (NTFS or exFAT?): reformat it\r\n");
     }
     return r == FR_OK;
+}
+
+bool sd_entry(const char *folder, const char *ending, int n, FILINFO *info)
+{
+    static DIR dir;
+    bool found = false;
+    if (f_opendir(&dir, folder) != FR_OK)
+    {
+        return false;
+    }
+    while (!found && f_readdir(&dir, info) == FR_OK && info->fname[0])
+    {
+        const char *end = strrchr(info->fname, '.');
+        bool fits       = info->fattrib & AM_DIR ? !ending : ending && end && strcasecmp(end, ending) == 0;
+        found           = fits && n-- == 0;
+    }
+    f_closedir(&dir);
+    return found;
 }

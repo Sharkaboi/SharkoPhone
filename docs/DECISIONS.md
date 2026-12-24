@@ -30,7 +30,9 @@ SD card (FAT32)
     ├── TRACKS/
     │   └── 01.WAV … 05.WAV   one looping backing track per touch pad (D10)
     └── SCREENSAVER/
-        └── *.GIF             looped, shrunk to 128×64 black & white
+        ├── films.py          run it on the PC after adding GIFs (D13)
+        ├── GIFS/             the originals
+        └── FILMS/*.flm       what the board plays
 ```
 - WAV: PCM 8/16-bit, mono or stereo, any sample rate, any length. Clips are streamed from
   the card rather than loaded into RAM, so length is unlimited.
@@ -50,7 +52,7 @@ copy. 32 kHz reproduces up to 16 kHz, beyond what the speaker or most ears use. 
 | Synth: 2 voices + sub + 3 backing + filter + vibrato + echo, measured | ~3,900 of 9,375 cycles ≈ 42 % (audio.c compiled with -O2) |
 | SAI interrupt overhead (8,000 per second, 4 frames each) | ~1 % |
 | SD streaming, 64–400 KB/s over SPI (~1.5 MB/s) | ≤ ~30 % of the SPI bus, main loop |
-| OLED frame, 1 KB over I2C | ~100 ms at today's 100 kHz; GIF at 15 fps needs 400 kHz: ~23 ms, ~35 % of the bus |
+| OLED frame, 1 KB over I2C at 400 kHz | ~25 ms of bus time, ~45 ms in pieces between key checks: 20 pictures a second at most |
 
 Rule: the main loop must never stall longer than the audio buffer (~64 ms), so the OLED
 is sent in chunks.
@@ -108,9 +110,10 @@ too. Same I2C bus as the OLED at 0x5A (ADD → GND), polled 100×/s. The 5 push 
 **D12 RGB LED: 7 on/off colours, one per note letter;** sharps share their letter's colour.
 
 **D13 OLED: our own small driver and drawing code.** Text, lines and bitmaps, so anything
-can be drawn. Screensaver: GIFs from the SD card, decoded on the board with a small
-open-source decoder (AnimatedGIF, Apache-2.0) kept in `firmware/lib/`. Without a card it
-falls back to a built-in screensaver: a live oscilloscope of the sound. The Screen button
+can be drawn. One colour (cyan), each dot on or off. Screensaver: GIFs that the PC has turned
+into films, lists of ready-made screens: the board only reads them, 1 ms each. Two film makers:
+`films.py` on the card, and a web page (`docs/screensaver/`). Converting on the board was tried,
+right after copying: 22 s of waiting for a 6 MB GIF. The card needs at least one sound bank too. Without a card: a live oscilloscope of the sound. The Screen button
 toggles it. Otherwise the display shows the note and the menu.
 
 **D14 Code layout:** one firmware project, one folder per feature.

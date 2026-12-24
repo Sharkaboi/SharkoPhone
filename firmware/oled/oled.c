@@ -86,7 +86,7 @@ void oled_text(int x, int y, int scale, const char *s)
     }
 }
 
-#define CHUNK 16 /* bytes per piece: ~1.6 ms at 100 kHz */
+#define CHUNK 64 /* bytes per piece: ~1.5 ms at 400 kHz */
 static int sent = -1; /* bytes of the queued frame sent so far; -1 = nothing queued */
 
 void oled_show(void)
@@ -94,7 +94,17 @@ void oled_show(void)
     sent = 0;
 }
 
-/* The whole frame takes ~100 ms to send; in pieces, the main loop never waits that long.
+bool oled_busy(void)
+{
+    return sent >= 0;
+}
+
+uint8_t *oled_frame(void)
+{
+    return frame[0];
+}
+
+/* The whole frame takes ~25 ms to send; in pieces, the main loop never waits that long.
  * A failed write means the bus or the panel got upset: free the bus, then keep setting
  * the panel up until it answers, and resend the frame. Without the setup, data still
  * lands but the panel can stay dark. */
