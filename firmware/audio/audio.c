@@ -36,6 +36,11 @@ static int current; /* the voice playing the held note */
 /* Filter coefficients, set from the cutoff knob (audio_cutoff). Start fully open. */
 static volatile float fa1 = 1.0f, fa2, fa3;
 
+/* Vibrato: a slow sine that bends every note's pitch up and down (LEARNING #38). */
+#define VIBRATO_HZ 7.0f                 /* the original's speed; the menu will change it */
+#define VIBRATO_STEP ((uint32_t)(VIBRATO_HZ / AUDIO_RATE * 4294967296.0f))
+static volatile float vibrato;          /* largest bend, as a fraction of the pitch */
+
 void audio_init(void)
 {
     sai_transceiver_t cfg;
@@ -126,6 +131,13 @@ void audio_cutoff(float knob)
     fa3      = g * g * a1;
 }
 
+/* Half a semitone is a pitch ratio of 2^(1/24) = 1.029. The bottom 2 % is off: a knob at its
+ * end still reads a few counts. */
+void audio_vibrato(float knob)
+{
+    vibrato = 0.029f * MAX(knob - 0.02f, 0.0f);
+}
+
 /* PolyBLEP: a square or saw jumps from top to bottom in no time, and that sharp edge holds
  * tones far above half the sample rate (16 kHz). Those fold back down as false, out-of-tune
  * tones. Rounding the jump off over the sample on each side removes most of them
@@ -172,14 +184,16 @@ static float osc(uint32_t phase, uint32_t inc)
 static int16_t next_sample(void)
 {
     static float ic1, ic2; /* the filter's memory: like the charge on its two capacitors */
-    float s = 0.0f;
+    static uint32_t lfo;   /* where the vibrato's sine is, in 2^32ths of a cycle */
+    float s = 0.0f, bend = 1.0f + vibrato * sine[(lfo += VIBRATO_STEP) >> 24] / 32768.0f;
 
     for (int i = 0; i < 2; i++)
     {
         float target = voice[i].note ? (float)volume : 0.0f;
         voice[i].level += (target - voice[i].level) * (target > voice[i].level ? ATTACK : RELEASE);
-        voice[i].phase += voice[i].step;
-        s += osc(voice[i].phase, voice[i].step) * voice[i].level;
+        uint32_t step = (uint32_t)(voice[i].step * bend);
+        voice[i].phase += step;
+        s += osc(voice[i].phase, step) * voice[i].level;
     }
 
     /* State-variable filter, solved so it stays stable at any cutoff (A. Simper's

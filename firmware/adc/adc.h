@@ -6,6 +6,7 @@
 #define ADC_VOLUME 20U /* J2.3  P0_28 */
 #define ADC_TUNE   19U /* J2.5  P0_27 */
 #define ADC_CUTOFF 18U /* J2.7  P0_26 */
+#define ADC_VIBRATO 16U /* J2.17 P0_24 */
 
 void adc_init(void);
 

@@ -18,3 +18,6 @@ void audio_wave(int w);
 
 /* Low-pass cutoff from the knob's position: 0 = dark (60 Hz) ... 1 = open (15 kHz). */
 void audio_cutoff(float knob);
+
+/* Vibrato depth: 0 = off ... 1 = half a semitone up and down. */
+void audio_vibrato(float knob);

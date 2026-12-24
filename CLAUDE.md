@@ -126,17 +126,17 @@ record/loop, presets.
     takes ≤ ~2,150 of 9,375 cycles.
   - Demo in `demo/`: SW2 on the FRDM plays a 20 s tune of our own through every wave and
     the filter.
+  - Vibrato on `P0_24`: 7 Hz like the original, 0–50 cents, fully down = off. Runs in the
+    audio interrupt (now ≤ ~2,350 cycles). Measured with the PC mic: 7.02 Hz, ±45 cents.
 - **De-clutter 5 ✅** the bench runs on the power + stylus board and the audio board; the
   breadboard is out. Encoder and all 5 buttons are wired; MODE, SCREEN and the encoder
   aren't used by the code yet.
-  - Key step 310 (R14): keys decode in order. Upper keys read ~5 % low (A#4 ~3265, only 10
-    above its boundary); C5 still untested.
+  - Key step 310 (R14): all 13 keys decode, C5 included (3956–3992, boundary 3875).
   - The OLED kept dropping out: one ground jumper was broken inside (LEARNING #36). The
     code now sets the panel up again after any failed write; I2C runs at 100 kHz.
-  - Two pots died from soldering heat and are replaced (WORKSHOP). Tune and vibrato run
-    backwards: swap their outer leads.
-- **Next:** vibrato on `P0_24`, then the encoder menu with sub-oscillator, resonance,
-  vibrato speed, envelope times, echo.
+  - Two pots died from soldering heat and are replaced (WORKSHOP).
+- **Next:** the encoder menu with sub-oscillator, resonance, vibrato speed, envelope
+  times, echo.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 

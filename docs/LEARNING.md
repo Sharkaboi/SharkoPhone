@@ -330,3 +330,11 @@ capacitor follows slow changes but can't charge fast enough for quick ones. Ours
 circuit twice, computed for every sample, with two stored numbers in place of the two
 capacitor voltages. The knob covers 60 Hz to 15 kHz by ratio, not by hertz, because the ear
 hears equal ratios as equal steps.
+
+## 38. Vibrato
+A note's pitch is how far the oscillator moves through its wave on each sample. Vibrato
+multiplies that step by a slow sine, 7 times a second like the original: a longer step is
+a higher note, a shorter one lower. It scales by ratio, so low and high notes wobble by the
+same musical amount. The knob sets the depth, up to half a semitone (50 cents) each way.
+It runs in the audio interrupt, sample by sample; in the main loop the speed would stumble
+whenever the screen redraws.

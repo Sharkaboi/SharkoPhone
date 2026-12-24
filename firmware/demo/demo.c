@@ -47,12 +47,12 @@ static void part(int wave, float from, float to, const step_t *s, int n)
         led_note((s[i].semi + 33) % 12 + 1);
         while ((t = (int)((DWT->CYCCNT - start) / (SystemCoreClock / 1000U))) < ms)
         {
-            float vibrato = s[i].len >= 3 && !s[i].wobble ? 0.1f * sinf(TWO_PI * 5.5f * t / 1000.0f) : 0.0f;
             float cut     = s[i].wobble ? 0.55f - 0.3f * cosf(TWO_PI * s[i].wobble * t / (4.0f * SIXTEENTH))
                                         : from + (to - from) * (done + t) / total;
             audio_volume(adc_read(ADC_VOLUME) / 4095.0f);
             audio_cutoff(cut);
-            audio_play(t < ms - 15 ? note : 0, 440.0f * powf(2.0f, (s[i].semi + vibrato) / 12.0f));
+            audio_vibrato(s[i].len >= 3 && !s[i].wobble ? 0.25f : 0.0f); /* long notes sing */
+            audio_play(t < ms - 15 ? note : 0, 440.0f * powf(2.0f, s[i].semi / 12.0f));
         }
         done += ms;
     }
