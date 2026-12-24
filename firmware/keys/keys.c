@@ -2,10 +2,10 @@
 #include "adc/adc.h"
 #include "fsl_common.h"
 
-/* 13 x 1 kOhm ladder across 3.3 V: key k sits at k/13 of full scale,
- * so the steps are 4095 / 13 = 315 counts apart. The 100 kOhm pull-down makes
- * "no key" read ~0. */
-#define STEP         315
+/* 13 x 1 kOhm ladder + 220 Ohm to 3.3 V (limits a top-key short to 15 mA): key k sits at
+ * k x 1000 / 13220 of full scale, so the steps are 310 counts apart. The 100 kOhm pull-down
+ * makes "no key" read ~0. */
+#define STEP         310
 #define IDLE_MAX     260 /* below = no key: idle reads up to ~212 at full volume, C4 >= 320 */
 /* Read every 1 ms. A key counts after 3 ms of the same reading (filters the scrape between
  * keys); a lift only after 30 ms of no key, so the stylus bouncing while it rubs a key
