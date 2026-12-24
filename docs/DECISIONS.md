@@ -47,7 +47,7 @@ copy. 32 kHz reproduces up to 16 kHz, beyond what the speaker or most ears use. 
 | Synth: 2 voices + filter + vibrato + echo (hardware float) | ~150 cycles ≈ 3 % |
 | SAI interrupt overhead (8,000 per second, 4 frames each) | ~1 % |
 | SD streaming, 64–400 KB/s over SPI (~1.5 MB/s) | ≤ ~30 % of the SPI bus, main loop |
-| OLED frame, 1 KB over I2C at 400 kHz | ~23 ms → GIF at 15 fps uses ~35 % of the bus |
+| OLED frame, 1 KB over I2C | ~100 ms at today's 100 kHz; GIF at 15 fps needs 400 kHz: ~23 ms, ~35 % of the bus |
 
 Rule: the main loop must never stall longer than the audio buffer (~64 ms), so the OLED
 is sent in chunks.

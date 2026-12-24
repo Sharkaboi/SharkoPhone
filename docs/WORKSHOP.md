@@ -23,8 +23,20 @@ things work; this file is the how.
     broken lead (wiggle it and watch).
   - A probe tip doesn't fit a female socket and touches only its edge. Push a male pin
     into the socket and probe the pin.
+- **Overrange**: a lone "1" at the left = more than the range shows; with the probes
+  apart, it means nothing connects them.
+- **Capacitor in Ω mode**: the meter's test current charges it, so the reading starts
+  low, climbs, then shows "1". A steady 0 = short. Short the probes across it first to
+  empty it. The dial sets the largest reading shown, not what is applied: 20k shows the
+  climb; on 200 a 100 µF passes 200 Ω in milliseconds.
 - **Locating a fault**: measure the path in pieces. The piece that reads high (or OL)
   holds the fault.
+- **Floating reading**: a value that wanders, changes when you touch a wire, or counts
+  down steadily means an open connection, not a voltage. Measure at the part's own pin,
+  not on the jumper's metal: a loose socket shows the voltage on the jumper but not on
+  the pin.
+- **Jumpers**: beep each one end to end before it carries power or ground, flexing the
+  wire near each plastic end. A broken crimp connects only some of the time.
 
 ## Breadboard
 - The long edge rails (red +, blue −) run the full length.
@@ -181,6 +193,13 @@ things work; this file is the how.
 - In use: col 1 → GND, the inner pin → `3V3` on its own jumper. Key k = column 1 + k;
   key 13 on pin 14 or the outer pin. `3V3` on pin 14 instead bypasses R14.
 
+## Cutting perfboard
+- Cut along a line of holes (that column is lost): the holes act like perforations.
+- Score both sides along the line with a craft knife against a steel ruler, 5–6 firm
+  passes each. Clamp the board at a table edge with the score on the edge, then bend down
+  once: it snaps.
+- FR4 is fibreglass: sand the edge damp or outdoors, wipe the dust, don't breathe it.
+
 ## Power + stylus board
 - Holes are column · row in the board's printed letters: `D·S` = column D, row S.
   Columns A–R run along the long side, rows A–Z along the short side. Turned over, left
@@ -195,20 +214,45 @@ things work; this file is the how.
 | 4th, the long one | J · C–P | D−: digital `GND` |
 | 5th | M · C–F | `SDA` (`P1_16`) |
 | 6th | O · C–F | `SCL` (`P1_17`) |
-| Single, upper | B · N | STY: stylus in |
-| Single, lower | B · U | `P0_29`: to the board's ADC pin |
+| Single, upper | A · N | STY: stylus in |
+| Single, lower | A · U | `P0_29`: to the board's ADC pin |
 
-- Stylus path: STY → 1 kΩ lying flat (B·O–B·S) → node (B·S, B·T, B·U, C·S) → `P0_29`;
-  100 kΩ standing (C·S–D·S) from the node to Q−.
-- Capacitor spots (fit when they arrive): 100 nF B·J–D·J (quiet), 100 nF C·U–D·U
-  (stylus), 100 µF H·K (+) to I·K (−) and 100 nF H·M–I·M (digital), with links G·K–H·K,
-  G·M–H·M, J·K–I·K, J·M–I·M.
+- Bus wires on the back: Q+ B·C–J; Q− D·C–J, then over to column C (C·P, C·S);
+  D+ G·C–M; D− the J strip's pins.
+- Stylus path: STY → 1 kΩ lying flat (A·O–A·S) → node (A·S, B·S, B·T, wire to A·U) →
+  `P0_29`; 100 kΩ standing (B·S–C·S) from the node to Q−.
+- Capacitors: 100 nF B·J–D·J (quiet), 100 nF B·T–C·T (stylus: across the 100 kΩ),
+  100 µF H·K (+) to I·K (−) and 100 nF H·M–I·M (digital).
+  - Links on the back are the parts' own legs, bent flat onto the next pad: H·K → G·K,
+    I·K → J·K, H·M → G·M, I·M → J·M.
 - Check unpowered; probe a socket through a male jumper pin pushed into it:
-  - STY → `P0_29` ≈ 1 kΩ. `P0_29` → Q− ≈ 100 kΩ (≈ 0: a wire touches the ground wire;
+  - STY → `P0_29` ≈ 1 kΩ. `P0_29` → Q− ≈ 97 kΩ (≈ 0: a wire touches the ground wire;
     OL: the ground wire is open).
   - Q+ ↔ Q− and D+ ↔ D−: no beep. Neighbouring strips: no beep.
+  - D+ ↔ D− on 20k: a number that climbs, then "1" (the 100 µF charging). A steady
+    0 = short.
 - Write the signal names beside each strip with a fine permanent marker.
   The 100 kΩ pull-down stays off the module, at the stylus input.
+
+## Audio board
+- The 12 × 26-hole offcut of a green board, holes named column · row by the printed letters:
+  columns T–E from the cut edge, rows Z (top) to A.
+
+| Part | Holes |
+|---|---|
+| DAC, 9-pin socket | T·Q–B·Q: VIN, 3VO, GND, WSEL, DIN, BCLK, Lout, AGND, Rout |
+| DAC, other side | U·Y–Y·Y: a 5-pin socket that only holds it |
+| Input from the FRDM | T·N 5V, V·N GND, W·N WSEL, X·N DIN, Y·N BCLK; U·N empty |
+| Amp, chip side down | in, column U: K −, J +, G R, F G, E L; out, column C: K R−, J R+, F L+, E L− |
+| Speaker, male pins | E·F L+, E·E L− |
+| Capacitors | 100 nF T·P–V·P and T·M–V·M; 100 µF V·J (+) to V·I (−) |
+| 10 kΩ | V·L–Z·L: Lout to GND; V·E–Z·E: Lout to the amp's L |
+
+- Wires on the back: 5V T·Q–T·J–V·J; GND V·Q–V·K–U·K and V·I–W·I–W·K–V·K; I2S W, X, Y from
+  Q to N; Lout Z·Q–Z·E; V·E–U·E; unused R input to G, U·G–U·F; speaker C·F–E·F, C·E–E·E.
+- Check with both modules out: 5V ↔ GND climbs to "1"; each I2S hole N ↔ Q beeps and its
+  neighbour doesn't; Lout ↔ GND and Lout ↔ U·E ≈ 10 kΩ; speaker pins never beep to GND.
+- Static like a badly tuned radio: re-seat the three I2S jumpers first.
 
 ## Panel-part leads
 - Cut an M-M jumper in half: male ends plug into the board's female headers and the
@@ -222,6 +266,10 @@ things work; this file is the how.
     clockwise.
   - Probe at the leads' male pins, not the lugs, so the leads are tested too. Turn
     slowly: the reading sweeps smoothly; a jump or a flash of OL = worn track or bad lead.
+  - Always measure outer ↔ outer as well. Each lug is only pressed onto the end of the
+    track, and a hot iron loosens it (two pots died this way). The wiper still sweeps to the
+    good lug, but outer ↔ outer reads "1", and in circuit the wiper stays at the good lug's
+    voltage at every position. Solder 2–3 s per lug and let it cool before the next.
   - Wiggle test for an intermittent lead: beep mode from each lug to its own pin, flex
     the lead at both ends; the beep must never drop out.
   - Heat-shrink won't pass over a lug joint. Strip only 3 mm so the insulation reaches the
@@ -273,6 +321,8 @@ things work; this file is the how.
 - Perfboard modules: drill two opposite corner holes to 2.2 mm, M2 screws onto printed
   posts. No drill: slide the board into printed grooves (board thickness + 0.2 mm) with a
   snap latch at the open end. Sand cut edges smooth.
+  - Tested (green 1.6 mm board): 1.8 is loose (holds sideways, falls out upside down);
+    2.0 lets it droop. Use 1.6–1.7 (untested) plus the latch.
 - Pots and encoder: the threaded bushing goes through a lid hole, held by its own nut.
   Both are M7: hole 7.25 mm in the 2.2 mm lid (P1S test: 7.0 is tight and the thread
   bites the plastic; 7.25 slides in and the nut clamps). A washer under the nut.
@@ -282,15 +332,36 @@ things work; this file is the how.
     hole; the lugs then all point the same way.
   - Toggle: one flat → D hole, plus its toothed washer under the nut.
   - Encoder (KY-040): round bushing → screw its board to a printed post.
-  - Flat sizes: caliper across the flats, + 0.25 mm like the round holes.
+  - Flat sizes: no caliper, so print a gauge of flat sizes in a lid-thick plate; pick
+    the tightest the bushing enters and can't turn in.
+  - Pot result (P1S, PLA+): 7.25 round with flats 6.0 apart. 5.8 doesn't take the thread;
+    6.0 rocks ~10–15° until the nut is tight, then holds; 6.2 turns ~30°, 6.6 ~55°.
+  - Speaker (40 mm): drops through a printed 40.2 pocket with ~0.2–0.5 mm play and can
+    turn. Use 40.0 (not yet printed) and hold it with a clip ring, no glue.
+  - Grille: diagonal slots at 45°, 2.0 wide with 1.6 between them, in a Ø38 circle
+    (~45 % open). Round holes printed patchy on both faces: each hole's outline shades
+    differently from the fill. Slots parallel to the fill lines keep the face even.
+  - Panel jack (aux-in, short thread): hole 6.25; wall 1.2 mm at the jack. The nut gets
+    3–3.5 turns at 1.2, 2 at 1.6 (flush), under 1 at 2.0 and 2.5. Thin the wall only
+    around the jack, with a pocket from the inside that also holds the jack's body so it
+    can't turn: the nut alone lets it spin under force.
+    - Jack: round thread 4 mm long, no flat, no tab; nut 2 mm thick. Body 12 wide × 6
+      tall × 14 deep (into the case), pins 3 mm below it. Pocket: body outline + 0.3,
+      open at the bottom so the pins clear the wall.
+  - Toggle result: 6.25 round, flat 5.6 from the opposite edge. 5.4 doesn't take the
+    thread; 5.6 is snug (wiggles 5–10°, holds with the nut); 5.8 turns freely. If the lid
+    prints it tight, shave the flat with a craft knife.
   A notch takes the anti-rotation tab, if there is one.
-- Buttons: printed caps with a flange under the lid, 0.3 mm clearance in the hole,
-  resting on the plunger. Hides the bare plungers.
+- Buttons: printed caps with a flange under the lid, resting on the plunger. Hides the
+  bare plungers. Cap hole = stem + 0.25 mm, a 0.4 mm 45° bevel on the face, and a
+  0.6 × 0.3 mm groove in each hole: the slicer hides the layer seam there, so it can't
+  rub the stem (3 holes tested: all slide freely).
 - Polished outside: print the lid face-down on the textured plate; deboss the labels
   (a filament swap at a layer gives two colours); screws only from below, under the
   rubber feet.
 - Leads long enough to lay the open lid beside the base. Everything unplugs at the
-  carrier.
+  power board, audio board or FRDM headers. Keep the 20 cm jumpers (about 15 g more than
+  cut-to-length leads): tie the slack in bundles along the walls so the lid can't pinch it.
 - SD module: its slot edge against a wall cutout (microSD is 11 mm wide: cut ~13 × 2.5 mm)
   with a finger notch, so cards swap with the case closed. Screw the module to a printed
   bracket: card pushes then load the bracket, not the header pins.

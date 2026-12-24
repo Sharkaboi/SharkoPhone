@@ -45,7 +45,7 @@ record/loop, presets.
   - Holding the stylus's bare metal injects mains hum (0–700): fingers off the tip. A
     100 nF capacitor at the input is planned.
   - Command-line flashing fails while a VS Code debug session is attached.
-- **v1b ✅** `i2c/` (FC5 on `P1_16`/`P1_17`, 400 kHz, bus scan at boot) + `oled/` (SSD1306
+- **v1b ✅** `i2c/` (FC5 on `P1_16`/`P1_17`, 100 kHz, bus scan at boot) + `oled/` (SSD1306
   driver, 1 KB frame buffer, unscii 8×8 font, text at any scale). The screen shows the
   title, the note at 3× size, and the ADC value. The scan finds 0x3c; all 13 notes show in order.
   - With the OLED on the same breadboard + rail as the ladder, top keys read ~2 % low (the
@@ -99,7 +99,7 @@ record/loop, presets.
     bus lock-up (LEARNING #32). Fast back-and-forth on adjacent keys dropped notes: ~50 ms
     per change (3 reads × 10 ms + a ~23 ms screen send), and bounces read as lifts.
   - Fixes: loop every 1 ms; a key counts after 3 ms, a lift after 30 ms (rides over
-    bounce). The screen goes out in 32-byte pieces (~0.8 ms) from the loop. A failed write
+    bounce). The screen goes out in small pieces (~1.6 ms) from the loop. A failed write
     pulses SCL to free the bus, re-inits the panel and resends. Tested: fast rubbing on
     adjacent keys keeps up; 5 min, no freeze, no bus errors.
   - Octave buttons in `buttons/` (`P2_0` −, `P0_21` +; pull-ups, 20 ms debounce): ±2
@@ -121,8 +121,22 @@ record/loop, presets.
   - Two voices with an attack/release envelope (~2 ms / ~40 ms time constants): a new
     key or octave starts on the free voice while the last fades; the sum is capped at
     `LEVEL_MAX` (LEARNING #35). Tested by ear: no clicks on fast changes.
-- **Next:** v2 filter on the cutoff knob (`P0_26`), vibrato on `P0_24`, then the
-  encoder menu with sub-oscillator, resonance, vibrato speed, envelope times, echo.
+  - Low-pass filter on the cutoff knob (`P0_26`): 60 Hz–15 kHz, 12 dB per octave, no
+    resonance yet. Fully down is near silence. Tested by ear; the audio interrupt with it
+    takes ≤ ~2,150 of 9,375 cycles.
+  - Demo in `demo/`: SW2 on the FRDM plays a 20 s tune of our own through every wave and
+    the filter.
+- **De-clutter 5 ✅** the bench runs on the power + stylus board and the audio board; the
+  breadboard is out. Encoder and all 5 buttons are wired; MODE, SCREEN and the encoder
+  aren't used by the code yet.
+  - Key step 310 (R14): keys decode in order. Upper keys read ~5 % low (A#4 ~3265, only 10
+    above its boundary); C5 still untested.
+  - The OLED kept dropping out: one ground jumper was broken inside (LEARNING #36). The
+    code now sets the panel up again after any failed write; I2C runs at 100 kHz.
+  - Two pots died from soldering heat and are replaced (WORKSHOP). Tune and vibrato run
+    backwards: swap their outer leads.
+- **Next:** vibrato on `P0_24`, then the encoder menu with sub-oscillator, resonance,
+  vibrato speed, envelope times, echo.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -143,6 +157,10 @@ record/loop, presets.
   cmake --preset debug && cmake --build debug        # → debug/firmware.elf
   /c/NXP/LinkServer_26.6.137/LinkServer.exe flash MCXN236:FRDM-MCXN236 load debug/firmware.elf
   ```
+  - Newer VS Code extension versions rewrite `CMakePresets.json` and drop
+    `mcux_include.json`. The preset then fails with "set ARMGCC_DIR": export `ARMGCC_DIR`,
+    `SdkRootDirPath` and `POSTPROCESS_UTILITY` (values: README's template), put the
+    venv's `Scripts` on PATH, and run `cmake -S . -B debug` instead.
 - Flash + serial via **J10 (MCU-Link USB-C)**. JP6 open = serial on.
 - Boot prints: open the serial monitor, then press **SW1 (reset)**.
 - Debugging = `PRINTF` to COM3.
@@ -156,7 +174,7 @@ record/loop, presets.
 - Memory: **1 MB flash, 224 KB RAM + 96 KB SRAMX**, 8 MB QSPI flash.
 - Onboard DA7212 codec and J14/J21 audio jacks are **not fitted** → external DAC.
 - RGB LED: R=P4_18, G=P4_19, B=P4_17. Buttons: SW1 reset, SW2=P0_20, SW3=P0_6 (ISP).
-  SW2 and SW3 work as spare buttons.
+  SW2 starts the demo; SW3 is spare.
 - Solder jumpers SJ1–SJ5 ship **1-2 shorted**: J2.6=P1_3, J2.8=P1_0, J1.3=P2_0.
 - I2C FC5 has **4.7 kΩ pull-ups on the board** (R6/R7).
 - FC3 SPI pins also go to the MCU-Link USB-SPI bridge (R153–R156 fitted).

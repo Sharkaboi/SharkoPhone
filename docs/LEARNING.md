@@ -308,3 +308,25 @@ capacitor charging or discharging through a resistor, with time constants ~2 ms 
 and ~40 ms (release; −40 dB after ~0.2 s). Fast attack = no click but instant; slower
 release = a ring-out after lifting. With one voice, a new key would have to cut the old
 tail; with two, the new note swells in on the free voice while the old one fades.
+
+## 36. A lost ground
+A part is powered by the difference between its supply pin and its ground pin. Lose the
+ground and the part's ground floats up toward its supply through its own circuitry: we
+measured the D− strip at 2.84 V against real ground, and the OLED saw ~1 V across its pins.
+An unpowered chip still connects to its signal lines through input protection diodes, so it
+dragged both I2C lines down to ~0.8 V and every transfer failed. A meter reading that
+wanders, changes when you touch a wire, or counts down steadily is an open connection: the
+meter's 10 MΩ input slowly charges the stray capacitance (here the 100 µF across D+/D−). A
+short looks different: the supply collapses, parts get warm, ground stays at 0 V. The cause
+was one jumper with a broken wire inside its crimp, so the fault followed the jumper from
+pin to pin.
+
+## 37. A low-pass filter
+A buzzy wave is its note plus harmonics (#34). A low-pass filter turns down everything above
+its cutoff, more the further above: ours loses 12 dB per octave, so one octave up is a
+quarter as strong. Low cutoff = only the note, muffled; high = every harmonic, bright; below
+the note itself = near silence. In hardware it is a resistor feeding a capacitor: the
+capacitor follows slow changes but can't charge fast enough for quick ones. Ours is that
+circuit twice, computed for every sample, with two stored numbers in place of the two
+capacitor voltages. The knob covers 60 Hz to 15 kHz by ratio, not by hertz, because the ear
+hears equal ratios as equal steps.

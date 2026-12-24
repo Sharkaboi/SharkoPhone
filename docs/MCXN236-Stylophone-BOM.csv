@@ -10,11 +10,11 @@ Mini micro-SD module,3.3 V version (Robu 699588),1,have - pins soldered,v3,Share
 microSD cards,4 GB + 32 GB,2,have,v3,FAT32 (force FAT32 on the 32 GB)
 Tactile buttons,12x12x8 mm 4-pin,pack,5 wired - octave tested,v1d,Use two diagonal pins; half M-M leads on OCT- OCT+ MODE SOUND SCREEN
 Rotary encoder,KY-040,1,have,v2,Run at 3.3 V
-Pots,Jenstar B-10K linear + knobs,4,leads soldered,v1d,16 mm round can; plastic shaft; threaded bushing + nut. Middle lug = wiper; swap outer lugs to reverse direction
+Pots,Jenstar B-10K linear + knobs,4,2 work + 2 dead (outer lug loose inside),v1d,16 mm round can; plastic shaft; threaded bushing + nut. Middle lug = wiper; swap outer lugs to reverse direction
 Toggle switch,SPDT,1,leads soldered - tested,v4,Speaker on/off (in series with the speaker): half F-F on the middle lug onto amp L+; half M-M on the end lug into the speaker's L+ lead
 Resistor 1k 1% metal film,Yageo MFR-12 (Robu R203195),20,in use - breadboard ladder,v1a,Ladder only; pick 13 that measure closest
 Resistor 1k 5% carbon,,30,have,-,Not for the ladder
-Resistor 10k,1% metal film (Quartz; 2 packs of 10),20,ordered,v4,Amp input pull-down + aux-in mixing (D23)
+Resistor 10k,1% metal film (Quartz; 2 packs of 10),20,2 fitted (audio board),v4,Amp input pull-down + aux-in mixing (D23)
 Resistor 100k,5% carbon,several,have,v1a,Stylus pull-down
 Resistor 220 ohm,5% carbon,several,have,v2,One fitted at the top of the ladder (R14): limits a top-key short to 15 mA; rest spare
 Resistor kit,1% metal film; 30 values x 5 (1 ohm to 1 Mohm; no 10k) (Quartz KIT-QC4755),150,ordered,-,Stock
@@ -24,7 +24,7 @@ Silicone wire 26 AWG stranded,Robu 1825009,2 m,have,v1a,Stylus cable
 Silicone wire 24 AWG stranded,Black,1 m,have,v4,Flexing leads
 Solid wire 23-24 AWG,,few m,have,v4,Fixed wiring
 3.5 mm plug,,3,1 have + 2 ordered,v4,Stylus tip + inner end of the stylus cable (D26); one spare tip
-3.5 mm panel jack,5-pin stereo socket with threaded barrel (Quartz),2,ordered,v4,Aux-in in the back wall (D25); spare
+3.5 mm panel jack,5-pin stereo socket with threaded barrel (Quartz),2,have - panel hole tested,v4,Aux-in in the back wall (D25); spare
 PJ311 3.5 mm jack,3-pin (no switch) (Robu 1883447),5,have,v4,Stylus socket on the power + stylus board (D26); spares
 Stylus tip,3.5 mm plug (tip contact only) in a printed grip,1,see 3.5 mm plug,v4,D26; brass rod dropped
 Breadboard,MB-102 830 points,1,in use,v1,
@@ -33,7 +33,7 @@ Alligator clips,,pack,in use,v1,
 Perfboard,2 x brown 38 x 37 holes + 2 x green FR4 PTH 31 x 26 holes,4,have,v4,Brown pads lift with heat: practice only. Green: spare / audio board
 Perfboard (modules),-,0,dropped,-,Not needed: the audio board goes on the second green board; ladder and power + stylus boards are built
 Perfboard (carrier),-,0,dropped,-,FRDM screws onto printed posts (D25)
-Spare pots,B10K linear; same style as the Jenstar (Quartz Elcon B10K) + 2 small knobs,2,ordered,v2,Not WH148 (metal knurled shaft): the knobs and lid holes follow the Jenstar
+Spare pots,B10K linear; same style as the Jenstar (Quartz Elcon B10K) + 2 small knobs,2,have - replacing volume + cutoff,v2,No spares left after this. Not WH148 (metal knurled shaft): the knobs and lid holes follow the Jenstar
 Header pins,2.54 mm straight male + female,several,have,v4,
 Heat-set inserts,M3 x 8 x 4.2 brass,30,10 have + 20 ordered,v4,Case posts (>= 9 mm tall); print hole 3.9 mm (insert test; 4.0 also held); 2 sit in the test piece (removable)
 Heat-set inserts (short),M3 x 4 x 4.2 brass,10,ordered,v4,FRDM posts: keep the board low so its leads clear the OLED; same 4.2 mm body: 3.9 mm hole likely (test one)
@@ -42,10 +42,11 @@ Screws + nuts,M3x10 x12 / M3x8 x8 / M2x6 x12 / M2 nuts x12,44,ordered,v4,Case / 
 Heat-shrink,4 mm clear,1 m,ordered,v4,Wire labels: clear sleeve over a paper tag
 Project boxes,5 small + 130 x 60,6,have,-,Parts storage
 Multimeter,MAS830L,1,in use,all,
+Caliper,-,0,not bought,-,Sizes come from printed gauges (round holes; flats; bores) and a ruler
 Soldering iron,Old 25 W kit iron,1,working,all,Works after tip cleaning; solders the key strip (test joint held a 1-2 kg tug)
 Power switch,-,0,dropped,-,Unplugging is the off switch (D22)
-Ceramic capacitors 100 nF,"0.1 uF, 104, 50 V, through-hole",20,ordered,v4,One at the stylus input (P0_29 to GND); one at each module's supply pins
-Electrolytic capacitors 100 uF,"Enfalion 25 V radial, through-hole",10,ordered,v4,Bulk decoupling at DAC and amp supply pins against screen-burst crackle (LEARNING #27)
+Ceramic capacitors 100 nF,"0.1 uF, 104, 50 V, through-hole",20,3 fitted on the power board + 2 on the audio board,v4,One at the stylus input (P0_29 to GND); one at each module's supply pins
+Electrolytic capacitors 100 uF,"Enfalion 25 V radial, through-hole",10,1 fitted on the power board + 1 on the audio board,v4,Bulk decoupling at DAC and amp supply pins against screen-burst crackle (LEARNING #27)
 Soldering consumables,63/37 + 60/40 solder / flux / wick / pump / sponge / stand / heat-shrink,-,have,all,
 3D printer,,1,have,v4,
 Power bank,,1,have,all,
