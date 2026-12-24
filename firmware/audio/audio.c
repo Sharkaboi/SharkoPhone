@@ -15,8 +15,8 @@
 /* Envelope: each sample the level closes a fixed fraction of its gap to the target, so it
  * swells and fades along smooth curves (LEARNING #35). Fraction = 1 / (time constant in
  * samples). */
-#define ATTACK  (1.0f / (0.002f * AUDIO_RATE)) /* ~2 ms: instant to the ear, but no click */
-#define RELEASE (1.0f / (0.040f * AUDIO_RATE)) /* ~40 ms: a short ring-out, gone in ~0.2 s */
+#define FRACTION(ms) (1000.0f / ((ms) * (float)AUDIO_RATE))
+static volatile float attack = 1.0f, release = 1.0f;
 
 static int16_t sine[256];                   /* one cycle of a sine wave */
 static volatile int32_t volume = LEVEL_MAX; /* level a held note swells to */
@@ -28,18 +28,20 @@ static struct
 {
     volatile uint32_t step; /* cycle fraction per sample, in 2^32ths: the pitch */
     volatile int note;      /* which note it plays; 0 = none (fading or silent) */
-    uint32_t phase;
+    uint32_t phase, sub_phase;
     float level;
 } voice[2];
 static int current; /* the voice playing the held note */
 
 /* Filter coefficients, set from the cutoff knob (audio_cutoff). Start fully open. */
 static volatile float fa1 = 1.0f, fa2, fa3;
+static float damping = 1.41421356f;  /* 1/Q: 1.41 = no peak at the cutoff, 0.2 = a tall one */
+static volatile float drive = 1.0f;  /* turns the input down as the peak grows, or it would clip */
+static volatile float sub;           /* sub-oscillator level */
 
 /* Vibrato: a slow sine that bends every note's pitch up and down (LEARNING #38). */
-#define VIBRATO_HZ 7.0f                 /* the original's speed; the menu will change it */
-#define VIBRATO_STEP ((uint32_t)(VIBRATO_HZ / AUDIO_RATE * 4294967296.0f))
-static volatile float vibrato;          /* largest bend, as a fraction of the pitch */
+static volatile float vibrato;       /* largest bend, as a fraction of the pitch */
+static volatile uint32_t vibrato_step; /* its speed */
 
 void audio_init(void)
 {
@@ -124,8 +126,7 @@ void audio_wave(int w)
 void audio_cutoff(float knob)
 {
     float g  = tanf(3.14159265f * 60.0f * powf(250.0f, knob) / AUDIO_RATE);
-    float k  = 1.41421356f; /* 1/Q with Q = 0.707: no resonant peak (resonance: menu) */
-    float a1 = 1.0f / (1.0f + g * (g + k));
+    float a1 = 1.0f / (1.0f + g * (g + damping));
     fa1      = a1;
     fa2      = g * a1;
     fa3      = g * g * a1;
@@ -136,6 +137,33 @@ void audio_cutoff(float knob)
 void audio_vibrato(float knob)
 {
     vibrato = 0.029f * MAX(knob - 0.02f, 0.0f);
+}
+
+void audio_resonance(int percent)
+{
+    damping = 1.41421356f - 0.0121f * percent;
+    drive   = 1.0f / (1.0f + 0.015f * percent);
+}
+
+void audio_sub(int percent)
+{
+    sub = percent / 100.0f;
+}
+
+/* Never quite instant: a level that jumps is a click. */
+void audio_attack(int ms)
+{
+    attack = FRACTION(MAX(ms, 2));
+}
+
+void audio_release(int ms)
+{
+    release = FRACTION(MAX(ms, 5));
+}
+
+void audio_vibrato_speed(int hz)
+{
+    vibrato_step = (uint32_t)(hz / (float)AUDIO_RATE * 4294967296.0f);
 }
 
 /* PolyBLEP: a square or saw jumps from top to bottom in no time, and that sharp edge holds
@@ -185,15 +213,21 @@ static int16_t next_sample(void)
 {
     static float ic1, ic2; /* the filter's memory: like the charge on its two capacitors */
     static uint32_t lfo;   /* where the vibrato's sine is, in 2^32ths of a cycle */
-    float s = 0.0f, bend = 1.0f + vibrato * sine[(lfo += VIBRATO_STEP) >> 24] / 32768.0f;
+    float s = 0.0f, bend = 1.0f + vibrato * sine[(lfo += vibrato_step) >> 24] / 32768.0f;
 
     for (int i = 0; i < 2; i++)
     {
         float target = voice[i].note ? (float)volume : 0.0f;
-        voice[i].level += (target - voice[i].level) * (target > voice[i].level ? ATTACK : RELEASE);
+        voice[i].level += (target - voice[i].level) * (target > voice[i].level ? attack : release);
         uint32_t step = (uint32_t)(voice[i].step * bend);
         voice[i].phase += step;
-        s += osc(voice[i].phase, step) * voice[i].level;
+        float w = osc(voice[i].phase, step);
+        if (sub > 0.0f)
+        {
+            voice[i].sub_phase += step / 2U; /* half the speed = an octave down */
+            w = (w + sub * osc(voice[i].sub_phase, step / 2U)) / (1.0f + sub);
+        }
+        s += w * voice[i].level * drive;
     }
 
     /* State-variable filter, solved so it stays stable at any cutoff (A. Simper's

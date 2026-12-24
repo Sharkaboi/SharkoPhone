@@ -9,6 +9,8 @@
 #include "buttons/buttons.h"
 #include "demo/demo.h"
 #include "led/led.h"
+#include "encoder/encoder.h"
+#include "menu/menu.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -55,16 +57,15 @@ static float semitones(float pos)
 
 static const char *const WAVE[] = {"square", "saw", "triangle", "sine"};
 
-static void draw(const char *name, int wave, uint16_t adc, float hz)
+static void draw(const char *name, int wave)
 {
-    char title[17], line[17];
+    char title[17];
     snprintf(title, sizeof title, "v2  %s", WAVE[wave]);
-    snprintf(line, sizeof line, "%dHz adc %u", (int)hz, adc);
 
     oled_clear();
     oled_text(0, 0, 1, title);
     oled_text((OLED_W - 24 * (int)strlen(name)) / 2, 20, 3, name); /* centred, 24 px/char */
-    oled_text(0, 56, 1, line);
+    oled_text(0, 56, 1, menu_line());
     oled_show();
 }
 
@@ -85,6 +86,8 @@ int main(void)
         PRINTF("No OLED at 0x3C: check GND, VDD, SCK, SDA\r\n");
     }
     audio_init();
+    encoder_init();
+    menu_init();
 
     int shown = -1, shown_octave = 0, octave = 0, shown_wave = 0, wave = WAVE_SQUARE;
     float vol = 0.0f, tune = 0.5f, cut = 1.0f, vib = 0.0f;
@@ -112,6 +115,8 @@ int main(void)
             audio_wave(wave);
         }
 
+        bool menu_changed = menu_update(encoder_turned(), pressed & BTN_PUSH);
+
         float st = semitones(knob(ADC_TUNE, &tune));
         float hz = key_hz(key, st + 12.0f * octave);
         audio_volume(knob(ADC_VOLUME, &vol));
@@ -123,17 +128,17 @@ int main(void)
 
         /* Only on a change: every screen update is a 1 KB I2C burst, whose current pulses
          * leak into the audio through the shared ground (heard as crackle). */
-        if (key != shown || octave != shown_octave || wave != shown_wave)
+        if (key != shown || octave != shown_octave || wave != shown_wave || menu_changed)
         {
             char name[5];
             shown        = key;
             shown_octave = octave;
             shown_wave   = wave;
             note_name(name, key, octave);
-            draw(name, wave, adc, hz);
+            draw(name, wave);
             led_note(key);
-            PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\tcut %d\tvib %d\r\n", name, (int)hz, adc,
-                   (int)(vol * 4095.0f), (int)(st * 100.0f), (int)(cut * 4095.0f), (int)(vib * 4095.0f));
+            PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\tcut %d\tvib %d\t%s\r\n", name, (int)hz, adc,
+                   (int)(vol * 4095.0f), (int)(st * 100.0f), (int)(cut * 4095.0f), (int)(vib * 4095.0f), menu_line());
         }
         oled_poll();                                /* the screen, a piece at a time */
         SDK_DelayAtLeastUs(1000U, SystemCoreClock); /* read 1000 times a second */

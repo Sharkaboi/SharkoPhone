@@ -12,6 +12,7 @@ static const struct
     {PORT0, GPIO0, 21U}, /* octave + */
     {PORT3, GPIO3, 18U}, /* sound */
     {PORT0, GPIO0, 20U}, /* demo: SW2 on the FRDM */
+    {PORT0, GPIO0, 22U}, /* encoder push */
 };
 #define COUNT     (sizeof BTN / sizeof BTN[0])
 #define STEADY_MS 20 /* the metal contacts bounce for a few ms when pressed or released */

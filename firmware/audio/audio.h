@@ -21,3 +21,10 @@ void audio_cutoff(float knob);
 
 /* Vibrato depth: 0 = off ... 1 = half a semitone up and down. */
 void audio_vibrato(float knob);
+
+/* Menu settings. */
+void audio_resonance(int percent);  /* emphasis at the cutoff: 0 = none ... 100 = whistling */
+void audio_sub(int percent);        /* the same wave an octave below, mixed in */
+void audio_attack(int ms);          /* fade-in and ring-out: time constants */
+void audio_release(int ms);
+void audio_vibrato_speed(int hz);

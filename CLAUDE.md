@@ -128,15 +128,18 @@ record/loop, presets.
     the filter.
   - Vibrato on `P0_24`: 7 Hz like the original, 0–50 cents, fully down = off. Runs in the
     audio interrupt (now ≤ ~2,350 cycles). Measured with the PC mic: 7.02 Hz, ±45 cents.
+  - Encoder menu: `encoder/` (read in a 1 ms timer interrupt) + `menu/`. One setting on the
+    screen's bottom line: turn = choose, push = edit (`>`), turn = change. Resonance,
+    sub-oscillator, attack, release, vibrato speed; defaults return at power-on. The audio
+    interrupt takes ≤ ~3,900 cycles with the sub on. Measured with the mic, tried by hand.
 - **De-clutter 5 ✅** the bench runs on the power + stylus board and the audio board; the
-  breadboard is out. Encoder and all 5 buttons are wired; MODE, SCREEN and the encoder
-  aren't used by the code yet.
+  breadboard is out. Encoder and all 5 buttons are wired; MODE and SCREEN aren't used
+  by the code yet.
   - Key step 310 (R14): all 13 keys decode, C5 included (3956–3992, boundary 3875).
   - The OLED kept dropping out: one ground jumper was broken inside (LEARNING #36). The
     code now sets the panel up again after any failed write; I2C runs at 100 kHz.
   - Two pots died from soldering heat and are replaced (WORKSHOP).
-- **Next:** the encoder menu with sub-oscillator, resonance, vibrato speed, envelope
-  times, echo.
+- **Next:** echo in the menu; then v2b (backing pads).
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 

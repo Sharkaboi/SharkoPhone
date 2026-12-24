@@ -338,3 +338,12 @@ a higher note, a shorter one lower. It scales by ratio, so low and high notes wo
 same musical amount. The knob sets the depth, up to half a semitone (50 cents) each way.
 It runs in the audio interrupt, sample by sample; in the main loop the speed would stumble
 whenever the screen redraws.
+
+## 39. A rotary encoder
+A knob with no end stops and no position: only two switches, A and B, that open and close
+once per click, a quarter cycle apart. Which one moves first tells the direction. The code
+looks at both 1000 times a second and keeps the last pair: each legal step to a neighbouring
+pair is a quarter turn forwards or back. A bouncing contact steps forward and back again, so
+its errors cancel without any waiting time. It runs in its own timer interrupt because the
+main loop can take a few milliseconds while the screen is being sent, and would miss steps
+on a fast spin.
