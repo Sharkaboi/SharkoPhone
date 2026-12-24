@@ -254,6 +254,14 @@ things work; this file is the how.
   neighbour doesn't; Lout ↔ GND and Lout ↔ U·E ≈ 10 kΩ; speaker pins never beep to GND.
 - Static like a badly tuned radio: re-seat the three I2S jumpers first.
 
+## Touch board (HW-017, MPR121)
+- 3.3V → D+, GND and ADD → D−, SDA, SCL to their strips, IRQ empty. Electrodes 0–4 = pads.
+  Never 5 V. Clean the flux off its pins with IPA: it leaks between the electrodes.
+- Pad: solder a thin wire to the nickel, stick it flat under the skin with thin double-sided
+  tape, solder side away from the plastic. No air gap.
+- Hands off the wires and the tile's back while testing; reset with nothing near the pads, so
+  the board learns the untouched level.
+
 ## Panel-part leads
 - Cut an M-M jumper in half: male ends plug into the board's female headers and the
   breadboard. The final carrier will use female sockets for panel leads.

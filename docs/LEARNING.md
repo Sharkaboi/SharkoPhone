@@ -355,3 +355,11 @@ Writing a quieter copy of that repeat back in makes it come round again and agai
 fainter (ours loses 7 dB per round, 45 % of the level). At 100 % it would never stop; above
 that it would grow until it clips. Changing the time glides the reading point along the ring
 instead of jumping, so the pitch bends for a moment, like a tape machine changing speed.
+
+## 41. Telling a finger from drift
+A touch pad's untouched level moves slowly with humidity, warmth and what lies nearby, so the
+MPR121 keeps a baseline and follows it. It treats any change below 2 counts between two looks
+as drift. Looking every few milliseconds, it saw a slowly approaching finger as hundreds of
+tiny drifts and moved the baseline along with it: pressed hard, yet "untouched". Looking once
+a second, the same finger is always a big step. The trigger level then sits between a finger
+hovering above (≤ 14 counts) and a light press (~30).

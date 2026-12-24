@@ -1,13 +1,17 @@
 #include "menu.h"
 #include "audio/audio.h"
+#include "backing/backing.h"
 #include "fsl_common.h"
 #include <stdio.h>
+
+static const char *const PAD_MODE[] = {"drone", "bass", "arp", "stabs", "loops"};
 
 static struct
 {
     const char *name, *unit;
     int value, min, max, step;
     void (*apply)(int value);
+    const char *const *names; /* shown instead of the number */
 } ITEM[] = {
     {"Resonance", "%", 0, 0, 100, 5, audio_resonance},
     {"Sub", "%", 0, 0, 100, 5, audio_sub},
@@ -16,6 +20,9 @@ static struct
     {"Vib speed", "Hz", 7, 1, 15, 1, audio_vibrato_speed},
     {"Echo", "%", 0, 0, 100, 5, audio_echo},
     {"Echo time", "ms", 300, 40, ECHO_MAX_MS, 20, audio_echo_time},
+    {"Pads", "", PADS_DRONE, 0, PADS_MODES - 1, 1, backing_mode, PAD_MODE},
+    {"Pad level", "%", 60, 0, 100, 5, audio_backing_level},
+    {"Tempo", "", 110, 60, 180, 5, backing_tempo},
 };
 #define ITEMS ((int)ARRAY_SIZE(ITEM))
 
@@ -53,7 +60,14 @@ const char *menu_line(void)
 {
     static char line[17]; /* 16 characters fill the screen's width */
     char value[7];
-    snprintf(value, sizeof value, "%d%s", ITEM[chosen].value, ITEM[chosen].unit);
+    if (ITEM[chosen].names)
+    {
+        snprintf(value, sizeof value, "%s", ITEM[chosen].names[ITEM[chosen].value]);
+    }
+    else
+    {
+        snprintf(value, sizeof value, "%d%s", ITEM[chosen].value, ITEM[chosen].unit);
+    }
     snprintf(line, sizeof line, "%c%-9s%6s", editing ? '>' : ' ', ITEM[chosen].name, value);
     return line;
 }

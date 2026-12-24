@@ -36,6 +36,19 @@ bool i2c_write(uint8_t addr, uint8_t prefix, const uint8_t *data, size_t len)
     return LPI2C_MasterTransferBlocking(LPI2C5, &xfer) == kStatus_Success;
 }
 
+bool i2c_read(uint8_t addr, uint8_t reg, uint8_t *data, size_t len)
+{
+    lpi2c_master_transfer_t xfer = {
+        .slaveAddress   = addr,
+        .direction      = kLPI2C_Read,
+        .subaddress     = reg,
+        .subaddressSize = 1U,
+        .data           = data,
+        .dataSize       = len,
+    };
+    return LPI2C_MasterTransferBlocking(LPI2C5, &xfer) == kStatus_Success;
+}
+
 void i2c_scan(void)
 {
     PRINTF("I2C devices:");

@@ -44,7 +44,7 @@ copy. 32 kHz reproduces up to 16 kHz, beyond what the speaker or most ears use. 
 | Load | Cost |
 |---|---|
 | CPU time per sample at 32 kHz | 4,687 cycles available |
-| Synth: 2 voices + sub + filter + vibrato + echo, measured | ~4,400 of 9,375 cycles ≈ 47 % (debug build, no optimisation) |
+| Synth: 2 voices + sub + 3 backing + filter + vibrato + echo, measured | ~3,900 of 9,375 cycles ≈ 42 % (audio.c compiled with -O2) |
 | SAI interrupt overhead (8,000 per second, 4 frames each) | ~1 % |
 | SD streaming, 64–400 KB/s over SPI (~1.5 MB/s) | ≤ ~30 % of the SPI bus, main loop |
 | OLED frame, 1 KB over I2C | ~100 ms at today's 100 kHz; GIF at 15 fps needs 400 kHz: ~23 ms, ~35 % of the bus |
@@ -71,12 +71,18 @@ to match another instrument or a song. Centre = standard pitch (A4 = 440 Hz).
 **D9 Presets: dropped.** The original has none. Menu settings reset at power-on; saving
 them to the SD card can come later.
 
-**D10 Touch row: 5 backing pads (MPR121), stage v2b.** Hold a pad and its pattern loops
-(bass line, drone, chord; drum loops from the SD card later) under the stylus melody;
-release stops it. Patterns are fixed, not recorded (D8 stands). Start in C at a menu
-tempo. The pads sit between the stylus tray and the keys, equal-width like function keys:
-nickel offcuts under a ~1 mm printed skin, so the stylus never touches them. Same I2C bus
-as the OLED at 0x5A (ADD → GND), polled 100×/s. The 5 push buttons stay.
+**D10 Touch row: 5 backing pads (MPR121), stage v2b.** Hold a pad and it plays under the
+stylus melody; release stops it. Two modes, chosen in the menu:
+- **Chords:** C, Dm, F, G, Am, one per pad, as a drone, bass line, arpeggio or stabs. A new
+  pad changes the chord without losing the beat.
+- **Loops:** five fixed patterns in C. Drum loops from the SD card later.
+
+Patterns are fixed, not recorded (D8 stands); tempo and pad level are in the menu. The pads
+sit between the stylus tray and the keys, equal-width like function keys: nickel offcuts
+under a **0.6 mm** printed skin (tested: a press reads 30–64, hovering ≤ 14, trigger 20), so
+the stylus never touches them. In the case the nickel must be stuck flat to the skin (an air
+gap kills the signal), and the pad wires short and away from hands and metal: they sense
+too. Same I2C bus as the OLED at 0x5A (ADD → GND), polled 100×/s. The 5 push buttons stay.
 
 **D11 Controls:**
 

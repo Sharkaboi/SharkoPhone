@@ -1,3 +1,5 @@
+/* The rest of the debug build is unoptimised for easy stepping; this file has a deadline. */
+#pragma GCC optimize("O2")
 #include "audio.h"
 #include "fsl_sai.h"
 #include "fsl_port.h"
@@ -23,14 +25,17 @@ static volatile int32_t volume = LEVEL_MAX; /* level a held note swells to */
 static volatile int wave;                   /* WAVE_SQUARE = 0: the classic Stylophone buzz */
 
 /* D5: two voices. A new note starts on the other voice while the last one fades out, so
- * its tail overlaps instead of being cut off. */
+ * its tail overlaps instead of being cut off. Three more play the pads' backing. */
+#define MELODY 2
+#define VOICES (MELODY + 3)
 static struct
 {
     volatile uint32_t step; /* cycle fraction per sample, in 2^32ths: the pitch */
     volatile int note;      /* which note it plays; 0 = none (fading or silent) */
+    volatile float share;   /* of the volume knob's level */
     uint32_t phase, sub_phase;
     float level;
-} voice[2];
+} voice[VOICES] = {{.share = 1.0f}, {.share = 1.0f}};
 static int current; /* the voice playing the held note */
 
 /* Filter coefficients, set from the cutoff knob (audio_cutoff). Start fully open. */
@@ -113,6 +118,23 @@ void audio_play(int note, float hz)
     {
         voice[current].step = (uint32_t)(hz / AUDIO_RATE * 4294967296.0f); /* bends follow */
     }
+}
+
+static float backing_level;
+
+void audio_backing_level(int percent)
+{
+    backing_level = percent / 100.0f;
+}
+
+void audio_backing(int i, float hz, float loud)
+{
+    if (hz > 0.0f)
+    {
+        voice[MELODY + i].step  = (uint32_t)(hz / AUDIO_RATE * 4294967296.0f);
+        voice[MELODY + i].share = loud * backing_level;
+    }
+    voice[MELODY + i].note = hz > 0.0f;
 }
 
 /* Squared: ears judge loudness by ratios, so a straight line crams the audible range into
@@ -232,14 +254,20 @@ static int16_t next_sample(void)
     static uint32_t lfo;   /* where the vibrato's sine is, in 2^32ths of a cycle */
     float s = 0.0f, bend = 1.0f + vibrato * sine[(lfo += vibrato_step) >> 24] / 32768.0f;
 
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < VOICES; i++)
     {
-        float target = voice[i].note ? (float)volume : 0.0f;
-        voice[i].level += (target - voice[i].level) * (target > voice[i].level ? attack : release);
-        uint32_t step = (uint32_t)(voice[i].step * bend);
+        bool melody  = i < MELODY; /* the backing keeps its own short envelope: no vibrato, no sub */
+        float target = voice[i].note ? volume * voice[i].share : 0.0f;
+        if (target == 0.0f && voice[i].level < 0.01f)
+        {
+            continue; /* a silent voice costs no time */
+        }
+        float rate = target > voice[i].level ? (melody ? attack : FRACTION(3)) : (melody ? release : FRACTION(40));
+        voice[i].level += (target - voice[i].level) * rate;
+        uint32_t step = melody ? (uint32_t)(voice[i].step * bend) : voice[i].step;
         voice[i].phase += step;
         float w = osc(voice[i].phase, step);
-        if (sub > 0.0f)
+        if (melody && sub > 0.0f)
         {
             voice[i].sub_phase += step / 2U; /* half the speed = an octave down */
             w = (w + sub * osc(voice[i].sub_phase, step / 2U)) / (1.0f + sub);

@@ -11,6 +11,8 @@
 #include "led/led.h"
 #include "encoder/encoder.h"
 #include "menu/menu.h"
+#include "touch/touch.h"
+#include "backing/backing.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -85,6 +87,8 @@ int main(void)
     {
         PRINTF("No OLED at 0x3C: check GND, VDD, SCK, SDA\r\n");
     }
+    bool pads = touch_init();
+    PRINTF("Touch board: %s\r\n", pads ? "found" : "none");
     audio_init();
     encoder_init();
     menu_init();
@@ -140,6 +144,12 @@ int main(void)
             PRINTF("%s\t%d Hz\tadc %u\tvol %d\ttune %d cents\tcut %d\tvib %d\t%s\r\n", name, (int)hz, adc,
                    (int)(vol * 4095.0f), (int)(st * 100.0f), (int)(cut * 4095.0f), (int)(vib * 4095.0f), menu_line());
         }
+        static unsigned pass, held;
+        if (pads && ++pass % 10 == 0) /* about 100 times a second */
+        {
+            held = touch_read();
+        }
+        backing_update(held);
         oled_poll();                                /* the screen, a piece at a time */
         SDK_DelayAtLeastUs(1000U, SystemCoreClock); /* read 1000 times a second */
     }

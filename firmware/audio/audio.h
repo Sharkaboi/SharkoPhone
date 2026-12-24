@@ -10,6 +10,10 @@ void audio_init(void);
  * voice while the last one fades out. hz may change during a note (tune knob). */
 void audio_play(int note, float hz);
 
+/* Voice 0..2 under the melody: hz = 0 lets it fade; loud = its share, 0..1. */
+void audio_backing(int i, float hz, float loud);
+void audio_backing_level(int percent);
+
 /* Loudness from the volume knob's position: 0 = silent ... 1 = the capped maximum. */
 void audio_volume(float knob);
 

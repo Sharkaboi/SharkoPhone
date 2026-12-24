@@ -142,7 +142,14 @@ record/loop, presets.
   - The OLED kept dropping out: one ground jumper was broken inside (LEARNING #36). The
     code now sets the panel up again after any failed write; I2C runs at 100 kHz.
   - Two pots died from soldering heat and are replaced (WORKSHOP).
-- **Next:** v2b backing pads (MPR121).
+- **v2b ✅** backing pads: `touch/` (MPR121 at 0x5A) + `backing/`. Hold a pad: a chord
+  (C, Dm, F, G, Am) as drone, bass, arp or stabs, or one of five loops in C; mode, level and
+  tempo in the menu. Tested on the bench with one real pad (nickel under a 0.6 mm skin) and
+  bare wires for the other four.
+  - The baseline filter must look rarely (0x32 = 0xFF), or a slow finger counts as drift.
+  - `audio.c` is compiled with -O2 even in the debug build: everything on takes ≤ ~3,900 of
+    9,375 cycles.
+- **Next:** v3 microSD samples.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -268,13 +275,14 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
      then goes. No carrier board: the FRDM screws onto printed posts (D25).
 - v1d ✅ instrument: octave buttons, RGB LED, volume and tuning knobs. Milestone: playable.
 - v2 ✅ synth: waveforms, sub-oscillator, envelope, filter, vibrato, echo, encoder menu
-- v2b backing pads: MPR121 touch row; hold a pad = a pattern loops under the stylus (D10)
+- v2b ✅ backing pads: MPR121 touch row; hold a pad = backing under the stylus (D10)
 - v3 microSD samples (FatFs + SPI driver) and GIF screensaver
 - v4 build: OpenSCAD enclosure 180 × 140 × 45 mm (D25), nickel key plate, stylus cable
   (D26), two-colour legends (D27), speaker stage, LED light pipe with PWM dimming,
   openings for both USB-C ports
-- v5 USB on `J11` (D24): sound card (listen and record on a computer), then the SD card
-  as a USB drive; MIDI later
+- v5 USB on `J11` (D24): one cable for power and sound both ways: the PC hears and records
+  the synth, and PC sound plays through our speaker; then the SD card as a USB drive; MIDI
+  later
 
 ## Firmware shape
 - Setup once, then `while (1) { read inputs → decide → update outputs }`.
