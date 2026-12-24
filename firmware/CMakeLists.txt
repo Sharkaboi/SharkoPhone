@@ -24,6 +24,7 @@ mcux_add_source(
             oled/oled.c
             audio/audio.c
             buttons/buttons.c
+            demo/demo.c
             led/led.c
 )
 # Give up on a stuck I2C bus (bad wiring) instead of waiting forever.

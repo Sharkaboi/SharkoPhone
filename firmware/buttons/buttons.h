@@ -5,6 +5,7 @@
 #define BTN_OCT_DOWN (1U << 0) /* P2_0 */
 #define BTN_OCT_UP   (1U << 1) /* P0_21 */
 #define BTN_SOUND    (1U << 2) /* P3_18 */
+#define BTN_DEMO     (1U << 3) /* P0_20: SW2 on the FRDM itself */
 
 void buttons_init(void);
 

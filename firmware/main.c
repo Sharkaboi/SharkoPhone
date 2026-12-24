@@ -7,6 +7,7 @@
 #include "oled/oled.h"
 #include "audio/audio.h"
 #include "buttons/buttons.h"
+#include "demo/demo.h"
 #include "led/led.h"
 #include <math.h>
 #include <stdio.h>
@@ -103,6 +104,11 @@ int main(void)
         if (pressed & BTN_SOUND)
         {
             wave = (wave + 1) % WAVES;
+            audio_wave(wave);
+        }
+        if (pressed & BTN_DEMO)
+        {
+            demo_play();
             audio_wave(wave);
         }
 
