@@ -483,3 +483,16 @@ Every push, pull and sideways knock on a cable has to end somewhere.
 - A brass insert keeps its thread; a screw straight into plastic wears it out after a few rounds.
 - What is left is the contact wear itself: USB-C sockets are specified for 10,000 cycles, ten a day
   for almost three years.
+
+## 53. Dimming by switching (PWM)
+An LED's brightness is hard to set with voltage: a little less and it goes dark. So keep the voltage and
+switch it on and off faster than the eye follows (*pulse-width modulation*). On half the time looks dimmer,
+though more than half as bright: eyes are not linear.
+- Our three LED pins are outputs of one hardware timer. It counts 0–479, 25,000 times a second; each output
+  is on until the count reaches its own number. Changing a colour = writing three numbers; the processor
+  does nothing else.
+- 25 kHz, not 200 Hz: every switch pulls a small pulse of current through the shared ground. Above hearing,
+  whatever leaks into the audio is silent.
+- On-times: red 50 %, green 30 %, blue 23 %, to bring down the colours that outshine red (#33).
+- How we checked without a scope: a test build read the three pins 12,000 times in 20 ms and counted how
+  often each was low.

@@ -1,43 +1,52 @@
 #include "led.h"
-#include "fsl_gpio.h"
+#include "fsl_clock.h"
 #include "fsl_port.h"
+#include "fsl_reset.h"
 
-/* Red P4_18, green P4_19, blue P4_17. Each colour lights when its pin is driven low:
- * the LED's other end sits at 3.3 V, so current flows only toward a low pin. */
-#define R (1U << 18)
-#define G (1U << 19)
-#define B (1U << 17)
+/* Blue P4_17, red P4_18, green P4_19 are outputs 1..3 of hardware timer 3. The timer switches them
+ * by itself: low (= lit, the LED's other end sits at 3.3 V) from the start of each period until the
+ * count reaches the output's match value. A longer on-time looks brighter (LEARNING #53). */
+#define PERIOD 480U /* of 12 MHz = 25 kHz: too fast to see, and above hearing if it leaks into the audio */
 
-/* A rainbow from C; sharps share their letter's colour. Three on/off channels mix into
- * 7 colours: red, yellow, green, cyan, blue, magenta, white. */
-static const uint32_t COLOUR[12] = {
-    R,     R,         /* C  C# */
-    R | G, R | G,     /* D  D# */
-    G,                /* E     */
-    G | B, G | B,     /* F  F# */
-    B,     B,         /* G  G# */
-    R | B, R | B,     /* A  A# */
-    R | G | B,        /* B     */
+enum { B = 1, R = 2, G = 3 };
+#define ON(c) (1U << (c))
+
+/* On-times that mix to white, not to a cold blue-green: at equal ones green and blue outshine red. */
+static const uint16_t LEVEL[] = {[B] = 110U, [R] = 240U, [G] = 145U};
+
+/* A rainbow from C; sharps share their letter's colour. */
+static const uint8_t COLOUR[12] = {
+    ON(R),         ON(R),         /* C  C# */
+    ON(R) | ON(G), ON(R) | ON(G), /* D  D# */
+    ON(G),                        /* E     */
+    ON(G) | ON(B), ON(G) | ON(B), /* F  F# */
+    ON(B),         ON(B),         /* G  G# */
+    ON(R) | ON(B), ON(R) | ON(B), /* A  A# */
+    ON(R) | ON(G) | ON(B),        /* B     */
 };
 
 void led_init(void)
 {
-    const gpio_pin_config_t off = {kGPIO_DigitalOutput, 1U};
-
     CLOCK_EnableClock(kCLOCK_Port4);
-    CLOCK_EnableClock(kCLOCK_Gpio4);
-    for (uint32_t pin = 17U; pin <= 19U; pin++)
+    CLOCK_AttachClk(kFRO12M_to_CTIMER3);
+    CLOCK_SetClkDiv(kCLOCK_DivCtimer3Clk, 1U);
+    CLOCK_EnableClock(kCLOCK_Timer3);
+    RESET_PeripheralReset(kCTIMER3_RST_SHIFT_RSTn);
+    CTIMER3->MR[0] = PERIOD - 1U;            /* start over here */
+    CTIMER3->MCR   = CTIMER_MCR_MR0R_MASK;
+    CTIMER3->PWMC  = ON(B) | ON(R) | ON(G);
+    CTIMER3->TCR   = CTIMER_TCR_CEN_MASK;
+    for (int c = B; c <= G; c++)
     {
-        PORT_SetPinMux(PORT4, pin, kPORT_MuxAlt0); /* plain GPIO */
-        GPIO_PinInit(GPIO4, pin, &off);
+        PORT_SetPinMux(PORT4, 16U + c, kPORT_MuxAlt4); /* the timer drives the pin */
     }
 }
 
 void led_note(int key)
 {
-    GPIO_PortSet(GPIO4, R | G | B); /* all off */
-    if (key)
+    unsigned on = key ? COLOUR[(key - 1) % 12] : 0U;
+    for (int c = B; c <= G; c++)
     {
-        GPIO_PortClear(GPIO4, COLOUR[(key - 1) % 12]);
+        CTIMER3->MR[c] = on & ON(c) ? LEVEL[c] : 0U; /* 0 = off all the time */
     }
 }

@@ -8,6 +8,8 @@
 #define CMD  0x00U /* first byte of a write: "what follows are commands" */
 #define DATA 0x40U /* first byte of a write: "what follows are pixels" */
 
+#define IN_CASE 0 /* 1 = turn the picture 180 degrees: in the case the pins face the player (D25) */
+
 /* The SSD1306's own memory layout: 8 horizontal bands ("pages") of 128 bytes.
  * Each byte is a vertical strip of 8 pixels, bit 0 at the top. 1 bit per pixel = 1 KB. */
 static uint8_t frame[OLED_H / 8][OLED_W];
@@ -23,7 +25,8 @@ bool oled_init(void)
         0x40,       /* start at memory row 0 */
         0x8D, 0x14, /* charge pump on: makes the ~7 V the OLED needs from 3.3 V */
         0x20, 0x00, /* bytes fill left to right, then wrap to the next page */
-        0xA1, 0xC8, /* flip columns and rows so (0,0) is top-left on this module */
+        IN_CASE ? 0xA0 : 0xA1, /* first column left or right */
+        IN_CASE ? 0xC0 : 0xC8, /* first row at the top or bottom */
         0xDA, 0x12, /* row wiring used by 128x64 panels */
         0x81, 0xCF, /* contrast */
         0xD9, 0xF1, /* pre-charge time */
