@@ -317,7 +317,8 @@ things work; this file is the how.
 - Cable: stranded silicone. Strain relief at both ends: a tapered boot (heat-shrink in
   steps or printed) and a knot inside the grip. Cables fail where they bend at the ends.
 - Inner end: a second 3.5 mm plug into the PJ311 on the power + stylus board.
-- Grommet at the tray's outer right end: friction holds the length you pull out.
+- Inside the case it weaves round 3 pegs: they take the tugs, and their friction holds the length
+  you pull out.
 
 ## 3D-printed mounting
 - Brass heat-set inserts (M3 × 8 × 4.2): print the hole at 3.9 mm, at least 1 mm deeper
@@ -384,3 +385,43 @@ things work; this file is the how.
     above and below the card lets fingers grip it.
   - Push-push slot (clicks in, springs out): thin the wall to ~1 mm at the cutout so a
     fingernail reaches the card.
+
+## Case assembly
+Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid.stl case.scad`
+(names at the end of `case.scad`).
+
+| Print | Time | Weight | Notes |
+|---|---|---|---|
+| `usb_test`, `strips`, `caps` | 13 min | 6 g | First. A corner of the base: the board's USB sockets must drop in |
+| `legend_test`, `lid_test` | 25 min | 14 g | A corner of the real lid + the switch hole |
+| `base` | 2 h 18 | 136 g | 0.3 mm layers |
+| `legend`, then `lid` | 1 h 45 | 73 g | Two jobs on one plate, see below |
+| `keyplate` | 24 min | 19 g | |
+| `bezel`, `oled_bar`, `sd_bracket`, `sd_bar`, `dogs`, `ports`, `light_tube` | 36 min | 14 g | Tube in white |
+
+(P1S, 0.6 mm nozzle, 0.3 mm first layer then 0.24, 3 walls, 15 % infill, wall generator *Arachne*.)
+
+- The hole sizes above were tested with a 0.4 nozzle. A wider line rounds corners more and can
+  make holes smaller, so `lid_test` checks them again: knob, switch and cap holes, one insert.
+- White lettering without a colour changer: it is exactly the first layer (0.3 mm; our white covers in
+  that). Not tried yet, so `lid_test` goes first.
+  1. Print `legend` in white. Leave it on the plate, touch nothing.
+  2. Change to black. Print `lid` at the same place, with bed levelling **off** in the send dialog: the
+     nozzle would measure the letters instead of the plate.
+  3. The black fills in around the letters at the same height, then covers their backs.
+
+- Inserts: 14 long (5 lid posts, 4 + 1 clamps, 2 screen, 2 card), 4 short (FRDM posts).
+- Screws: M3x10 ×9 (5 lid, from below; 2 screen; 2 card), M3x8 ×5 clamps, M3x6 ×4 FRDM, M2.5x6 ×4
+  green boards, M2x6 + nut ×3 button strips.
+- A *clamp* ("dog") is one screw with a printed toe that presses on the part next to it. It
+  holds a part that has no holes of its own, and one screw frees it.
+
+1. Inserts into lid and base. Let them cool before any screw.
+2. Lid, face down on a cloth: window, then the screen, then its bar. Buttons with caps, then their
+   strips. Knobs' and switch's nuts. Foam ring, then the speaker: tilt it under its hook.
+3. Key plate: front edge under the 3 hooks, then the 4 clamps; two of them also hold the speaker.
+4. Nickel pads under the 5 touch outlines; white tube into its ring.
+5. Base: FRDM first: slide its sockets into the wall holes, then 4 screws. Green boards: cut edge
+   under the lips, then 2 screws each. Touch board and ladder share one clamp.
+6. Card holder: bracket, module, bar. Aux-in jack and its nut.
+7. Lay the lid beside the base, plug everything in, test, tie the wires along the walls, close.

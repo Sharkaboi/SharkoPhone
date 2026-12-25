@@ -187,7 +187,14 @@ record/loop, presets.
     taps: 0 → all seen. Two octaves up no longer drops samples.
   - Tested: 12 banks × 13 keys at two octaves, tracks bit-exact, recovers from a jammed
     I2C bus, no-key reading ≤ 162 (guard 260), 108 files compared over USB copy. Played by hand. Page tested in Chrome and Firefox.
-- **Next:** v4, the case.
+- **v4 (case), drawn, not printed:** `docs/enclosure/case.scad` (D25). Checked on the computer: no
+  part overlaps another, every printed part is one solid piece and needs no supports, and all
+  lettering comes out in the slicer. Printer: P1S, now with a 0.6 mm nozzle: ~5 h, ~250 g.
+  - Some sizes come from photos (marked `TO MEASURE`): ruler first, then print. Print `usb_test` before
+    the base and `lid_test` before the lid (hole sizes were tested with a 0.4 nozzle).
+  - The cyan OLED stays; its window is a separate small part.
+- **Next:** measure, print and assemble the case (WORKSHOP), then firmware: turn the OLED picture
+  180° (its pins face the player), dim and balance the RGB LED.
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.
 
@@ -351,4 +358,4 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - `docs/MCXN236-Stylophone-Wiring-Plan.md`, `docs/FRDM-MCXN236-Header-Pinout.md`.
 - `docs/MCXN236-Stylophone-BOM.csv`: parts on hand and their status.
 - `tools/card.py`, `docs/card/index.html`: sounds and GIFs → the SD card's files.
-- `docs/enclosure/`: case concept model, renders (top, assembled, exploded), key-end section.
+- `docs/enclosure/`: `case.scad` (the case), `render.sh` + `view.scad` (pictures), key-end section.

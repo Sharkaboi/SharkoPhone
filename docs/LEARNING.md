@@ -457,3 +457,29 @@ Nintendo and PlayStation did this, on far slower chips than ours.
 
 Size is speed here: a quarter of the bytes means a quarter of the time spent reading the card, and four
 times as much sound in the same RAM.
+
+## 51. What a box does for a small speaker
+A bare cone's front and back waves cancel at low notes (#26). A closed box traps the back wave,
+so only the front one gets out.
+- Estimate for our case and speaker (typical values assumed for the speaker, not measured):
+  +19 dB at 131 Hz, +13 at 262, +9 at 440, +3 at 880. 10 dB sounds about twice as loud.
+- It only works if air can't leak past the rim: hence the foam ring.
+- A hole with a tube can add more. The air in the tube is a weight, the air in the case a spring:
+  together they swing at one note, like blowing over a bottle (*Helmholtz resonator*). Near that
+  note the tube adds to the cone; below it, it cancels again.
+  - A longer tube or a narrower hole = a heavier plug = a lower note. Ours: 4 mm → ~214 Hz,
+    12 mm → ~175 Hz. Estimated gain ~4 dB around 262–330 Hz, less than the closed box gives.
+- A horn or cone in front works only when its mouth is large next to the wavelength: at 262 Hz that
+  is 1.3 m. One that fits this case would lift only the high notes, so it would sound thinner.
+
+## 52. Where a plug's force goes
+Every push, pull and sideways knock on a cable has to end somewhere.
+- Straight on a board, it ends in the solder joints that hold the socket. Solder is soft: many
+  small bends crack it (*fatigue*), even if no single one was hard.
+- The cable is a lever: 5 N of sideways pull 30 mm out presses on the socket with several times
+  that force.
+- Fix: give the force a shorter way into something thick. The socket's metal shell touches the case
+  wall before its joints can bend; the board leans on ribs, not on its screws.
+- A brass insert keeps its thread; a screw straight into plastic wears it out after a few rounds.
+- What is left is the contact wear itself: USB-C sockets are specified for 10,000 cycles, ten a day
+  for almost three years.

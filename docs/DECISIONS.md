@@ -208,27 +208,40 @@ models; claims checked against the netlist.
   fixes the stylus margin, GIF-screensaver noise.
 
 **D25 Enclosure: two printed shells, 180 × 140 × 45 mm** (GEN X-1: ~190 × 130 × 45). The
-13 full-size keys (~119 mm) and the FRDM (118 × 55) set the size. Concept stage: sizes
-from the parts list, positions refined in OpenSCAD. Renders and the key-end section:
-`docs/enclosure/` (`concept.scad`, `render.sh`).
+13 full-size keys (~119 mm) and the FRDM (118 × 55) set the size. Drawn in
+`docs/enclosure/case.scad`: one `part=` per printed piece, plus stand-ins of the bought parts
+to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
+- **A size we aren't sure of gets its own small part** (screen window, card holder, clamps), so
+  a wrong guess costs minutes of printing, not the 2 h lid. A different screen = a new window.
 - Lid printed face down on textured PEI: the face gets the plate texture, and the cages
   and bosses underneath need no supports (an ironed face would need face up + supports).
-  Base tray printed floor down; it screws to the lid into heat-set inserts.
+  Base printed floor down. 5 screws from below into inserts in the lid's posts.
 - Panel, for a right-handed player (stylus hand on the right):
   - Right: stylus tray at the front edge, 5 touch pads, 13 keys at the right edge.
-  - Left column: octave −/+ side by side at the front; knobs 2 × 2 above (cutoff,
-    vibrato; volume, tuning).
-  - Back left: OLED with the 3 menu buttons centred under it (14 mm apart), menu encoder,
-    RGB LED light pipe. Back right: speaker toggle, then the speaker (Ø44 grille).
-- Inside: FRDM under the screen side, both USB-C ports (`J10`, `J11`) in the left wall;
-  audio board under the knobs; power + stylus board under the keys; touch board under
-  the pads; ladder at the key front ends; SD card slot and aux-in jack in the back wall.
+  - Left column: octave −/+ at the front; knobs 2 × 2 above (vibrato, cutoff; volume, tuning).
+  - Back: screen with MODE / SOUND / SCREEN under it, menu knob, speaker switch, speaker.
+    RGB LED under a white window, through a white printed tube.
+- Inside: FRDM at the back left, both USB-C ports in the left wall; audio board under the
+  knobs; power + stylus board under the keys; touch board and ladder at the front; card and
+  aux-in in the back wall.
+- The screen sits with its pins towards the player, or they would hit the back wall: the
+  firmware turns the picture 180°.
 - Keys: a separate key plate under a lid window ~3 mm shorter than the keys at each end,
-  so the lid's lip covers and clamps the ends and hides the wire joints. Pockets 8.2 mm
-  wide, 1 mm walls (pitch 9.2 mm), 0.2 mm deep.
-- Buttons: lid cages + a backing strip (2 screws each); printed caps.
+  so the lid's lip covers and clamps the ends and hides the wire joints (`key-end.svg`).
+  Pockets 8.2 mm wide, 1 mm walls (pitch 9.2 mm), 0.2 mm deep.
+- **Plugging and unplugging loads the case, never a solder joint** (LEARNING #52):
+  - USB: the sockets' metal shells sit in close holes in the wall, faces flush with the outside,
+    so a cable pushed sideways leans on the wall. Pushing in: the board rests against two
+    ribs. Pulling out: against the wall, and on 4 screws into brass.
+  - Card: its holder has stops in front and behind. Aux-in: the jack sits in a wall pocket.
+    Stylus cable: it weaves round 3 pegs, so a tug never reaches its jack.
+- **Speaker: sealed to the lid, in a closed case** (LEARNING #51): a foam ring under its rim, grille
+  Ø35. A hole in the back wall takes one of three push-in pieces: closed, short tube, long tube;
+  chosen by ear. No cone or horn: at this size it only helps above ~1 kHz.
+- Button caps, knobs, switch: a corner of the lid (`lid_test`) is printed first to check their holes.
+- Buttons: lid cages + a backing strip (M2 screws); printed caps.
 - Repairable: screws only, no glue holding parts; modules plug in; the key plate
-  unscrews; keys peel off.
+  unclamps; keys peel off.
 
 **D26 Stylus: a plug tip on a straight silicone cable, no spring reel.** Spring reels fail
 (tension, broken posts), retractable cables draw breakage complaints, and a GEN X-1
@@ -237,16 +250,17 @@ review reports its stylus cable failing early.
   stay unconnected, so no metal on the stylus is ground.
 - Cable: 26 AWG stranded silicone. Cables fail where they bend at the ends: strain relief
   at both (tapered boot; knot inside the grip).
-- A pull-through grommet at the tray's outer right end: pull out what you need, push it
-  back after; the slack lies under the keys. The exit stays on the right, the stylus
-  hand's side, so the cable never crosses the pads.
+- The cable leaves through a hole at the tray's right end, the stylus hand's side, so it never
+  crosses the pads. Pull out what you need, push it back after; the slack lies under the keys.
 - The inner end plugs into a jack on the power + stylus board: replaceable, not a user
   socket. Fallback: a coiled cable (durable, tugs a little).
 
 **D27 Panel labels: two-colour inlaid legends.** Closest to double-shot keycaps: legend and
 panel are both plastic, coloured through 2–3 layers, flush, so they can't wear off. The lid
-prints face down, so legends sit on the sharpest (bed) surface; text ≥ ~3 mm tall with a
-0.4 mm nozzle. No AMS: manual filament swaps during those layers. Proven on a test coupon
+prints face down, so legends sit on the sharpest (bed) surface; text 3 mm tall, every stroke
+≥ 0.5 mm: in the slicer's preview thinner ones vanished (E became I, `#` was gone). The lid needs
+the *Arachne* wall setting (line width follows the shape). Printed with a 0.6 mm nozzle: the
+lettering is exactly the first layer, 0.3 mm, printed as a job of its own before the lid. No AMS: manual filament swaps during those layers. Proven on a test coupon
 first. Fallbacks: colour by layer only (legends 0.2 mm proud or recessed, swaps only at a
 layer change), or UV printing / laser engraving at a print shop. Touch pads get outlines
 and names the same way.
