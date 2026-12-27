@@ -147,12 +147,16 @@ oscillator) is a slow wave, about 5–7 times a second, that wobbles the pitch: 
 vibrato. The vibrato knob sets how much wobble, and fully down is off. It applies to
 tones and samples alike, so no switch is needed.
 
-**D16 Headphones: through the USB sound card (D24), no headphone jack.** Plug the
+**D16 Headphones: through the USB sound card (D24); a socket can be added later.** Plug the
 gadget into a computer or phone and listen on its headphones. The UDA1334A's output may
 suit line-level loads (~3 kΩ) rather than headphones (Adafruit's guide, not checked here),
 so a jack would need a resistor pad or a driver chip: a second audio path the sound card
-already gives. No headphone hole in the case, no line-out header, no pad resistors. The
-DAC's own jack stays unused inside the case.
+already gives. The DAC's own jack stays unused inside the case.
+- The back wall has a hole and a pocket for one panel socket, closed with a printed cover. Two
+  sockets are on hand; it could be headphones out or aux-in.
+- What headphones would need: the socket, a small headphone driver board, and wires from the DAC's
+  right output and ground. Only the left output feeds the speaker, so the firmware can play one and
+  silence the other. Plug detection: the socket's switch contact (check with the meter) to a spare pin.
 
 **D24 USB sound card or card drive on the second USB-C port (`J11`), built in v5.** `J11` goes to the
 chip's own high-speed USB, so it is software only, plus a second USB-C opening in the
@@ -223,8 +227,8 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
   - Back: screen with MODE / SOUND / SCREEN under it, menu knob, speaker switch, speaker.
     RGB LED under a white window, through a white printed tube.
 - Inside: FRDM at the back left, both USB-C ports in the left wall; audio board under the
-  knobs; power + stylus board under the keys; touch board and ladder at the front; card and
-  aux-in in the back wall.
+  knobs; power + stylus board under the keys; touch board and ladder at the front; card slot in
+  the back wall, and a covered hole for an audio socket (D16).
 - The screen sits with its pins towards the player, or they would hit the back wall: the
   firmware turns the picture 180°.
 - Keys: a separate key plate under a lid window ~3 mm shorter than the keys at each end,
@@ -234,12 +238,16 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
   - USB: the sockets' metal shells sit in close holes in the wall, faces flush with the outside,
     so a cable pushed sideways leans on the wall. Pushing in: the board rests against two
     ribs. Pulling out: against the wall, and on 4 screws into brass.
-  - Card: its holder has stops in front and behind. Aux-in: the jack sits in a wall pocket.
+  - Card: the slot's metal body lies on a table in its holder, with stops in front and behind. A socket in the back wall sits in a pocket.
     Stylus cable: it weaves round 3 pegs, so a tug never reaches its jack.
 - **Speaker: sealed to the lid, in a closed case** (LEARNING #51): a foam ring under its rim, grille
   Ø35. A hole in the back wall takes one of three push-in pieces: closed, short tube, long tube;
   chosen by ear. No cone or horn: at this size it only helps above ~1 kHz.
-- Button caps, knobs, switch: a corner of the lid (`lid_test`) is printed first to check their holes.
+- Touch pads: a bar with 4 screws presses all 5 against the lid. Foam tape between bar and pads is
+  the spring: it evens out the force, and it keeps pushing, where a bent plastic lever slowly gives
+  way (*creep*). No tape between pad and lid, so no extra gap for the finger to sense through.
+- Button caps, knobs, switch, encoder, speaker hook: pieces of the lid (`lid_test`) are printed first.
+- Menu knob: printed (`knob`), none of the bought ones fits the encoder's D-shaped shaft.
 - Buttons: lid cages + a backing strip (M2 screws); printed caps.
 - Repairable: screws only, no glue holding parts; modules plug in; the key plate
   unclamps; keys peel off.

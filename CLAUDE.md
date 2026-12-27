@@ -193,10 +193,10 @@ record/loop, presets.
 - **v4 (case), v0 design, not printed:** `docs/enclosure/case.scad` (D25). Checked on the computer: no
   part overlaps another, every printed part is one solid piece and needs no supports, and all
   lettering comes out in the slicer. Printer: P1S, now with a 0.6 mm nozzle: ~5 h, ~250 g.
-  - Some sizes come from photos (marked `TO MEASURE`): ruler first, then print. Print `usb_test` before
-    the base and `lid_test` before the lid (hole sizes were tested with a 0.4 nozzle).
+  - Sizes are from a ruler (±0.5 mm). Print the
+    test pieces before the base and the lid (hole sizes were tested with a 0.4 nozzle).
   - The cyan OLED stays; its window is a separate small part.
-- **Next:** measure, print and assemble the case (WORKSHOP), then set `IN_CASE` in
+- **Next:** print and assemble the case (WORKSHOP), then set `IN_CASE` in
   `oled/oled.c` to 1: it turns the picture 180° (the OLED's pins face the player there).
 - **Parts:** all on hand and header pins soldered. Status per part in
   `docs/MCXN236-Stylophone-BOM.csv`. Open checks H1–H8 are in `docs/DECISIONS.md`.

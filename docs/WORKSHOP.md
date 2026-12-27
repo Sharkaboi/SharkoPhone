@@ -122,8 +122,14 @@ things work; this file is the how.
 2. Flatten the roll's curl (coil set, a permanent bend): bend it slightly past straight the
    other way. Pull the strip over a pen or rounded edge, curl facing away, under light
    tension; check after each pass. Then roll a smooth bottle firmly along it on glass or a
-   tile. Weight alone (books) only holds it flat until released. Plastic can't flatten
-   metal: it flexes. Clean with IPA.
+   tile. Weight alone (books) only holds it flat until released. Clean with IPA.
+   - Or use the printed tool, `docs/enclosure/key_tool.scad` (36 min, 26 g; not tried yet): weave the strip
+     through its 7 posts, on edge, put the cap on so it can't climb out, and pull straight. Each post bends it past straight the other way, a lot at
+     first, then less and less, so little curl is left whichever way it started. Calculated: a 10 mm
+     bow over one key drops below 1 mm; the glue holds the rest flat. The slot at the exit doesn't
+     flatten (metal springs back from a squeeze); it stops a crooked pull from bending the strip again.
+   - The same tool cuts to length: strip against the stop, snip along the tool's end face (50 or
+     17 mm). The notches show where the wire goes. Never solder on it: PLA softens at 60 °C.
 3. Cut 13 × 50 mm with a set square and snips (or a paper guillotine), in one smooth cut
    each: 650 mm of the 1 m strip. Scissors bend the cut end: flatten it between two flat
    metal faces (vise jaws, flat pliers). Scrub the cut ends bright (step 1), then IPA.
@@ -257,8 +263,9 @@ things work; this file is the how.
 ## Touch board (HW-017, MPR121)
 - 3.3V → D+, GND and ADD → D−, SDA, SCL to their strips, IRQ empty. Electrodes 0–4 = pads.
   Never 5 V. Clean the flux off its pins with IPA: it leaks between the electrodes.
-- Pad: solder a thin wire to the nickel, stick it flat under the skin with thin double-sided
-  tape, solder side away from the plastic. No air gap.
+- Pad: 17 × 8 mm of nickel strip, a thin wire soldered to the middle of its back. Foam tape on both
+  sides of the joint sticks it to the clamp bar, which presses it flat against the lid. No air gap
+  between nickel and lid.
 - Hands off the wires and the tile's back while testing; reset with nothing near the pads, so
   the board learns the untouched level.
 
@@ -381,7 +388,8 @@ things work; this file is the how.
   with a finger notch, so cards swap with the case closed. Screw the module to a printed
   bracket: card pushes then load the bracket, not the header pins.
   - Friction slot (ours; the card sticks out): set the module back from the wall by
-    stickout − wall thickness, so the card ends flush with the outside. A pinch notch
+    stickout − wall thickness, so the card ends flush with the outside. Ours: metal slot 3 mm beyond the
+    board, card 7 mm beyond the slot. A pinch notch
     above and below the card lets fingers grip it.
   - Push-push slot (clicks in, springs out): thin the wall to ~1 mm at the cutout so a
     fingernail reaches the card.
@@ -392,17 +400,25 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 
 | Print | Time | Weight | Notes |
 |---|---|---|---|
-| `usb_test`, `strips`, `caps` | 13 min | 6 g | First. A corner of the base: the board's USB sockets must drop in |
-| `legend_test`, `lid_test` | 25 min | 14 g | A corner of the real lid + the switch hole |
-| `base` | 2 h 18 | 136 g | 0.3 mm layers |
-| `legend`, then `lid` | 1 h 45 | 73 g | Two jobs on one plate, see below |
+| `usb_test`, `strips`, `caps`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 34 min | 19 g | First: every size that came from a ruler or a photo |
+| `legend_test`, `lid_test` | 34 min | 18 g | Pieces of the real lid: corner, switch, encoder, one touch pad, speaker hook |
+| `base` | 2 h 21 | 138 g | 0.3 mm layers |
+| `legend`, then `lid` | 1 h 55 | 74 g | Two jobs on one plate, see below |
 | `keyplate` | 24 min | 19 g | |
-| `bezel`, `oled_bar`, `sd_bracket`, `sd_bar`, `dogs`, `ports`, `light_tube` | 36 min | 14 g | Tube in white |
+| `oled_bar`, `dogs`, `ports`, `pad_bar`, `light_tube` | 28 min | 14 g | Tube in white |
 
 (P1S, 0.6 mm nozzle, 0.3 mm first layer then 0.24, 3 walls, 15 % infill, wall generator *Arachne*.)
 
 - The hole sizes above were tested with a 0.4 nozzle. A wider line rounds corners more and can
   make holes smaller, so `lid_test` checks them again: knob, switch and cap holes, one insert.
+- What to try on the test pieces:
+  - USB sockets drop into `usb_test`. The card goes in and out through `sd_bracket`, module lying in it.
+  - Screen in `bezel`, switched on: it slides about 1 mm each way, so the picture can be centred.
+  - `knobs3`: three fits for the encoder's shaft (1–3 notches underneath). Keep the one that is snug.
+  - Encoder and one pot in `lid_test`, knobs on: they should hang 1–2 mm above the lid, and
+    the encoder's must still push down. The pot's shaft
+    is plastic: if its knob sits too high, saw the shaft shorter by the difference.
+  - Speaker with its foam ring under the hook: it must go in and squeeze the foam a little.
 - White lettering without a colour changer: it is exactly the first layer (0.3 mm; our white covers in
   that). Not tried yet, so `lid_test` goes first.
   1. Print `legend` in white. Leave it on the plate, touch nothing.
@@ -412,16 +428,19 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 
 - Inserts: 14 long (5 lid posts, 4 + 1 clamps, 2 screen, 2 card), 4 short (FRDM posts).
 - Screws: M3x10 ×9 (5 lid, from below; 2 screen; 2 card), M3x8 ×5 clamps, M3x6 ×4 FRDM, M2.5x6 ×4
-  green boards, M2x6 + nut ×3 button strips.
+  green boards, M2x6 + nut ×7 (3 button strips, 4 pad bar).
 - A *clamp* ("dog") is one screw with a printed toe that presses on the part next to it. It
   holds a part that has no holes of its own, and one screw frees it.
 
 1. Inserts into lid and base. Let them cool before any screw.
-2. Lid, face down on a cloth: window, then the screen, then its bar. Buttons with caps, then their
-   strips. Knobs' and switch's nuts. Foam ring, then the speaker: tilt it under its hook.
+2. Lid, face down on a cloth: window, then the screen, then its bar: loose, centre the lit picture, tighten. Buttons with caps, then their
+   strips. Knobs' and switch's nuts; the switch's lever points to the flat of its thread when on: flat to
+   the back = up is on. Foam ring, then the speaker: tilt it under its hook.
 3. Key plate: front edge under the 3 hooks, then the 4 clamps; two of them also hold the speaker.
-4. Nickel pads under the 5 touch outlines; white tube into its ring.
+4. Touch pads: nuts into the 4 slots (before the key plate goes in), pads on the bar with foam tape, wires
+   out through its gaps, bar on, 4 screws. White tube into its ring.
 5. Base: FRDM first: slide its sockets into the wall holes, then 4 screws. Green boards: cut edge
-   under the lips, then 2 screws each. Touch board and ladder share one clamp.
-6. Card holder: bracket, module, bar. Aux-in jack and its nut.
+   under the lips, then 2 screws each. Touch board and ladder share one clamp; they sit 4 mm higher, because the
+   ladder reaches over the edge of the power board.
+6. Card holder: bracket, module, bar: push its lip against the module, then tighten. Cover on the audio socket's hole.
 7. Lay the lid beside the base, plug everything in, test, tie the wires along the walls, close.

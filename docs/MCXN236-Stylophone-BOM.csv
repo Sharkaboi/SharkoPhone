@@ -2,14 +2,14 @@ Item,Detail,Qty,Status,Stage,Notes
 FRDM-MCXN236 board + USB-C cable,Rev C,1,tested,all,Power + flash via J10
 UDA1334A I2S DAC,WCMCU-1334 (Robu R175135),1,have - pins soldered,v1c,VIN 5 V; onboard 3.5 mm jack unused (headphones via the USB sound card); ~50 x 30 mm; 17.5 mm tall with pins
 PAM8403 amp,Plain board without pot,~3,have - 1 suspect,v4,One may be heat-damaged (check H1). Speaker between L+ and L- only. Never for headphones; 20 x 25 x 5 mm; 17.5 mm tall with pins
-Speaker,8 ohm 1 W,1,leads soldered - tested,v1c,40 mm diameter; coil 7.7 ohm; grey half F-F leads onto the amp's L+ / L-
+Speaker,8 ohm 1 W,1,leads soldered - tested,v1c,40 mm diameter; 6-7 mm deep; rim 2-2.5 mm; coil 7.7 ohm; grey half F-F leads onto the amp's L+ / L-
 OLED 0.96in SSD1306 module,4-pin I2C (Quartz),1,have - pins soldered,v1b,3.3 V; pins 1-4 = GND VDD SCK SDA; address 0x3C (alt 0x3D)
 OLED bare panel,QG-2864KSWEG01 (Robu R179503),1,unusable,-,Needs its own PCB; return or keep for a first-PCB project
 MPR121 touch board,Robu 815857 (HW-017),1,tested,v2b,Touch row of 5 backing pads (D10); ADD to GND = 0x5A; 35 x 20 x 15 mm
-Mini micro-SD module,3.3 V version (Robu 699588),1,in use on the bench,v3,Shares SPI pins with the MCU-Link bridge; 20 x 20 x 15 mm; friction slot; card sticks out 7.5 mm
+Mini micro-SD module,3.3 V version (Robu 699588),1,in use on the bench,v3,Shares SPI pins with the MCU-Link bridge; board 18 x 17 mm; its metal slot sticks out 3 mm more and the card another 7 mm; friction slot
 microSD cards,4 GB + 32 GB,2,have (4 GB in use),v3,FAT32 (force FAT32 on the 32 GB)
 Tactile buttons,12x12x8 mm 4-pin,pack,5 wired - octave tested,v1d,Use two diagonal pins; half M-M leads on OCT- OCT+ MODE SOUND SCREEN
-Rotary encoder,KY-040,1,have,v2,Run at 3.3 V
+Rotary encoder,KY-040,1,have,v2,Run at 3.3 V; D-shaped 6 mm shaft: bought knobs do not fit; printed knob
 Pots,Jenstar B-10K linear + knobs,4,2 work + 2 dead (outer lug loose inside),v1d,16 mm round can; plastic shaft; threaded bushing + nut. Middle lug = wiper; swap outer lugs to reverse direction
 Toggle switch,SPDT,1,leads soldered - tested,v4,Speaker on/off (in series with the speaker): half F-F on the middle lug onto amp L+; half M-M on the end lug into the speaker's L+ lead
 Resistor 1k 1% metal film,Yageo MFR-12 (Robu R203195),20,in use - breadboard ladder,v1a,Ladder only; pick 13 that measure closest
@@ -24,7 +24,7 @@ Silicone wire 26 AWG stranded,Robu 1825009,2 m,have,v1a,Stylus cable
 Silicone wire 24 AWG stranded,Black,1 m,have,v4,Flexing leads
 Solid wire 23-24 AWG,,few m,have,v4,Fixed wiring
 3.5 mm plug,,3,1 have + 2 ordered,v4,Stylus tip + inner end of the stylus cable (D26); one spare tip
-3.5 mm panel jack,5-pin stereo socket with threaded barrel (Quartz),2,have - panel hole tested,v4,Aux-in in the back wall (D25); spare
+3.5 mm panel jack,5-pin stereo socket with threaded barrel (Quartz),2,have - panel hole tested,v4,For later: headphones or aux-in in the back wall's covered hole (D16); spare
 PJ311 3.5 mm jack,3-pin (no switch) (Robu 1883447),5,have,v4,Stylus socket on the power + stylus board (D26); spares
 Stylus tip,3.5 mm plug (tip contact only) in a printed grip,1,see 3.5 mm plug,v4,D26; brass rod dropped
 Breadboard,MB-102 830 points,1,in use,v1,
@@ -40,6 +40,9 @@ Heat-set inserts (short),M3 x 4 x 4.2 brass,10,ordered,v4,FRDM posts: keep the b
 Screws + nuts,M3x6 x8 / M2x6 x8 / M2 nuts x8 / M2.5x6 x4,28,have,v4,
 Screws + nuts,M3x10 x12 / M3x8 x8 / M2x6 x12 / M2 nuts x12,44,ordered,v4,Case / key plate + speaker clamp / modules + button cages
 Heat-shrink,4 mm clear,1 m,ordered,v4,Wire labels: clear sleeve over a paper tag
+Foam tape,Double-sided (stationery shop); 1.5 mm thick,1,have,v4,Speaker seal; spring behind the touch pads
+B7000 glue,,1,have,v4,Keys onto the key plate; seals the key edges (no varnish needed)
+Rubber feet,,4+,have,v4,Under the case
 Project boxes,5 small + 130 x 60,6,have,-,Parts storage
 Multimeter,MAS830L,1,in use,all,
 Caliper,-,0,not bought,-,Sizes come from printed gauges (round holes; flats; bores) and a ruler
