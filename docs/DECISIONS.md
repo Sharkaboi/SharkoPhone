@@ -127,8 +127,8 @@ too. Same I2C bus as the OLED at 0x5A (ADD → GND), polled 100×/s. The 5 push 
 | Encoder | First touch = show the menu · turn = choose setting · push = edit · turn = change |
 | Toggle switch | Speaker on/off (hardware) |
 
-**D12 RGB LED: 7 colours, one per note letter;** sharps share their letter's colour. A hardware timer dims
-red, green and blue separately, so they mix evenly (LEARNING #53).
+**D12 RGB LED: dropped.** It lit up in a colour per note letter, under a window in the lid. The screen shows the
+note already, so the LED stays off and the lid has no window for it.
 
 **D13 OLED: our own small driver and drawing code.** Text, lines and bitmaps, so anything
 can be drawn. One colour (cyan), each dot on or off. Screensaver: GIFs that the PC has turned

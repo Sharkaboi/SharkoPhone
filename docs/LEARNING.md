@@ -497,7 +497,7 @@ Every push, pull and sideways knock on a cable has to end somewhere.
 An LED's brightness is hard to set with voltage: a little less and it goes dark. So keep the voltage and
 switch it on and off faster than the eye follows (*pulse-width modulation*). On half the time looks dimmer,
 though more than half as bright: eyes are not linear.
-- Our three LED pins are outputs of one hardware timer. It counts 0–479, 25,000 times a second; each output
+- (The LED was dropped later, D12; the method is the point.) Our three LED pins were outputs of one hardware timer. It counts 0–479, 25,000 times a second; each output
   is on until the count reaches its own number. Changing a colour = writing three numbers; the processor
   does nothing else.
 - 25 kHz, not 200 Hz: every switch pulls a small pulse of current through the shared ground. Above hearing,

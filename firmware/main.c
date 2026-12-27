@@ -8,7 +8,6 @@
 #include "buttons/buttons.h"
 #include "inputs/inputs.h"
 #include "demo/demo.h"
-#include "led/led.h"
 #include "encoder/encoder.h"
 #include "menu/menu.h"
 #include "touch/touch.h"
@@ -84,7 +83,6 @@ static void show_knobs(bool hidden)
 int main(void)
 {
     BOARD_InitHardware();
-    led_init();
     i2c_init();
     i2c_recover(); /* a reset mid-transfer (SW1, flashing) leaves the OLED holding SDA */
     PRINTF("v2\r\n");
@@ -101,7 +99,7 @@ int main(void)
     inputs_init();
     menu_init();
 
-    int shown = -1, octave = 0, wave = WAVE_SQUARE, passes = 0;
+    int octave = 0, wave = WAVE_SQUARE, passes = 0;
     bool sampling = false;
     while (1)
     {
@@ -162,11 +160,6 @@ int main(void)
         {
             const char *sound = usb_copying() ? "Card on USB" : clips ? samples_bank() : sampling ? "No card" : WAVE[wave];
             ui_poll(sound, clips || usb_copying() ? -1 : wave, note_name(key, octave), octave);
-        }
-        if (key != shown)
-        {
-            shown = key;
-            led_note(key);
         }
         static unsigned pass, held;
         if (pads && ++pass >= 10 && !i2c_busy()) /* about 100 times a second */

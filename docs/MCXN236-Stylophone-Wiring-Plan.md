@@ -63,7 +63,6 @@ USB (J11, v5) ──► computer or phone ──► headphones
 - **Touch row** (MPR121, v2b): `3V3`, GND, SDA ← `P1_16`, SCL ← `P1_17` (shared with the
   OLED), ADD → GND (address 0x5A), IRQ unused (polled). Electrodes 0–4 = 5 nickel pads
   under a ~1 mm printed skin, each on its own short wire. No other parts: the chip senses.
-- **RGB LED**: onboard, no wiring.
 
 ## 5. Low-noise checklist
 1. Short, direct DAC ground to the star point.

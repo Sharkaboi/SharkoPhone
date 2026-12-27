@@ -30,7 +30,7 @@ A 13-key stylophone on the FRDM-MCXN236. A stylus (a 3.5 mm plug tip on a silico
 cable, D26) touches nickel keys wired as a resistor ladder. It has synth tones
 (square/saw/triangle/sine, sub-oscillator, envelope, filter, vibrato, echo), optional
 microSD samples (pitched, or one clip per key), an OLED with menu and GIF screensaver,
-4 knobs, an encoder, 5 buttons, an RGB LED, and speaker out; headphones through the USB
+4 knobs, an encoder, 5 buttons, and speaker out; headphones through the USB
 sound card (v5). Reference: the original Stylophone (square tone, tuning, vibrato) plus
 GEN X-1-style extras. Every module plugs into sockets, so the board can be reused with
 zero desoldering. A row of 5 touch backing pads (MPR121, v2b) loops a bass line or drone
@@ -109,10 +109,6 @@ record/loop, presets.
   - Octave buttons in `buttons/` (`P2_0` −, `P0_21` +; pull-ups, 20 ms debounce): ±2
     octaves, note names follow (C2…C7), a held note jumps at once. Tested B3…B6.
     Low notes sound much quieter on the bare speaker (LEARNING #26).
-  - RGB LED in `led/` (D13: red `P4_18`, green `P4_19`, blue `P4_17`, on = pin low): one
-    colour per note letter, off with no key. Full brightness; green outshines red (D
-    looks green, not yellow) and white looks bluish (LEARNING #33). Dim + balance with
-    PWM at v4, sized to the light pipe.
 - **v2 ✅** synth:
   - Waveforms on SOUND (`P3_18`): square (default) → saw → triangle → sine; square and
     saw edges rounded with PolyBLEP against aliasing (LEARNING #34); square/saw scaled
@@ -189,9 +185,7 @@ record/loop, presets.
     taps: 0 → all seen. Two octaves up no longer drops samples.
   - Tested: 12 banks × 13 keys at two octaves, tracks bit-exact, recovers from a jammed
     I2C bus, no-key reading ≤ 162 (guard 260), 108 files compared over USB copy. Played by hand. Page tested in Chrome and Firefox.
-- **v4 LED dimming ✅** `led/`: timer 3 dims each colour in hardware at 25 kHz (`LEVEL` in `led.c`). On-times
-  measured at the pins, colours judged right by eye; no change in the stylus reading or the audio. Final
-  brightness: in the case.
+- **RGB LED: dropped** (D12). `led/` and its window in the lid are gone; the LED stays off.
 - **v4 (case), v0 design, not printed:** `docs/enclosure/case.scad` (D25). Checked on the computer: no
   part overlaps another, every printed part is one solid piece and needs no supports, and all
   lettering comes out in the slicer. Printer: P1S, now with a 0.6 mm nozzle: ~5 h, ~250 g.
@@ -332,7 +326,7 @@ Buttons and encoder: switch to GND, internal pull-up, no resistors.
 - v2b ✅ backing pads: MPR121 touch row; hold a pad = backing under the stylus (D10)
 - v3 microSD samples ✅ (FatFs + SPI driver); screensaver ✅
 - v4 build: OpenSCAD enclosure 180 × 140 × 45 mm (D25), nickel key plate, stylus cable
-  (D26), two-colour legends (D27), speaker stage, LED light pipe with PWM dimming,
+  (D26), two-colour legends (D27), speaker stage,
   openings for both USB-C ports
 - v5 USB on `J11` ✅ (D24): one cable for power and sound both ways: the PC hears and records
   the synth, and PC sound plays through our speaker; or, chosen in the menu, the SD card as

@@ -1,7 +1,6 @@
 #include "demo.h"
 #include "audio/audio.h"
 #include "inputs/inputs.h"
-#include "led/led.h"
 #include "fsl_common.h"
 #include <math.h>
 
@@ -44,7 +43,6 @@ static void part(int wave, float from, float to, const step_t *s, int n)
         int ms = s[i].len * SIXTEENTH, t;
         uint32_t start = DWT->CYCCNT; /* timed by the clock, so the tempo holds however long the maths takes */
         note++;
-        led_note((s[i].semi + 33) % 12 + 1);
         while ((t = (int)((DWT->CYCCNT - start) / (SystemCoreClock / 1000U))) < ms)
         {
             float cut     = s[i].wobble ? 0.55f - 0.3f * cosf(TWO_PI * s[i].wobble * t / (4.0f * SIXTEENTH))
@@ -64,5 +62,4 @@ void demo_play(void)
     part(WAVE_TRIANGLE, 0.9f, 0.9f, LEAD, ARRAY_SIZE(LEAD));
     part(WAVE_SAW, 0.0f, 0.0f, DROP, ARRAY_SIZE(DROP));
     part(WAVE_SQUARE, 0.6f, 1.0f, RUN, ARRAY_SIZE(RUN));
-    led_note(0);
 }
