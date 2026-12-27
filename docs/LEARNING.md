@@ -518,3 +518,11 @@ Our screen is 128 × 64 dots, 22 × 11 mm, each dot on or off.
   if it differs from the last one: no list of "what changed" to forget something in, and a silent bus at rest.
 - The page code doesn't know it runs on a board, so the PC can run the same code with a scripted player and
   save the screens as pictures. Bugs in buttons and time-outs show up before flashing.
+
+## 55. A filter that remembers
+The 100 nF at the stylus input swallows short noise because it needs time to fill and drain. After a lift only
+the 100 kΩ drains it: 100 kΩ × 100 nF = 10 ms for each fall to 37 %.
+- On the way down the voltage passes the level of every lower key and stays ~5 ms in the last ones. Counting
+  "the same key for 3 ms" took that for a note.
+- A held key stands still, a draining capacitor doesn't: `keys.c` now also asks for a steady voltage.
+- General rule: a filter trades noise for delay. Anything reading it must expect the slide.
