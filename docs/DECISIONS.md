@@ -124,7 +124,7 @@ too. Same I2C bus as the OLED at 0x5A (ADD → GND), polled 100×/s. The 5 push 
 | Mode | Synth tones ↔ SD samples |
 | Sound | Next waveform (tones) or next bank (samples) |
 | Screen | Screensaver on/off |
-| Encoder | Turn = choose setting · push = edit · turn = change |
+| Encoder | First touch = show the menu · turn = choose setting · push = edit · turn = change |
 | Toggle switch | Speaker on/off (hardware) |
 
 **D12 RGB LED: 7 colours, one per note letter;** sharps share their letter's colour. A hardware timer dims
@@ -135,7 +135,12 @@ can be drawn. One colour (cyan), each dot on or off. Screensaver: GIFs that the 
 into films, lists of ready-made screens: the board only reads them, 1 ms each. The card makers
 (`card.py` on the card and the web page `docs/card/`) make them. Converting on the board was tried,
 right after copying: 22 s of waiting for a 6 MB GIF. The card needs at least one sound bank too. Without a card: a live oscilloscope of the sound. The Screen button
-toggles it. Otherwise the display shows the note and the menu.
+toggles it. Otherwise there are two pages (`ui/`), the common pattern of small instrument screens:
+- **Home:** the sound's name, the note, and a live picture of the sound. At rest: the wave's shape.
+- **Setting:** name, one big value, a bar. Comes up when a knob or the menu knob is touched, leaves after 3 s.
+  The highlight sits on what the next turn changes: the name (another setting) or the value.
+- One main thing per page and nothing smaller than 2 mm: it is read from arm's length. Font: Roboto Condensed
+  Bold (Apache 2.0). 20 pictures a second at most, and none while nothing changes: a quiet bus is a quiet speaker.
 
 **D14 Code layout:** one firmware project, one folder per feature.
 

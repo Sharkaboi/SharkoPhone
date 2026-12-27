@@ -198,6 +198,9 @@ record/loop, presets.
   - Sizes are from a ruler (±0.5 mm). Print the
     test pieces before the base and the lid (hole sizes were tested with a 0.4 nozzle).
   - The cyan OLED stays; its window is a separate small part.
+- **v4 (screen pages), not yet tried on the board:** `ui/` (D13): a home page and a setting page, new font. The menu,
+  the knobs and the screensaver's live picture use it. Tested on the PC by running `main.c` with a scripted player.
+  To check on the board: touch → note time, noise while playing, brightness of the highlight.
 - **Next:** print and assemble the case (WORKSHOP), then set `IN_CASE` in
   `oled/oled.c` to 1: it turns the picture 180° (the OLED's pins face the player there).
 - **Parts:** all on hand and header pins soldered. Status per part in

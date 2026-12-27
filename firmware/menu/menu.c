@@ -1,6 +1,7 @@
 #include "menu.h"
 #include "audio/audio.h"
 #include "backing/backing.h"
+#include "ui/ui.h"
 #include "usb/usb_mode.h"
 #include "fsl_common.h"
 #include <stdio.h>
@@ -16,15 +17,15 @@ static struct
     const char *const *names; /* shown instead of the number */
 } ITEM[] = {
     {"Resonance", "%", 0, 0, 100, 5, audio_resonance},
-    {"Sub", "%", 0, 0, 100, 5, audio_sub},
+    {"Sub bass", "%", 0, 0, 100, 5, audio_sub},
     {"Attack", "ms", 0, 0, 500, 10, audio_attack},
     {"Release", "ms", 40, 0, 2000, 20, audio_release},
-    {"Vib speed", "Hz", 7, 1, 15, 1, audio_vibrato_speed},
+    {"Vibrato speed", "Hz", 7, 1, 15, 1, audio_vibrato_speed},
     {"Echo", "%", 0, 0, 100, 5, audio_echo},
     {"Echo time", "ms", 300, 40, ECHO_MAX_MS, 20, audio_echo_time},
     {"Pads", "", PADS_TRACKS, 0, PADS_MODES - 1, 1, backing_mode, PAD_MODE},
     {"Pad level", "%", 60, 0, 100, 5, audio_backing_level},
-    {"Tempo", "", 110, 60, 180, 5, backing_tempo},
+    {"Tempo", "bpm", 110, 60, 180, 5, backing_tempo},
     {"USB", "", USB_SYNTH, USB_SYNTH, USB_COPY, 1, usb_mode, USB_MODE},
 };
 #define ITEMS ((int)ARRAY_SIZE(ITEM))
@@ -40,37 +41,44 @@ void menu_init(void)
     }
 }
 
+static void show(void)
+{
+    char number[8];
+    int v = ITEM[chosen].value, from = 0, to = v - ITEM[chosen].min, all = ITEM[chosen].max - ITEM[chosen].min;
+    if (ITEM[chosen].names) /* the bar has a part for each: fill this one */
+    {
+        from = to++;
+        all++;
+    }
+    snprintf(number, sizeof number, "%d", v);
+    ui_setting(ITEM[chosen].name, ITEM[chosen].names ? ITEM[chosen].names[v] : number, ITEM[chosen].unit,
+               (float)from / all, (float)to / all, !editing);
+}
+
 bool menu_update(int turned, bool pushed)
 {
-    if (pushed)
+    if (!turned && !pushed)
+    {
+        return false;
+    }
+    if (!ui_showing(ITEM[chosen].name))
+    {
+        editing = false;
+    }
+    else if (pushed)
     {
         editing = !editing;
     }
-    if (turned && editing)
+    else if (editing)
     {
         int v = ITEM[chosen].value + turned * ITEM[chosen].step;
         ITEM[chosen].value = MIN(MAX(v, ITEM[chosen].min), ITEM[chosen].max);
         ITEM[chosen].apply(ITEM[chosen].value);
     }
-    else if (turned)
+    else
     {
         chosen = ((chosen + turned) % ITEMS + ITEMS) % ITEMS;
     }
-    return pushed || turned;
-}
-
-const char *menu_line(void)
-{
-    static char line[17]; /* 16 characters fill the screen's width */
-    char value[7];
-    if (ITEM[chosen].names)
-    {
-        snprintf(value, sizeof value, "%s", ITEM[chosen].names[ITEM[chosen].value]);
-    }
-    else
-    {
-        snprintf(value, sizeof value, "%d%s", ITEM[chosen].value, ITEM[chosen].unit);
-    }
-    snprintf(line, sizeof line, "%c%-9s%6s", editing ? '>' : ' ', ITEM[chosen].name, value);
-    return line;
+    show();
+    return true;
 }

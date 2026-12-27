@@ -1,10 +1,9 @@
 #include "screensaver.h"
 #include "oled/oled.h"
-#include "audio/audio.h"
+#include "ui/ui.h"
 #include "sd/sd.h"
 #include "fsl_common.h"
 #include <stdio.h>
-#include <stdlib.h>
 
 #define FOLDER "/STYLO/SCREENSAVER/FILMS"
 
@@ -22,32 +21,6 @@ static bool next_screen(uint16_t *ms)
     }
     return f_read(&film, ms, sizeof *ms, &n) == FR_OK && f_read(&film, oled_frame(), OLED_BYTES, &n) == FR_OK &&
            n == OLED_BYTES;
-}
-
-/* The last 8 ms of sound, starting where it rises through zero so that a note stands still. */
-static void draw_sound(void)
-{
-    static int16_t sound[AUDIO_RECENT];
-    int start = 1, peak = 1;
-    audio_recent(sound);
-    for (int i = 0; i < AUDIO_RECENT; i++)
-    {
-        peak = MAX(peak, abs(sound[i]));
-    }
-    while (start < AUDIO_RECENT - OLED_W && !(sound[start - 1] < 0 && sound[start] >= 0))
-    {
-        start++;
-    }
-    oled_clear();
-    for (int x = 0, was = OLED_H / 2; x < OLED_W; x++)
-    {
-        int y = OLED_H / 2 - sound[start + x] * (OLED_H / 2 - 2) / peak;
-        for (int dot = MIN(y, was); dot <= MAX(y, was); dot++)
-        {
-            oled_pixel(x, dot, true);
-        }
-        was = y;
-    }
 }
 
 void screensaver_toggle(bool card)
@@ -88,7 +61,8 @@ void screensaver_poll(bool card)
     }
     if (showing == SOUND)
     {
-        draw_sound();
+        oled_clear();
+        ui_live(0, 0, OLED_W, OLED_H);
         ms = 66U;
     }
     oled_show();

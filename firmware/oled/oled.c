@@ -1,5 +1,6 @@
+#pragma GCC optimize("O2") /* redrawn 20 times a second while playing */
 #include "oled.h"
-#include "font8x8.h"
+#include "fonts.h"
 #include "i2c/i2c.h"
 #include "fsl_debug_console.h"
 #include <string.h>
@@ -60,40 +61,53 @@ void oled_pixel(int x, int y, bool on)
     }
 }
 
-static void block(int x, int y, int size)
+void oled_flip(int x, int y, int w, int h)
 {
-    for (int dx = 0; dx < size; dx++)
+    for (int dx = 0; dx < w; dx++)
     {
-        for (int dy = 0; dy < size; dy++)
+        for (int dy = 0; dy < h; dy++)
         {
-            oled_pixel(x + dx, y + dy, true);
+            bool corner = h > 4 && (dx == 0 || dx == w - 1) && (dy == 0 || dy == h - 1);
+            int px = x + dx, py = y + dy;
+            if (!corner && px >= 0 && px < OLED_W && py >= 0 && py < OLED_H)
+            {
+                frame[py / 8][px] ^= 1U << (py % 8);
+            }
         }
     }
 }
 
-void oled_text(int x, int y, int scale, const char *s)
+int oled_text(int size, int x, int y, const char *s)
 {
-    for (; *s; s++, x += 8 * scale)
+    const uint32_t *column = size == BIG ? BIG_COLUMN : SMALL_COLUMN;
+    const uint16_t *at     = size == BIG ? BIG_AT : SMALL_AT;
+    for (; *s; s++)
     {
-        const uint8_t *glyph = FONT8X8[(*s < 32 || *s > 127) ? 0 : *s - 32];
-        for (int col = 0; col < 8; col++)
+        int c = *s < 32 || *s > 126 ? 0 : *s - 32;
+        for (int i = at[c]; i < at[c + 1]; i++, x++)
         {
-            for (int row = 0; row < 8; row++)
+            for (uint32_t dots = column[i], row = 0; dots; dots >>= 1, row++)
             {
-                if ((glyph[col] >> row) & 1U)
+                if (dots & 1U)
                 {
-                    block(x + col * scale, y + row * scale, scale);
+                    oled_pixel(x, y + (int)row, true);
                 }
             }
         }
     }
+    return x;
 }
 
 static int piece = -1; /* next one to send: 0 = "a whole screen follows", 1..8 = a band each; -1 = nothing queued */
 
 void oled_show(void)
 {
-    piece = 0;
+    static uint8_t shown[sizeof frame];
+    if (memcmp(shown, frame, sizeof frame) != 0) /* nothing new: keep the bus quiet */
+    {
+        memcpy(shown, frame, sizeof frame);
+        piece = 0;
+    }
 }
 
 bool oled_busy(void)

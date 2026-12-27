@@ -16,23 +16,18 @@
 #include "samples/samples.h"
 #include "usb/usb_mode.h"
 #include "screensaver/screensaver.h"
+#include "ui/ui.h"
 #include <math.h>
 #include <stdio.h>
-#include <string.h>
 
 static const char *const LETTER[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 
-/* Keys 1..13 are C4..C5, moved by the octave buttons; "--" for no key. */
-static void note_name(char *s, int key, int octave)
+/* Keys 1..13 are C4..C5, moved by the octave buttons; nothing for no key. */
+static const char *note_name(int key, int octave)
 {
-    if (key)
-    {
-        snprintf(s, 5, "%s%d", LETTER[(key - 1) % 12], 4 + octave + (key - 1) / 12);
-    }
-    else
-    {
-        strcpy(s, "--");
-    }
+    static char s[5];
+    snprintf(s, sizeof s, key ? "%s%d" : "", LETTER[(key + 11) % 12], 4 + octave + (key - 1) / 12);
+    return s;
 }
 
 /* Equal temperament: each key is 2^(1/12) higher than the one before; key 1 = C4.
@@ -52,15 +47,38 @@ static float semitones(float pos)
     return d > 0.0f ? copysignf(d / 0.95f, s) : 0.0f;
 }
 
-static const char *const WAVE[] = {"square", "saw", "triangle", "sine"};
+static const char *const WAVE[] = {"Square", "Saw", "Triangle", "Sine"};
 
-static void draw(const char *name, const char *title)
+/* A turned knob shows its value: 2 % brings the page up, then every percent counts. */
+static void show_knobs(bool hidden)
 {
-    oled_clear();
-    oled_text(0, 0, 1, title);
-    oled_text((OLED_W - 24 * (int)strlen(name)) / 2, 20, 3, name); /* centred, 24 px/char */
-    oled_text(0, 56, 1, menu_line());
-    oled_show();
+    static const char *const NAME[] = {"Volume", "Tuning", "Cutoff", "Vibrato"}; /* in the order of KNOB_... */
+    static float shown[KNOBS];
+    for (int k = 0; k < KNOBS; k++)
+    {
+        float pos = knob(k), from = 0.0f, to = pos;
+        const char *unit = "%";
+        char value[8];
+        if (fabsf(pos - shown[k]) < (ui_showing(NAME[k]) ? 0.005f : 0.02f))
+        {
+            continue;
+        }
+        shown[k] = pos;
+        if (hidden)
+        {
+            continue;
+        }
+        snprintf(value, sizeof value, "%d", (int)(pos * 100.0f + 0.5f));
+        if (k == KNOB_TUNE)
+        {
+            int cents = (int)(semitones(pos) * 100.0f);
+            from      = MIN(pos, 0.5f);
+            to        = MAX(pos, 0.5f);
+            unit      = cents ? "cents" : "";
+            snprintf(value, sizeof value, cents ? "%+d" : "in tune", cents);
+        }
+        ui_setting(NAME[k], value, unit, from, to, false);
+    }
 }
 
 int main(void)
@@ -83,8 +101,7 @@ int main(void)
     inputs_init();
     menu_init();
 
-    int shown = -1, shown_octave = 0, octave = 0, wave = WAVE_SQUARE;
-    const char *shown_title = NULL;
+    int shown = -1, octave = 0, wave = WAVE_SQUARE, passes = 0;
     bool sampling = false;
     while (1)
     {
@@ -106,7 +123,6 @@ int main(void)
         if (pressed & BTN_SOUND && clips)
         {
             samples_next_bank();
-            shown = -1;
         }
         else if (pressed & BTN_SOUND)
         {
@@ -120,11 +136,15 @@ int main(void)
             audio_wave(wave);
         }
 
-        bool menu_changed = menu_update(encoder_turned(), pressed & BTN_PUSH);
-        if (pressed & BTN_SCREEN)
+        bool touched = menu_update(encoder_turned(), pressed & BTN_PUSH);
+        if (pressed & (BTN_MODE | BTN_SOUND | BTN_OCT_DOWN | BTN_OCT_UP))
+        {
+            ui_home();
+            touched |= (pressed & (BTN_MODE | BTN_SOUND)) != 0U;
+        }
+        if (pressed & BTN_SCREEN || (touched && screensaver_on())) /* a setting was touched: show it */
         {
             screensaver_toggle(!usb_copying());
-            shown = -1;
         }
 
         float st = semitones(knob(KNOB_TUNE));
@@ -136,25 +156,16 @@ int main(void)
          * the tune knob only bends the held note. */
         audio_play(key && !clips ? key + 13 * (octave + 2) : 0, hz);
         samples_play(clips ? key : 0, st + 12.0f * octave);
-        const char *title = usb_copying() ? "card on USB" : clips ? samples_bank() : sampling ? "no SD sounds" : WAVE[wave];
-
-        /* Only on a change: every screen update is a 1 KB I2C burst, whose current pulses
-         * leak into the audio through the shared ground (heard as crackle). */
-        if (key != shown || octave != shown_octave || title != shown_title || menu_changed)
+        show_knobs(screensaver_on() || passes < 1000); /* at power-on the readings still settle */
+        passes = MIN(passes + 1, 1000);
+        if (!screensaver_on())
         {
-            if (screensaver_on() && (menu_changed || (shown_title && title != shown_title)))
-            {
-                screensaver_toggle(false); /* a setting was touched: show it */
-            }
-            char name[5];
-            shown        = key;
-            shown_octave = octave;
-            shown_title  = title;
-            note_name(name, key, octave);
-            if (!screensaver_on())
-            {
-                draw(name, title);
-            }
+            const char *sound = usb_copying() ? "Card on USB" : clips ? samples_bank() : sampling ? "No card" : WAVE[wave];
+            ui_poll(sound, clips || usb_copying() ? -1 : wave, note_name(key, octave), octave);
+        }
+        if (key != shown)
+        {
+            shown = key;
             led_note(key);
         }
         static unsigned pass, held;

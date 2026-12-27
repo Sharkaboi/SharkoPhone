@@ -505,3 +505,16 @@ though more than half as bright: eyes are not linear.
 - On-times: red 50 %, green 30 %, blue 23 %, to bring down the colours that outshine red (#33).
 - How we checked without a scope: a test build read the three pins 12,000 times in 20 ms and counted how
   often each was low.
+
+## 54. A good page out of 8,192 dots
+Our screen is 128 × 64 dots, 22 × 11 mm, each dot on or off.
+- **One thing big.** Text is readable from arm's length at about 2 mm. That is 13 dots, so four lines at most:
+  one page = one main thing, the rest on another page.
+- **Letters made for dots.** A computer font drawn with greys looks ragged in pure on/off. Ours was turned into
+  dots once, at exactly two sizes (13 and 24 dots tall), and stored as columns of bits.
+- **Highlight = flip.** Turning every dot of a box to its opposite (*XOR*) makes a filled box on black and dark
+  letters on light over text. One function draws boxes, bars and highlights.
+- **Redraw always, send rarely.** The page is drawn into memory 20 times a second, which costs little. It is sent only
+  if it differs from the last one: no list of "what changed" to forget something in, and a silent bus at rest.
+- The page code doesn't know it runs on a board, so the PC can run the same code with a scripted player and
+  save the screens as pictures. Bugs in buttons and time-outs show up before flashing.

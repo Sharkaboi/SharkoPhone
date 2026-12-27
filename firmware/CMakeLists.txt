@@ -23,6 +23,7 @@ mcux_add_source(
             keys/keys.c
             i2c/i2c.c
             oled/oled.c
+            ui/ui.c
             audio/audio.c
             buttons/buttons.c
             demo/demo.c
