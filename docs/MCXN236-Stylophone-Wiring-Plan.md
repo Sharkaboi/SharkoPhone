@@ -25,7 +25,7 @@ What connects to what, and why. Pins are named by their silkscreen labels (`P0_2
   joining 14 nodes, plus a 220 Ω that limits a top-key short to 15 mA. A 14-pin header
   (GND, K1…K13) carries the key wires; a 2-pin piece beside it takes `3V3`.
 - **Stylus** (D26): 3.5 mm plug as the tip (tip contact only) → stranded silicone cable
-  through a grommet → 3.5 mm plug → PJ311 on the power + stylus board → **`P0_29`**, with a **100 kΩ pull-down** and a **100 nF capacitor** to GND at the input.
+  → male pin → STY hole of the power + stylus board → **`P0_29`**, with a **100 kΩ pull-down** and a **100 nF capacitor** to GND at the input.
   The capacitor absorbs the ADC's sampling kickback and filters mains hum (LEARNING #22). No key touched = 0 V.
 - Expected: key k = k × 0.250 V (K1 0.25 V … K13 3.24 V), about 310 ADC counts apart.
 

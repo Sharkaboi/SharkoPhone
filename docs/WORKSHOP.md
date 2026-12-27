@@ -321,11 +321,10 @@ things work; this file is the how.
 ## Stylus (D26)
 - Tip: a 3.5 mm plug in a printed grip; wire its tip contact only (ring and sleeve
   unconnected, so no metal on the stylus is ground).
-- Cable: stranded silicone. Strain relief at both ends: a tapered boot (heat-shrink in
-  steps or printed) and a knot inside the grip. Cables fail where they bend at the ends.
-- Inner end: a second 3.5 mm plug into the PJ311 on the power + stylus board.
-- Inside the case it weaves round 3 pegs: they take the tugs, and their friction holds the length
-  you pull out.
+- Cable: stranded silicone, through the grip's end cap before soldering.
+- Inner end: half an M-M jumper soldered on, joint under heat-shrink; its male pin goes into the STY hole.
+- Put it down through the lid's hole, then weave it round the 3 posts: press it past their heads, on
+  alternating sides. Test: pull at the lid's hole; the pin must not move.
 
 ## 3D-printed mounting
 - Brass heat-set inserts (M3 × 8 × 4.2): print the hole at 3.9 mm, at least 1 mm deeper
@@ -400,19 +399,19 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 
 | Print | Time | Weight | Notes |
 |---|---|---|---|
-| `usb_test`, `strips`, `caps`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 34 min | 19 g | First: every size that came from a ruler or a photo |
+| `usb_test`, `strips`, `caps`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 38 min | 20 g | First: every size that came from a ruler or a photo |
 | `legend_test`, `lid_test` | 34 min | 18 g | Pieces of the real lid: corner, switch, encoder, one touch pad, speaker hook |
 | `base` | 2 h 21 | 138 g | 0.3 mm layers |
 | `legend`, then `lid` | 1 h 55 | 74 g | Two jobs on one plate, see below |
 | `keyplate` | 24 min | 19 g | |
-| `oled_bar`, `dogs`, `ports`, `pad_bar`, `light_tube` | 28 min | 14 g | Tube in white |
+| `oled_bar`, `dogs`, `ports`, `pad_bar`, `light_tube` | 27 min | 13 g | Tube in white |
 
 (P1S, 0.6 mm nozzle, 0.3 mm first layer then 0.24, 3 walls, 15 % infill, wall generator *Arachne*.)
 
 - The hole sizes above were tested with a 0.4 nozzle. A wider line rounds corners more and can
   make holes smaller, so `lid_test` checks them again: knob, switch and cap holes, one insert.
 - What to try on the test pieces:
-  - USB sockets drop into `usb_test`. The card goes in and out through `sd_bracket`, module lying in it.
+  - USB sockets drop into `usb_test`. On its second piece the stylus cable snaps past the posts' heads and holds. The card goes in and out through `sd_bracket`, module lying in it.
   - Screen in `bezel`, switched on: it slides about 1 mm each way, so the picture can be centred.
   - `knobs3`: three fits for the encoder's shaft (1–3 notches underneath). Keep the one that is snug.
   - Encoder and one pot in `lid_test`, knobs on: they should hang 1–2 mm above the lid, and
@@ -440,7 +439,9 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 4. Touch pads: nuts into the 4 slots (before the key plate goes in), pads on the bar with foam tape, wires
    out through its gaps, bar on, 4 screws. White tube into its ring.
 5. Base: FRDM first: slide its sockets into the wall holes, then 4 screws. Green boards: cut edge
-   under the lips, then 2 screws each. Touch board and ladder share one clamp; they sit 4 mm higher, because the
-   ladder reaches over the edge of the power board.
-6. Card holder: bracket, module, bar: push its lip against the module, then tighten. Cover on the audio socket's hole.
+   under the lips, then 2 screws each. Touch board and ladder: push each under its lip up
+   to the wall, then one clamp holds both. They sit 4 mm higher, because the ladder reaches over the edge of the
+   power board. Touch board with its solder side down.
+6. Card holder: bracket, module, bar: push its lip against the module, then tighten. Cover on the audio socket's hole. Slotted cover in
+   the back hole; compare it by ear with the ring and the closed piece.
 7. Lay the lid beside the base, plug everything in, test, tie the wires along the walls, close.

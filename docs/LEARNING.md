@@ -461,14 +461,19 @@ times as much sound in the same RAM.
 ## 51. What a box does for a small speaker
 A bare cone's front and back waves cancel at low notes (#26). A closed box traps the back wave,
 so only the front one gets out.
-- Estimate for our case and speaker (typical values assumed for the speaker, not measured):
-  +19 dB at 131 Hz, +13 at 262, +9 at 440, +3 at 880. 10 dB sounds about twice as loud.
+- Simulated in the real case shape (770 ml of air), square sound, C4–C5, against the bare speaker: about
+  +5 dB with the back hole closed, +8 dB with it open. 10 dB sounds about twice as loud. The speaker's own
+  values are assumed (12 combinations tried), so trust the order, not the exact numbers.
 - It only works if air can't leak past the rim: hence the foam ring.
 - A hole with a tube can add more. The air in the tube is a weight, the air in the case a spring:
   together they swing at one note, like blowing over a bottle (*Helmholtz resonator*). Near that
   note the tube adds to the cone; below it, it cancels again.
-  - A longer tube or a narrower hole = a heavier plug = a lower note. Ours: 4 mm → ~214 Hz,
-    12 mm → ~175 Hz. Estimated gain ~4 dB around 262–330 Hz, less than the closed box gives.
+  - A longer tube or a narrower hole = a heavier plug = a lower note. A long tube puts it below our keys,
+    where a 40 mm cone has nothing to give. A short, wide hole puts it at 260–350 Hz: where we play.
+  - The gaps in the case (cable, card, USB, buttons: ~60 mm²) act like a small hole of the same kind:
+    harmless here. Only the speaker's rim must seal.
+- High notes: the case is as long as half a wave at ~900 Hz, so pressure waves stand between its walls and
+  some notes come out a few dB louder than others.
 - A horn or cone in front works only when its mouth is large next to the wavelength: at 262 Hz that
   is 1.3 m. One that fits this case would lift only the high notes, so it would sound thinner.
 
@@ -480,6 +485,10 @@ Every push, pull and sideways knock on a cable has to end somewhere.
   that force.
 - Fix: give the force a shorter way into something thick. The socket's metal shell touches the case
   wall before its joints can bend; the board leans on ribs, not on its screws.
+- A cable needs two different things: something that stops a *pull* before the joint (posts, clamp), and a
+  wide, smooth curve where it *bends* (a sharp edge makes every bend happen at one spot, and the strands break).
+- Why posts hold: each turn round one adds friction in proportion to the pull that is already there, so it grows
+  exponentially with the angle (*capstan effect*, like a rope round a bollard).
 - A brass insert keeps its thread; a screw straight into plastic wears it out after a few rounds.
 - What is left is the contact wear itself: USB-C sockets are specified for 10,000 cycles, ten a day
   for almost three years.

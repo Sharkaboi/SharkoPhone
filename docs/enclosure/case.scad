@@ -35,7 +35,7 @@ spk_gap = 3.2;                         // lid to the rim's back: leaves 0.7 - 1.
 window = [30, 122.6];                  // middle of the screen's picture
 oled_w = 25; oled_l = 27; oled_mid = 13.4;       // screen board; pin edge to the picture's middle: +-1, slide it until centred
 oled = [window[0], window[1] - oled_mid];        // middle of its pin edge; pins to the front
-sd_x = 142.1; sd_w = 17.6; sd_l = 18; sd_slot = 3;                 // card module: board, and its metal slot beyond the board
+sd_x = 142.1; sd_w = 18.2; sd_l = 19.5; sd_slot = 3;                // card module: board (17.7 x 18 - 20), and its metal slot beyond the board
 sd_card = 7;                           // card beyond the slot (changes only sd_bracket and sd_bar)
 jack = [162.4, 24];                      // aux-in, x and z
 port = [92, 26.4]; port_d = 18.4;      // bass hole, x and z
@@ -49,6 +49,8 @@ btn_pitch = 19; octave = [18, 21]; menu = [11, 99.5];             // first butto
 plate = [50.4, 32]; plate_w = 126; plate_l = 56; plate_t = 3;     // key plate
 key_pitch = 9.2; key_x0 = plate[0] + 7.8;
 tray = [46, 168]; tray_y = 9.4;        // stylus tray
+wire_x = tray[1] - 2.1;                // the stylus cable's hole: as far from the pen's end as it goes, for a wide bend
+pegs = [[134, 44], [139.5, 49.3], [145, 44]];                     // cable posts: 1.6 between them for the 1.5 cable
 pads_x = 54.25; pads_y = 17.5; pad_pitch = 24.2;
 skin = 0.54;                           // plastic between finger and touch pad: 2 layers
 pad = [17, 8, 0.15];                   // nickel touch pad
@@ -60,7 +62,7 @@ function pad_mid(i) = [pads_x + 10.75 + i * pad_pitch, pads_y + 5.5];
 boss_h = 8; dog_t = 3;
 dogs = [[64, 92.9, [-90]], [88, 92.9, [-90]], [129.5, 92.9, [-90, 43.8]], [171.8, 92.9, [-90, 135.3]]];   // -90: key plate, else speaker
 function toes(d) = [for (a = d[2]) a == -90 ? [a, 7.2, plate_t - 0.2] : [a, 11.4, spk_gap]];      // direction, reach, depth below the lid
-board_toes = [[180, 6.9, plate_t - 0.2], [0, 6.9, plate_t - 0.2]];
+board_toes = [[180, 8, plate_t - 0.2], [0, 8, plate_t - 0.2]];
 base_dog = [97.6, 12];                 // between the touch board and the ladder
 
 module at(p) translate([p[0], p[1], len(p) > 2 ? p[2] : 0]) children();
@@ -124,6 +126,7 @@ module legend2d() {
 }
 module legend() translate([0, 0, H - ink]) linear_extrude(ink) legend2d();
 
+wire_z = 33.5;                         // the collar under the cable's hole starts here
 module lid() difference() {
     union() {
         translate([0, 0, LU]) linear_extrude(lid_t - 1.2) plan();
@@ -131,6 +134,7 @@ module lid() difference() {
         ring(0, wall, split, LU + 0.1);
         intersection() { tray_body(tray[0] - 1.4, tray[1] + 1.4, 1.4); box(0, W, 0, D, 20, H); }
         for (c = cols) at([c[0], c[1], col_z]) cylinder(d = 9, h = LU - col_z + 0.1);
+        at([wire_x, tray_y, wire_z]) cylinder(d = 10, h = H - 7.6 - wire_z);
         for (d = dogs) boss(d);
         for (x = oled_x) boss([oled[0] + x, window[1] + 1.4]);
         cage(octave, 2); cage(menu, 3);
@@ -149,7 +153,7 @@ module lid() difference() {
     for (d = dogs) boss_hole(d);
     for (x = oled_x) boss_hole([oled[0] + x, window[1] + 1.4]);
     tray_body(tray[0], tray[1], 0);
-    at([tray[1] - 3, tray_y, 30]) { cylinder(d = 4, h = 12); translate([0, 0, 7]) cylinder(d1 = 4, d2 = 6, h = 1); }   // cable
+    at([wire_x, tray_y, 0]) { translate([0, 0, 30]) cylinder(d = 4, h = 12); for (k = [[wire_z, 7.4, 4], [H - 7.6 - 1.2, 4, 6.4]]) at([0, 0, k[0] - 0.01]) cylinder(d1 = k[1], d2 = k[2], h = k[0] > 36 ? 1.3 : 1.7); }   // cable: no sharp edge above or below
     box(plate[0] + 2, plate[0] + 124, plate[1] + 6, plate[1] + 50, LU - 1, H + 1);                 // key window
     box(plate[0] - 0.4, plate[0] + plate_w + 0.4, plate[1] - 0.2, plate[1] + plate_l + 0.4, LU - plate_t, LU);
     for (i = [0 : 4]) let (p = pad_mid(i)) box(p[0] - pad[0] / 2 - 0.2, p[0] + pad[0] / 2 + 0.2, p[1] - 4.3, p[1] + 4.3, LU - 1, H - skin);
@@ -187,11 +191,11 @@ module green_board(p, w, d, holes, lips) {     // two corner screws (M2.5), the 
         box(l[1], l[1] + 8, p[1] + d - 0.8, p[1] + d + 2.2, bz + 1.95, bz + 4);
     }
 }
-module small_board(x0, x1, y0, y1, lip, back) {   // rests on corners, one end under a lip, the other under the shared dog
-    for (x = [x0, x1 - 5], y = [y0, y1 - 3]) box(x, x + 5, y, y + 1.8, floor_t - 0.1, tz);
+module small_board(x0, x1, y0, y1, lip, back) {   // rests on its short edges (no solder there), one end under a lip, the other under the shared dog
+    for (x = [x0, x1 - 2]) box(x, x + 2, y0 + 5, y1 - 5, floor_t - 0.1, tz);
     for (r = [[x0, y0 - 1.3], [back, y1 + 0.3]]) box(r[0], x1, r[1], r[1] + 1, floor_t - 0.1, tz + 1.6);   // the back one starts beside the power board
     x = lip < 0 ? x0 - 0.4 : x1 + 0.4; s = lip;
-    translate([x, 0, 0]) scale([s, 1, 1]) { box(0, 1.8, y0, y1, floor_t - 0.1, tz + 4); box(-2.2, 1.8, y0 + 6, y1 - 6, tz + 1.95, tz + 4); }
+    translate([x, 0, 0]) scale([s, 1, 1]) { box(0, 1.8, y0, y1, floor_t - 0.1, tz + 4); box(-2, 1.8, y0 + 6, y1 - 6, tz + 1.95, tz + 4); }
 }
 module usb_hole(y) translate([-1, y, frdm[2] + 1.6 + 1.93]) rotate([90, 0, 90]) linear_extrude(wall + 2) offset(r = 1.3) square([9.6 - 2.6, 4.15 - 2.6], center = true);
 
@@ -209,12 +213,12 @@ module base() difference() {
         }
         green_board(audio, 36.8, 70, [[audio[0] + 3.35, audio[1] + 2.5], [audio[0] + 3.35, audio[1] + 67.3]], [[1, 13], [1, 63]]);
         green_board(power, 70, 51.9, [[power[0] + 2.5, power[1] + 3.35], [power[0] + 67.3, power[1] + 3.35]], [[0, 63], [0, 108]]);
-        small_board(57.8, 92.8, 4.4, 24.4, -1, 57.8);                                              // touch board
+        small_board(62.6, 92.8, 4.4, 24.4, -1, 62.6);                                              // touch board
         small_board(102.4, 148.4, 2.8, 27.9, 1, 129.5);                                            // ladder
         at(base_dog) cylinder(d = 9, h = tz + 1.6 + boss_h - plate_t);
         for (p = sd_posts) at(p) cylinder(d = 9, h = sd_top - 0.05);                      // SD bracket
         for (s = [-1, 1]) box(jack[0] + s * 7.4 - 1.1, jack[0] + s * 7.4 + 1.1, D - wall - 11, D - 1, floor_t - 0.1, jack[1] + 3.3);   // aux jack cheeks
-        for (i = [0 : 2]) at([134 + 5 * i, 45 + (i % 2) * 4]) cylinder(d = 4, h = 14);             // stylus cable: weave it through
+        for (p = pegs) at(p) { cylinder(d = 6, h = 11); translate([0, 0, 9]) cylinder(d1 = 6, d2 = 7, h = 1); translate([0, 0, 10]) cylinder(d1 = 7, d2 = 6, h = 1); }   // stylus cable: weave it through; the wider heads keep it down
     }
     for (c = cols) at(c) { translate([0, 0, -1]) cylinder(d = 6.4, h = col_z - 3.4 + 1); translate([0, 0, col_z - 3.2]) cylinder(d = 3.4, h = 5); }  // 0.2 skin prints the bridge
     for (x = [0, 112], y = [0, 49]) at([frdm[0] + x, frdm[1] + y, frdm[2] - 5]) cylinder(d = insert, h = 9);
@@ -320,6 +324,13 @@ module knob(d, flat, n) difference() { // for the encoder's D-shaped shaft; n no
     for (i = [1 : n]) rotate(i * 25) translate([6.4, 0, -0.1]) cylinder(d = 1.2, h = 0.9, $fn = 16);
 }
 module light_tube() difference() { cylinder(d = 6, h = H - 0.6 - 10); translate([0, 0, -1]) cylinder(d = 4.4, h = 60); }   // white; LED to window
+module port_grille() {                 // dust cover for the open hole
+    difference() {
+        union() { cylinder(d = port_d + 3.6, h = 1.2); cylinder(d = port_d - 0.4, h = 5); for (a = [0, 120, 240]) rotate(a) translate([port_d / 2 - 0.4, -0.5, 1.2]) cube([0.4, 1, 3.5]); }
+        translate([0, 0, 1.6]) cylinder(d = port_d - 2.4, h = 9);
+        intersection() { translate([0, 0, -1]) cylinder(d = port_d - 2.4, h = 9); for (y = [-7.2 : 3.6 : 7.2]) translate([-15, y - 1.2, -1]) cube([30, 2.4, 9]); }
+    }
+}
 module port_tube(l) difference() {             // l = 0: closed. Pushed in from outside, swapped by ear
     union() {
         cylinder(d = port_d + 3.6, h = 1.2); cylinder(d = port_d - 0.4, h = max(l, 6));
@@ -328,7 +339,7 @@ module port_tube(l) difference() {             // l = 0: closed. Pushed in from 
     if (l > 0) { translate([0, 0, -1]) cylinder(d = port_d - 3.4, h = 60); translate([0, 0, -0.01]) cylinder(d1 = port_d - 1, d2 = port_d - 3.4, h = 1.2); }
     else translate([0, 0, 1.2]) cylinder(d = port_d - 3.4, h = 60);
 }
-module place_port(l) translate([port[0], D + 1.2, port[1]]) rotate([90, 0, 0]) port_tube(l);
+module place_port() translate([port[0], D + 1.2, port[1]]) rotate([90, 0, 0]) port_grille();
 module lid_test() intersection() {     // pieces of the real lid: a corner, switch, encoder, two touch pads, the speaker's hook
     children(); union() { box(0, 49, 0, 54, 0, H); box(104, 128, 104, 125, LU - 1, H); box(73, 105.4, 16.8, 29.4, LU - 6, H);
         box(57, 81, 109.7, 129, LU - 6, H); box(138, 164, 122, 136.8, LU - 6, H); }
@@ -339,7 +350,7 @@ module jack_cover() {                  // closes the socket hole until a socket 
     for (a = [0, 120, 240]) rotate(a) translate([2.6, -0.5, 1]) cube([0.65, 1, 2.4]);                  // crush ribs
 }
 module place_jack_cover() translate([jack[0], D + 1, jack[1]]) rotate([90, 0, 0]) jack_cover();
-module usb_test() intersection() { base(); box(-1, 14, 96, 127, -1, 16); }        // checks the USB openings first
+module usb_test() intersection() { base(); union() { box(-1, 14, 96, 127, -1, 16); box(129, 150, 39, 54.3, -1, 16); } }        // checks the USB openings and the cable posts first
 
 // ---------- the bought parts, for the pictures and the collision check ----------
 module plug(x0, x1, y0, y1, z) box(x0 - 1.27, x1 + 1.27, y0 - 1.27, y1 + 1.27, z, z + 14);   // jumper housings
@@ -361,7 +372,7 @@ module m_audio() at([audio[0], audio[1], bz]) {
 module m_audio_plugs() at([audio[0], audio[1], bz]) { plug(21.9, 34.6, 33.6, 33.6, 10.1); plug(6.7, 6.7, 51, 53.6, 4.1); }
 module m_power() at([power[0], power[1], bz]) { cube([70, 51.9, 1.6]); for (c = [1, 3, 6, 9, 12, 14]) box(6.9, c == 9 ? 42.5 : 22.2, 5.4 + 2.54 * c, 7.95 + 2.54 * c, 1.6, 10.1); }
 module m_power_plugs() at([power[0], power[1], bz]) for (c = [1, 3, 6, 9, 12, 14]) plug(8.2, c == 9 ? 41.2 : 20.9, 6.7 + 2.54 * c, 6.7 + 2.54 * c, 10.1);
-module m_touch() at([57.8, 4.4, tz]) { cube([35, 20, 1.6]); plug(3, 31, 1.6, 1.6, 4.1); plug(10, 23, 18.4, 18.4, 4.1); }
+module m_touch() at([62.6, 4.4, tz]) { cube([30.2, 20, 1.6]); for (q = [[1.1, 29.1, 1.1], [9.6, 22.3, 18.9]]) { plug(q[0], q[1], q[2], q[2], 4.1); box(q[0] - 1, q[1] + 1, q[2] - 1, q[2] + 1, -2, 0); } }
 module m_ladder() at([102.4, 2.8, tz]) { cube([46, 25, 1.6]); plug(5, 38, 5.8, 5.8, 4.1); translate([5, 4, -2]) cube([36, 13, 2]); }
 module m_sd() { box(sd_x - 8.5, sd_x + 8.5, sd_y - sd_l, sd_y, sd_z + 1, sd_z + 2.6);
     box(sd_x - 7, sd_x + 7, sd_y - 11, sd_y + sd_slot, sd_z - 0.95, sd_z + 1); box(sd_x - 5.5, sd_x + 5.5, sd_y, D + 0.5, sd_z - 0.4, sd_z + 0.4);
@@ -379,7 +390,7 @@ module m_buttons() for (b = [[octave, 2], [menu, 3]], i = [0 : b[1] - 1]) at([b[
 module m_pads() for (i = [0 : 4]) let (p = pad_mid(i)) { box(p[0] - 8.5, p[0] + 8.5, p[1] - 4, p[1] + 4, H - skin - pad[2], H - skin - 0.01); box(p[0] - 2, p[0] + 2, p[1] - 2, p[1] + 2, H - skin - 2, H - skin - 0.1); }
 module m_jack() at([jack[0], 0, jack[1]]) { box(-6, 6, D - 1.2 - 14, D - 1.25, -3, 3); translate([0, D + 3, 0]) rotate([90, 0, 0]) cylinder(d = 5.9, h = 6); }
 module m_keys() for (i = [0 : 12]) at([key_x0 + i * key_pitch - 4, plate[1] + 3, LU - 0.2]) cube([8, 50, 0.19]);
-module m_stylus() translate([tray[0] + 0.6, tray_y, H - 1.9]) rotate([0, 90, 0]) { cylinder(d1 = 5.4, d2 = 11, h = 12.5); translate([0, 0, 12.5]) cylinder(d = 11, h = 98); translate([0, 0, 110.5]) cylinder(d = 10.8, h = 4); }
+module m_stylus() translate([tray[0] + 0.6, tray_y, H - 1.9]) rotate([0, 90, 0]) { cylinder(d1 = 5.4, d2 = 11, h = 12.5); translate([0, 0, 12.5]) cylinder(d = 11, h = 95); translate([0, 0, 107.5]) cylinder(d = 10.8, h = 4); }
 
 mocks = ["frdm", "frdm_plugs", "audio", "audio_plugs", "power", "power_plugs", "touch", "ladder", "sd", "pots", "encoder", "toggle", "oled", "speaker", "buttons", "jack", "pads", "keys", "stylus", "knobs"];
 module mock(n) {
@@ -395,7 +406,7 @@ module tube_part() at([led[0], led[1], 10]) light_tube();
 
 BLACK = "#2b2b2e"; WHITE = "#f2f0ea"; GREEN = "#1D9E75"; ORANGE = "#e8743b"; STEEL = "#c9c9c4"; DARK = "#55555a";
 module assembly() {
-    color("#4a4a50") { base(); sd_bracket(); sd_bar(); base_dog_part(); place_port(12); }
+    color("#4a4a50") { base(); sd_bracket(); sd_bar(); base_dog_part(); place_port(); }
     if (show_parts) {
         color(GREEN) { mock("frdm"); mock("audio"); mock("power"); mock("touch"); mock("ladder"); mock("sd"); }
         color(DARK) { mock("frdm_plugs"); mock("audio_plugs"); mock("power_plugs"); place_jack_cover(); }
@@ -430,7 +441,7 @@ else if (part == "pad_bar_test") translate([-73, -pads_y, -(LU - pad_boss - 2.4)
 else if (part == "caps") for (i = [0 : 4]) translate([i * 14, 0, 0]) cap();
 else if (part == "knobs3") for (k = [[6.1, 4.6, 1], [6.25, 4.75, 2], [6.25, 4.25, 3]]) translate([k[2] * 20, 0, enc_tip - lid_t - knob_gap + 1.6]) mirror([0, 0, 1]) knob(k[0], k[1], k[2]);   // three fits: keep the snug one
 else if (part == "light_tube") light_tube();
-else if (part == "ports") { port_tube(4); translate([26, 0, 0]) port_tube(12); translate([52, 0, 0]) port_tube(0); translate([73, 0, 0]) jack_cover(); }
+else if (part == "ports") { port_tube(6); translate([26, 0, 0]) port_grille(); translate([52, 0, 0]) port_tube(0); translate([73, 0, 0]) jack_cover(); }
 else if (part == "usb_test") usb_test();
 else if (part == "lid_test") face_down() lid_test() whole_lid();
 else if (part == "legend_test") face_down() lid_test() legend();
@@ -450,5 +461,5 @@ else if (part == "a_jack_cover") place_jack_cover();
 else if (part == "a_caps") caps();
 else if (part == "a_tube") tube_part();
 else if (part == "a_knob") at([encoder[0], encoder[1], H + knob_gap]) knob(6.25, 4.75, 2);
-else if (part == "a_port") place_port(12);
+else if (part == "a_port") place_port();
 else mock(part);

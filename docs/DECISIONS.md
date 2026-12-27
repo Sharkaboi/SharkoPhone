@@ -239,10 +239,11 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
     so a cable pushed sideways leans on the wall. Pushing in: the board rests against two
     ribs. Pulling out: against the wall, and on 4 screws into brass.
   - Card: the slot's metal body lies on a table in its holder, with stops in front and behind. A socket in the back wall sits in a pocket.
-    Stylus cable: it weaves round 3 pegs, so a tug never reaches its jack.
-- **Speaker: sealed to the lid, in a closed case** (LEARNING #51): a foam ring under its rim, grille
-  Ø35. A hole in the back wall takes one of three push-in pieces: closed, short tube, long tube;
-  chosen by ear. No cone or horn: at this size it only helps above ~1 kHz.
+    Stylus cable: it weaves round 3 posts, so a tug never reaches its pin.
+- **Speaker: sealed to the lid, with an open hole in the back wall** (LEARNING #51): a foam ring under its
+  rim, grille Ø35. The hole (Ø18) takes one of three push-in pieces: slotted cover, short ring Ø15, closed.
+  Simulated in the real case shape: the open hole is loudest, a long tube hardly helps. Final choice by
+  ear. No cone or horn: at this size it only helps above ~1 kHz.
 - Touch pads: a bar with 4 screws presses all 5 against the lid. Foam tape between bar and pads is
   the spring: it evens out the force, and it keeps pushing, where a bent plastic lever slowly gives
   way (*creep*). No tape between pad and lid, so no extra gap for the finger to sense through.
@@ -257,12 +258,14 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
 review reports its stylus cable failing early.
 - Tip: a 3.5 mm plug in a printed grip. Only its tip contact is wired; ring and sleeve
   stay unconnected, so no metal on the stylus is ground.
-- Cable: 26 AWG stranded silicone. Cables fail where they bend at the ends: strain relief
-  at both (tapered boot; knot inside the grip).
+- Cable: 26 AWG stranded silicone. Stylophone owners report it breaking where it bends in the
+  holder: so the pen's end is a trumpet (6 mm radius), and the hole sits 7 mm behind it, edges rounded.
+- Against pulling: 3 posts it weaves round, with wider heads that keep it down. The usual method for
+  printed cases; a knot bends the wire sharply, a cable tie digs into soft silicone.
 - The cable leaves through a hole at the tray's right end, the stylus hand's side, so it never
   crosses the pads. Pull out what you need, push it back after; the slack lies under the keys.
-- The inner end plugs into a jack on the power + stylus board: replaceable, not a user
-  socket. Fallback: a coiled cable (durable, tugs a little).
+- The inner end is a male pin in the STY hole of the power + stylus board. No socket: the PJ311's
+  pins don't fit the board's holes, and a pin still passes the lid's 4 mm hole when the cable is replaced. Fallback: a coiled cable (durable, tugs a little).
 
 **D27 Panel labels: two-colour inlaid legends.** Closest to double-shot keycaps: legend and
 panel are both plastic, coloured through 2–3 layers, flush, so they can't wear off. The lid

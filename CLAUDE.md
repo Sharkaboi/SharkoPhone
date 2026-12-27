@@ -13,6 +13,8 @@ Concepts: `docs/LEARNING.md`. Hands-on technique: `docs/WORKSHOP.md`.
   run it first, then dissect it; park deep questions; work in ~1 h steps. I'm a
   perfectionist, so keep me moving.
 - **Don't guess.** Check the board docs, netlist and parts list before stating anything.
+- **Look before designing:** before settling a design, see how others solve it (products, engineering guides,
+  forums, Reddit; several, not one), then say which pattern we follow and why. Do the same for older choices.
 - **Name board pins by their silkscreen label** (`P0_29`, `3V3`, `GND`, `5V`), never by
   header number (`J2.1`); the header numbers aren't printed on the board.
 - **Least code:** fewest lines, reading like pseudocode. One folder per feature.
