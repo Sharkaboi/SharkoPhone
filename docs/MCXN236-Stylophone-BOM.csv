@@ -42,7 +42,8 @@ Screws + nuts,M3x10 x12 / M3x8 x8 / M2x6 x12 / M2 nuts x12,44,have,v4,Case / key
 Heat-shrink,4 mm clear,1 m,have,v4,Wire labels: clear sleeve over a paper tag
 Foam tape,Double-sided (stationery shop); 1.5 mm thick,1,have,v4,Speaker seal; spring behind the touch pads
 B7000 glue,,1,have,v4,Keys onto the key plate; seals the key edges (no varnish needed)
-Rubber feet,,4+,have,v4,Under the case
+Rubber feet,,4+,have - measure the diameter,v4,In recesses under the case
+Resettable fuse (PTC),0.5 A hold / 1 A trip; radial (Robu R184993 or R184386),1,to buy,v4,In the red P5V0 wire to the sound board
 Project boxes,5 small + 130 x 60,6,have,-,Parts storage
 Multimeter,MAS830L,1,in use,all,
 Caliper,-,0,not bought,-,Sizes come from printed gauges (round holes; flats; bores) and a ruler
@@ -53,3 +54,4 @@ Electrolytic capacitors 100 uF,"Enfalion 25 V radial, through-hole",10,1 fitted 
 Soldering consumables,63/37 + 60/40 solder / flux / wick / pump / sponge / stand / heat-shrink,-,have,all,
 3D printer,,1,have,v4,
 Power bank,,1,have,all,
+Dupont housing kit,"2.54 mm; housings with 1, 2, 3, 4, 5, 6, 8 places + 200 pins (Robu 1073177)",1,to buy,v4,Turns loose jumpers into 6 plugs (WORKSHOP)

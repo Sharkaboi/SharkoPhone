@@ -462,14 +462,17 @@ times as much sound in the same RAM.
 A bare cone's front and back waves cancel at low notes (#26). A closed box traps the back wave,
 so only the front one gets out.
 - Simulated in the real case shape (770 ml of air), square sound, C4–C5, against the bare speaker: about
-  +5 dB with the back hole closed, +8 dB with it open. 10 dB sounds about twice as loud. The speaker's own
+  +5 dB with the back hole closed, +9 dB with it open. 10 dB sounds about twice as loud. The speaker's own
   values are assumed (12 combinations tried), so trust the order, not the exact numbers.
 - It only works if air can't leak past the rim: hence the foam ring.
 - A hole with a tube can add more. The air in the tube is a weight, the air in the case a spring:
   together they swing at one note, like blowing over a bottle (*Helmholtz resonator*). Near that
   note the tube adds to the cone; below it, it cancels again.
   - A longer tube or a narrower hole = a heavier plug = a lower note. A long tube puts it below our keys,
-    where a 40 mm cone has nothing to give. A short, wide hole puts it at 260–350 Hz: where we play.
+    where a 40 mm cone has nothing to give. A short, wide hole puts it at the low end of them. In between, the
+    short ring gives ~1 dB less but more even notes.
+  - Checked against the standard box equations (Thiele/Small, what WinISD-type programs use): closed case and
+    rings agree within 0.3 dB on average. The equations miss that our boards crowd the open hole.
   - The gaps in the case (cable, card, USB, buttons: ~60 mm²) act like a small hole of the same kind:
     harmless here. Only the speaker's rim must seal.
 - High notes: the case is as long as half a wave at ~900 Hz, so pressure waves stand between its walls and

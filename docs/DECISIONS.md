@@ -106,7 +106,7 @@ stylus melody; release stops it. Three modes, chosen in the menu:
   skip the filter and echo, which are for the melody.
 
 Patterns are fixed, not recorded (D8 stands); tempo and pad level are in the menu. The pads
-sit between the stylus tray and the keys, equal-width like function keys: nickel offcuts
+sit behind the keys (D25), equal-width like function keys: nickel offcuts
 under a **0.6 mm** printed skin (tested: a press reads 30–64, hovering ≤ 14, trigger 20), so
 the stylus never touches them. In the case the nickel must be stuck flat to the skin (an air
 gap kills the signal), and the pad wires short and away from hands and metal: they sense
@@ -225,12 +225,16 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
   a wrong guess costs minutes of printing, not the 2 h lid. A different screen = a new window.
 - Lid printed face down on textured PEI: the face gets the plate texture, and the cages
   and bosses underneath need no supports (an ironed face would need face up + supports).
-  Base printed floor down. 5 screws from below into inserts in the lid's posts.
+  Base printed floor down. 5 screws from below into inserts in the lid's posts, and one through the back wall
+  at the left: that corner had none, and an unsupported corner can buzz.
+- Post roots flare at 45°: a sharp inner corner concentrates the stress where the layers would split. Hooks
+  over the boards slope underneath for the same reason they need no support.
 - Panel, for a right-handed player (stylus hand on the right):
-  - Right: stylus tray at the front edge, 5 touch pads, 13 keys at the right edge.
+  - Right: stylus tray at the front edge, then the 13 keys, then the 5 touch pads. Pads behind the keys, as on the
+    GEN X-1: the stylus hand comes in from the front and would rest on anything there; the free hand reaches
+    the pads from the left, above it. Natural names in front of the keys, sharps behind, like a piano.
   - Left column: octave −/+ at the front; knobs 2 × 2 above (vibrato, cutoff; volume, tuning).
   - Back: screen with MODE / SOUND / SCREEN under it, menu knob, speaker switch, speaker.
-    RGB LED under a white window, through a white printed tube.
 - Inside: FRDM at the back left, both USB-C ports in the left wall; audio board under the
   knobs; power + stylus board under the keys; touch board and ladder at the front; card slot in
   the back wall, and a covered hole for an audio socket (D16).
@@ -249,7 +253,7 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
   rim, grille Ø35. The hole (Ø18) takes one of three push-in pieces: slotted cover, short ring Ø15, closed.
   Simulated in the real case shape: the open hole is loudest, a long tube hardly helps. Final choice by
   ear. No cone or horn: at this size it only helps above ~1 kHz.
-- Touch pads: a bar with 4 screws presses all 5 against the lid. Foam tape between bar and pads is
+- Touch pads: a bar with 4 screws presses all 5 against the lid and clamps the key plate's back edge. Foam tape between bar and pads is
   the spring: it evens out the force, and it keeps pushing, where a bent plastic lever slowly gives
   way (*creep*). No tape between pad and lid, so no extra gap for the finger to sense through.
 - Button caps, knobs, switch, encoder, speaker hook: pieces of the lid (`lid_test`) are printed first.

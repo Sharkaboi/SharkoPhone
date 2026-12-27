@@ -5,7 +5,7 @@ module p(names, c, a = 1) color(c, a) for (n = names) import(str(dir, "/", n, ".
 p(["base"], GREY); p(["a_sd_bracket", "a_sd_bar", "a_port", "a_base_dog"], DARK);
 if (inside) { p(["frdm", "audio", "power", "touch", "ladder", "sd"], GREEN); p(["frdm_plugs", "audio_plugs", "power_plugs", "a_jack_cover"], DARK); }
 if (lid) translate([0, 0, lift]) {
-    p(["keys", "toggle"], STEEL); p(["legend_up", "a_tube", "knobs", "a_knob"], WHITE); p(["stylus", "a_caps"], ORANGE);
+    p(["keys", "toggle"], STEEL); p(["legend_up", "knobs", "a_knob"], WHITE); p(["stylus", "a_caps"], ORANGE);
     p(["a_keyplate", "a_bezel"], BLACK); p(["a_strips", "a_oled_bar", "a_dogs", "a_pad_bar"], DARK);
     p(["pots", "encoder", "oled", "speaker", "buttons"], "#3f6fa8");
     p(["a_lid"], BLACK, lid_a);
