@@ -183,7 +183,10 @@ module lid() difference() {
     }
     if (labels) legend();
 }
+module sharps() for (i = [1, 3, 6, 8, 10]) at([key_x0 + i * key_pitch, plate[1] + 50, 0])       // ledges over the back of the five sharps, like black keys: 29 of 44 stays bare
+    hull() for (k = [0, 1]) box(-4.1 + k * 0.7, 4.1 - k * 0.7, -15 + k, 2, LU, H - 0.7 * (1 - k));
 module lid_extra() {                   // added after the cuts
+    sharps();
     box(spk[0] - 9, spk[0] + 9, spk[1] + 18.4, spk[1] + 21, LU - spk_gap - 1.6, LU - spk_gap);   // hook ledge
     box(oled[0] + 16.4, oled[0] + 18.7, window[1] - 3.1, window[1] + 5.9, LU - boss_h - 4.8, LU - boss_h - 3);        // and the screen bar's
     for (x = [tray[0] + 18, tray[1] - 30], s = [-1, 1]) at([x, tray_y + s * 5.75, H - 0.75]) rotate([0, 90, 0]) cylinder(r = 0.6, h = 12, $fn = 4);  // stylus snap

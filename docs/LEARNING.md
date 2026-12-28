@@ -538,7 +538,8 @@ the 100 kΩ drains it: 100 kΩ × 100 nF = 10 ms for each fall to 37 %.
 - **Sharp (#)** = one step up. E to F and B to C are only one step apart already, so there is no key left for E# or B#: they
   would be F and C. That is also why a piano has no black key there.
 - A piano's black keys are the sharps. They are raised and narrow so that a hand can span an octave. A stylus slides
-  over flat metal and needs neither: 13 equal keys, one step each.
+  over flat metal and needs neither: 13 equal keys, one step each. Ours keep the raised black part only as a landmark:
+  twos and threes, and C is always the key left of the two.
 
 ## 57. A fuse that resets itself
 A glass fuse melts once. Ours (a *PTC*, or polyfuse) is a slice of plastic filled with carbon grains between two metal plates.

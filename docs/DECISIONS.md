@@ -245,6 +245,8 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
 - Keys: a separate key plate under a lid window ~3 mm shorter than the keys at each end,
   so the lid's lip covers and clamps the ends and hides the wire joints (`key-end.svg`).
   Pockets 8.2 mm wide, 1 mm walls (pitch 9.2 mm), 0.2 mm deep.
+- Sharps: a ledge of the lid covers the back 15 mm of each of the five, like a piano's black keys: seen and felt, and
+  the 2-3 grouping shows where C is. 29 mm of every key stays bare. They lie on the key plate, so they can't bend.
 - **Plugging and unplugging loads the case, never a solder joint** (LEARNING #52):
   - USB: the sockets' metal shells sit in close holes in the wall, faces flush with the outside,
     so a cable pushed sideways leans on the wall. Pushing in: the board rests against two

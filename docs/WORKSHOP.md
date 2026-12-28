@@ -415,7 +415,7 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 | `usb_test`, `strips`, `caps`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 59 min | 30 g | First: every size that came from a ruler or a photo |
 | `legend_test`, `lid_test` | 35 min | 19 g | Pieces of the real lid: corner, encoder, touch pad, stylus tray, two hooks |
 | `base` | 2 h 22 | 138 g | 0.3 mm layers |
-| `legend`, then `lid` | 1 h 55 | 74 g | Two jobs on one plate, see below |
+| `legend`, then `lid` | 1 h 55 | 75 g | Two jobs on one plate, see below |
 | `keyplate` | 24 min | 19 g | |
 | `oled_bar`, `dogs`, `ports`, `pad_bar` | 24 min | 14 g, solid | |
 
