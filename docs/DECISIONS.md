@@ -232,9 +232,11 @@ to check that nothing overlaps. Pictures: `render.sh`. Assembly: WORKSHOP.
 - Panel, for a right-handed player (stylus hand on the right):
   - Right: stylus tray at the front edge, then the 13 keys, then the 5 touch pads. Pads behind the keys, as on the
     GEN X-1: the stylus hand comes in from the front and would rest on anything there; the free hand reaches
-    the pads from the left, above it. Natural names in front of the keys, sharps behind, like a piano.
-  - Left column: octave −/+ at the front; knobs 2 × 2 above (vibrato, cutoff; volume, tuning).
-  - Back: screen with MODE / SOUND / SCREEN under it, menu knob, speaker switch, speaker.
+    the pads from the left, above it. All key names in one row in front of the keys. Pads: solid white, no numbers.
+  - Everything on the left stands on three columns, 22 mm apart: octave – +, then the knobs 2 × 2 (vibrato, cutoff;
+    volume, tuning), then MODE / SOUND / SCREEN. The screen spans MODE and SOUND, the menu knob stands over SCREEN.
+  - Back right: speaker, and beside it the logo instead of a name: an 18 mm shark's fin with two claw marks, which are
+    the speaker's own slot lines carried on. The speaker switch sits in the back wall behind the speaker, up = on.
 - Inside: FRDM at the back left, both USB-C ports in the left wall; audio board under the
   knobs; power + stylus board under the keys; touch board and ladder at the front; card slot in
   the back wall, and a covered hole for an audio socket (D16).
@@ -283,8 +285,8 @@ prints face down, so legends sit on the sharpest (bed) surface; text 3 mm tall, 
 the *Arachne* wall setting (line width follows the shape). Printed with a 0.6 mm nozzle: the
 lettering is exactly the first layer, 0.3 mm, printed as a job of its own before the lid. No AMS: manual filament swaps during those layers. Proven on a test coupon
 first. Fallbacks: colour by layer only (legends 0.2 mm proud or recessed, swaps only at a
-layer change), or UV printing / laser engraving at a print shop. Touch pads get outlines
-and names the same way.
+layer change), or UV printing / laser engraving at a print shop. Touch pads are filled
+the same way.
 
 ## Repo
 

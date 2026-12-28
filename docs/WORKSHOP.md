@@ -412,8 +412,8 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 
 | Print | Time | Weight | Notes |
 |---|---|---|---|
-| `usb_test`, `strips`, `caps`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 54 min | 26 g | First: every size that came from a ruler or a photo |
-| `legend_test`, `lid_test` | 39 min | 20 g | Pieces of the real lid: corner, switch, encoder, touch pad, stylus tray, two hooks |
+| `usb_test`, `strips`, `caps`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 59 min | 30 g | First: every size that came from a ruler or a photo |
+| `legend_test`, `lid_test` | 35 min | 19 g | Pieces of the real lid: corner, encoder, touch pad, stylus tray, two hooks |
 | `base` | 2 h 22 | 138 g | 0.3 mm layers |
 | `legend`, then `lid` | 1 h 55 | 74 g | Two jobs on one plate, see below |
 | `keyplate` | 24 min | 19 g | |
@@ -422,11 +422,11 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 (P1S, 0.6 mm nozzle, 0.3 mm first layer then 0.24, 3 walls, 15 % infill, wall generator *Arachne*.)
 
 - The hole sizes above were tested with a 0.4 nozzle. A wider line rounds corners more and can
-  make holes smaller, so `lid_test` checks them again: knob, switch and cap holes, one insert.
+  make holes smaller, so `lid_test` and `usb_test` check them again: knob, cap and switch holes, one insert.
 - What to try on the test pieces:
   - The corners of `usb_test` and `lid_test` must close on each other without force: that is the seam of the
     whole case. An M2.5x6 must pull a board tight on the small post.
-  - USB sockets drop into `usb_test`. On its second piece the stylus cable snaps past the posts' heads and holds. The card goes in and out through `sd_bracket`, module lying in it.
+  - USB sockets drop into `usb_test`, the speaker switch screws into its back piece. On another piece the stylus cable snaps past the posts' heads and holds. The card goes in and out through `sd_bracket`, module lying in it.
   - Screen in `bezel`, switched on: it slides about 1 mm each way, so the picture can be centred.
   - `knobs3`: three fits for the encoder's shaft (1–3 notches underneath). Keep the one that is snug.
   - Encoder and one pot in `lid_test`, knobs on: they should hang 1–2 mm above the lid, and
@@ -440,22 +440,21 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
      nozzle would measure the letters instead of the plate.
   3. The black fills in around the letters at the same height, then covers their backs.
 
-- Inserts: 12 long (5 lid posts, 2 speaker clamps, 1 board clamp, 2 screen, 2 card), 5 short (FRDM posts, back wall screw).
-- Screws: M3x10 ×9 (5 lid, from below; 2 screen; 2 card), M3x8 ×3 clamps, M3x6 ×5 (4 FRDM, 1 back wall), M2.5x6 ×4
+- Inserts: 11 long (5 lid posts, 2 speaker clamps, 1 board clamp, 1 screen, 2 card), 5 short (FRDM posts, back wall screw).
+- Screws: M3x10 ×8 (5 lid, from below; 1 screen; 2 card), M3x8 ×3 clamps, M3x6 ×5 (4 FRDM, 1 back wall), M2.5x6 ×4
   green boards, M2x6 + nut ×7 (3 button strips, 4 pad bar).
 - A *clamp* ("dog") is one screw with a printed toe that presses on the part next to it. It
   holds a part that has no holes of its own, and one screw frees it.
 
 1. Inserts into lid and base. Let them cool before any screw. The FRDM's posts stand close to 33 mm high walls:
    the iron must be thinner than ~6.5 mm over that length, or go in at the free side.
-2. Lid, face down on a cloth: window, then the screen, then its bar: loose, centre the lit picture, tighten. Buttons with caps, then their
-   strips. Knobs' and switch's nuts; the switch's lever points to the flat of its thread when on: flat to
-   the back = up is on. Foam ring, then the speaker: tilt it under its hook.
+2. Lid, face down on a cloth: window, then the screen, then its bar: right end under the hook, screw on the left loose, centre the lit picture, tighten. Buttons with caps, then their
+   strips. Knobs' nuts. Foam ring, then the speaker: tilt it under its hook.
    Two clamps hold it.
 3. Nuts into the 4 slots behind the key window. Key plate: front edge under the 3 hooks.
 4. Touch pads on their bar with foam tape, wires out through its gaps. Bar on, 4 screws: its front lip also holds
    the key plate's back edge.
-5. Base: FRDM first: tilt it ~10°, sockets into the wall holes, then down past the two ribs, 4 screws. Green boards: cut edge
+5. Base: speaker switch into the back wall, flat of its thread up: its lever points to the flat when on. FRDM next: tilt it ~10°, sockets into the wall holes, then down past the two ribs, 4 screws. Green boards: cut edge
    under the lips, then 2 screws each. Touch board and ladder: push each under its lip up
    to the wall, then one clamp holds both. They sit 4 mm higher, because the ladder reaches over the edge of the
    power board. Touch board with its solder side down.

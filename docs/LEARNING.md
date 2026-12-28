@@ -529,3 +529,13 @@ the 100 kΩ drains it: 100 kΩ × 100 nF = 10 ms for each fall to 37 %.
   "the same key for 3 ms" took that for a note.
 - A held key stands still, a draining capacitor doesn't: `keys.c` now also asks for a steady voltage.
 - General rule: a filter trades noise for delay. Anything reading it must expect the slide.
+
+## 56. The names on the keys
+- Pitch itself is smooth: a string or a voice can sound any frequency. Instruments with keys pick fixed steps.
+- An **octave** is a doubling: our left C is 262 Hz, our right C 523 Hz. The two sound like the same note, one higher,
+  because every wave of the low one fits two of the high one. So the names start again there.
+- Between them lie 12 equal steps (*semitones*, #11 has the maths): C C# D D# E F F# G G# A A# B, then C again.
+- **Sharp (#)** = one step up. E to F and B to C are only one step apart already, so there is no key left for E# or B#: they
+  would be F and C. That is also why a piano has no black key there.
+- A piano's black keys are the sharps. They are raised and narrow so that a hand can span an octave. A stylus slides
+  over flat metal and needs neither: 13 equal keys, one step each.
