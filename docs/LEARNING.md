@@ -539,3 +539,11 @@ the 100 kΩ drains it: 100 kΩ × 100 nF = 10 ms for each fall to 37 %.
   would be F and C. That is also why a piano has no black key there.
 - A piano's black keys are the sharps. They are raised and narrow so that a hand can span an octave. A stylus slides
   over flat metal and needs neither: 13 equal keys, one step each.
+
+## 57. A fuse that resets itself
+A glass fuse melts once. Ours (a *PTC*, or polyfuse) is a slice of plastic filled with carbon grains between two metal plates.
+- Cold, the grains touch and conduct: about 1 Ω. More than ~1 A heats the plastic, it swells, and the grains lose touch.
+  The resistance jumps, and only a trickle still flows: just enough to keep it hot, so it stays off.
+- Unplug the power and it cools and shrinks, and the grains touch again. After a trip it stays a little more resistive.
+- It needs seconds, not microseconds: it protects wires and the board's supply from a lasting short, not a chip from a spike.
+- It looks like a ceramic capacitor. Meter on ohms: the fuse reads ~1 Ω, a capacitor reads nothing.

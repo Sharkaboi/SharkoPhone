@@ -20,7 +20,7 @@ split = 37;                            // base below, lid above
 cols = [[6.9, 6.9], [173.1, 6.9], [6.9, 77], [125.7, 132.9], [173.1, 133.1]];   // lid screws, from below
 col_z = 22;                            // lid posts end here on the base columns
 back_screw = [10, 32];                 // sixth screw, through the back wall: the FRDM leaves no room for a post in this corner
-feet = [[20, 9], [160, 9], [20, 131], [150, 131]]; foot_d = 10;   // rubber feet, in shallow recesses beside the screws: diameter TO MEASURE before the base is printed
+feet = [[20, 9], [160, 9], [20, 131], [150, 131]]; foot_d = 8;    // rubber feet, in shallow recesses beside the screws: the common 6 and 8 mm domes both fit
 root = 1.5;                            // 45 degree flare at the root of posts: a sharp corner is where they snap
 
 /* [Bought parts: measured, or from the board layouts] */
@@ -240,7 +240,7 @@ module base() difference() {
     translate([back_screw[0], D + 1, back_screw[1]]) rotate([90, 0, 0]) cylinder(d = 3.4, h = 9);
     in_back() toggle_hole();
     in_back() translate([0, 9.3, H - 0.6]) linear_extrude(2) offset(delta = 0.15) text("SPEAKER ON", size = 3.4, font = "Liberation Sans", halign = "center", valign = "center");
-    for (f = feet) at([f[0], f[1], -0.01]) cylinder(d = foot_d + 0.6, h = 0.6);                    // keeps the feet from creeping sideways
+    for (f = feet) at([f[0], f[1], -0.01]) cylinder(d = foot_d + 0.6, h = 0.3);                    // keeps the feet from creeping sideways
     box(2.4, 5.2, D - 5.6, D - wall, frdm[2] - 0.2, frdm[2] + 2);                                  // room for the FRDM's square corner
     for (y = usb_y) usb_hole(y);
     translate([jack[0], D + 1, jack[1]]) rotate([90, 0, 0]) cylinder(d = 6.25, h = 9);
