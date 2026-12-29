@@ -412,8 +412,9 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
 
 | Print | Time | Weight | Notes |
 |---|---|---|---|
-| `usb_test`, `strips`, `caps`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 59 min | 30 g | First: every size that came from a ruler or a photo |
+| `usb_test`, `strips`, `pad_bar_test`, `knobs3`, `bezel`, `sd_bracket`, `sd_bar` | 54 min | 28 g | First: every size that came from a ruler or a photo |
 | `legend_test`, `lid_test` | 35 min | 19 g | Pieces of the real lid: corner, encoder, touch pad, stylus tray, two hooks |
+| `caps`, stylus | 1 h 06 | 12 g | Orange, 0.18 mm layers; the stylus with an 8 mm brim |
 | `base` | 2 h 22 | 138 g | 0.3 mm layers |
 | `legend`, then `lid` | 1 h 55 | 75 g | Two jobs on one plate, see below |
 | `keyplate` | 24 min | 19 g | |
@@ -437,8 +438,15 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
   that). Not tried yet, so `lid_test` goes first.
   1. Print `legend` in white. Leave it on the plate, touch nothing.
   2. Change to black. Print `lid` at the same place (both files are already placed: don't move or arrange them), with bed levelling **off** in the send dialog: the
-     nozzle would measure the letters instead of the plate.
+     nozzle would measure the letters instead of the plate. It still touches the bed's centre once to find its height:
+     place both so that no letter is near it (ours falls in the key window, 25 mm from any white).
   3. The black fills in around the letters at the same height, then covers their backs.
+  - The slicer pulls every first layer back by 0.15 mm (*elephant foot compensation*: it bulges when pressed onto the
+    bed). With two jobs both pull back: a 0.3 mm gap round each letter. So: compensation 0 for `legend`; the lid's
+    pockets are drawn 0.15 smaller.
+  - Letters need gaps of about one line (0.6 mm), or the black can't get in between: wider letter spacing.
+  - Found by painting the slicer's nozzle paths (G-code) as lines of their real width over the design: do that before a
+    long print with fine detail.
 
 - Inserts: 11 long (5 lid posts, 2 speaker clamps, 1 board clamp, 1 screen, 2 card), 5 short (FRDM posts, back wall screw).
 - Screws: M3x10 ×8 (5 lid, from below; 1 screen; 2 card), M3x8 ×3 clamps, M3x6 ×5 (4 FRDM, 1 back wall), M2.5x6 ×4

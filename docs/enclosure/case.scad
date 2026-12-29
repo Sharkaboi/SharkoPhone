@@ -123,16 +123,16 @@ module logo() difference() {           // a shark's fin, 18 tall. Two of the spe
     translate(spk) rotate(45) for (y = [16.2, 19.8]) translate([-60, y - 1]) square([120, 2]);
 }
 module legend2d() {
-    module t(x, y, s, size = 3.1, fat = 0.11) translate([x, y]) offset(delta = fat) text(s, size = size, font = "Liberation Sans", halign = "center", valign = "center");   // strokes >= 0.5: thinner ones are not printed
-    for (p = pots) t(p[0], p[1] - 11.2, p[2], 3);
-    for (i = [0 : 2]) t(octave[0] + i * btn_pitch / 2, octave[1] - 7.3, ["–", "OCTAVE", "+"][i]);
+    module t(x, y, s, size = 3.1, fat = 0.11, gap = 1.2) translate([x, y]) offset(delta = fat) text(s, size = size, spacing = gap, font = "Liberation Sans", halign = "center", valign = "center");   // strokes >= 0.5: thinner ones are not printed; wide gaps: the black must get in between
+    for (p = pots) t(p[0], p[1] - 11.2, p[2], 3, gap = 1.12);
+    for (i = [0 : 2]) t(octave[0] + i * btn_pitch / 2, octave[1] - 7.3, ["–", "OCTAVE", "+"][i], gap = 1.02);
     for (i = [0 : 2]) t(menu[0] + i * btn_pitch, menu[1] - 7.3, ["MODE", "SOUND", "SCREEN"][i]);
     t(encoder[0], encoder[1] - 11.5, "MENU");
     logo();
     for (i = [0 : 12]) t(key_x0 + i * key_pitch, plate[1] + 1.6, ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", "C"][i]);
     for (i = [0 : 4]) translate(pad_mid(i)) offset(r = 1.5) square([18.5, 8], center = true);            // touch pads
 }
-module legend() translate([0, 0, H - ink]) linear_extrude(ink) legend2d();
+module legend(g = 0) translate([0, 0, H - ink]) linear_extrude(ink) offset(delta = g) legend2d();
 
 wire_z = 33.5;                         // the collar under the cable's hole starts here
 module lid() difference() {
@@ -181,7 +181,7 @@ module lid() difference() {
         translate([-25, -11, 0]) cube([12, 22, 5]);                                                // its terminals
         linear_extrude(10) grille();
     }
-    if (labels) legend();
+    if (labels) legend(-0.15);         // the slicer pulls the first layer back by 0.15 against bulging: without this a gap stays round the white
 }
 module sharps() for (i = [1, 3, 6, 8, 10]) at([key_x0 + i * key_pitch, plate[1] + 50, 0])       // ledges over the back of the five sharps, like black keys: 29 of 44 stays bare
     hull() for (k = [0, 1]) box(-4.1 + k * 0.7, 4.1 - k * 0.7, -15 + k, 2, LU, H - 0.7 * (1 - k));
@@ -242,7 +242,7 @@ module base() difference() {
     for (h = board_screws) at([h[0], h[1], 1.2]) cylinder(d = 2.1, h = 9);
     translate([back_screw[0], D + 1, back_screw[1]]) rotate([90, 0, 0]) cylinder(d = 3.4, h = 9);
     in_back() toggle_hole();
-    in_back() translate([0, 9.3, H - 0.6]) linear_extrude(2) offset(delta = 0.15) text("SPEAKER ON", size = 3.4, font = "Liberation Sans", halign = "center", valign = "center");
+    in_back() translate([0, 9.3, H - 0.6]) linear_extrude(2) offset(delta = 0.15) text("SPEAKER ON", size = 3.4, spacing = 1.12, font = "Liberation Sans", halign = "center", valign = "center");
     for (f = feet) at([f[0], f[1], -0.01]) cylinder(d = foot_d + 0.6, h = 0.3);                    // keeps the feet from creeping sideways
     box(2.4, 5.2, D - 5.6, D - wall, frdm[2] - 0.2, frdm[2] + 2);                                  // room for the FRDM's square corner
     for (y = usb_y) usb_hole(y);
@@ -372,7 +372,7 @@ module jack_cover() {                  // closes the socket hole until a socket 
     for (a = [0, 120, 240]) rotate(a) translate([2.6, -0.5, 1]) cube([0.65, 1, 2.4]);                  // crush ribs
 }
 module place_jack_cover() translate([jack[0], D + 1, jack[1]]) rotate([90, 0, 0]) jack_cover();
-module usb_test() intersection() { base(); union() { box(-1, 14, 96, 127, -1, 16); box(128, 151, 38, 55.4, -1, 16); box(137, 161, 129, D + 1, -1, split - 0.2); box(-1, 22, -1, 14, -1, 41); } }        // USB openings, cable posts, the switch and the card slot, and a corner that must close on lid_test's
+module usb_test() intersection() { base(); union() { box(-1, 14, 96, 127, -1, 16); box(128, 151, 38, 55.4, -1, 16); box(133, 161, 129, D + 1, -1, split - 0.2); box(-1, 22, -1, 14, -1, 41); } }        // USB openings, cable posts, the switch and the card slot, and a corner that must close on lid_test's
 
 // ---------- the bought parts, for the pictures and the collision check ----------
 module plug(x0, x1, y0, y1, z) box(x0 - 1.27, x1 + 1.27, y0 - 1.27, y1 + 1.27, z, z + 14);   // jumper housings
