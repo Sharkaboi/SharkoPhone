@@ -447,6 +447,9 @@ Sizes and reasons: DECISIONS D25. Print a part: `openscad -D 'part="lid"' -o lid
   - Letters need gaps of about one line (0.6 mm), or the black can't get in between: wider letter spacing.
   - Found by painting the slicer's nozzle paths (G-code) as lines of their real width over the design: do that before a
     long print with fine detail.
+- A bridge must cross the short side of its gap. The slicer picks the direction itself, and chose the long one for the
+  stylus tray's floor: lines hanging free for 115 mm instead of 4.6. Look at the blue lines in the preview. To turn them:
+  a *modifier* box around the spot with its own *bridge direction* (90°).
 
 - Inserts: 11 long (5 lid posts, 2 speaker clamps, 1 board clamp, 1 screen, 2 card), 5 short (FRDM posts, back wall screw).
 - Screws: M3x10 ×8 (5 lid, from below; 1 screen; 2 card), M3x8 ×3 clamps, M3x6 ×5 (4 FRDM, 1 back wall), M2.5x6 ×4
